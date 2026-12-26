@@ -136,9 +136,9 @@
     ]
   },
   {
-    "id": "ch1-06-splice",
+    "id": "ch1-06-bystander",
     "chapter": 1,
-    "title": "Splice",
+    "title": "Bystander",
     "role": "exercise",
     "mode": "standard",
     "rows": 5,
@@ -147,15 +147,11 @@
     "walls": [],
     "targets": [
       [
-        2,
-        3
+        1,
+        1
       ],
       [
-        4,
-        2
-      ],
-      [
-        3,
+        1,
         5
       ]
     ],
@@ -163,15 +159,15 @@
       {
         "id": "A",
         "r": 2,
-        "c": 1,
-        "dir": "R",
+        "c": 4,
+        "dir": "L",
         "turn": "CW",
         "color": "black"
       },
       {
         "id": "B",
-        "r": 4,
-        "c": 3,
+        "r": 3,
+        "c": 2,
         "dir": "U",
         "turn": "CW",
         "color": "black"
@@ -179,15 +175,49 @@
       {
         "id": "C",
         "r": 2,
-        "c": 3,
-        "dir": "U",
+        "c": 0,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "D",
+        "r": 0,
+        "c": 2,
+        "dir": "R",
         "turn": "CW",
         "color": "black"
       }
     ],
     "scraps": [
       {
-        "id": "L3_TR",
+        "id": "Plus",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "S2",
         "kind": "opaque",
         "shape": [
           [
@@ -200,25 +230,7 @@
           ],
           [
             1,
-            1
-          ]
-        ]
-      },
-      {
-        "id": "T4_D",
-        "kind": "opaque",
-        "shape": [
-          [
-            0,
             0
-          ],
-          [
-            0,
-            1
-          ],
-          [
-            0,
-            2
           ],
           [
             1,
@@ -227,8 +239,8 @@
         ]
       }
     ],
-    "intent": "Overlap exercise defeating 1-scrap-per-arrow intuition: overlap L3_TR@[2,1] and T4_D@[3,2] at [3,2] so both A and B bounce off fixed statue C@[2,3] onto [4,2] and [3,5].",
-    "expectedTrap": "Non-overlapping T4_D@[2,0] + L3_TR@[3,2] seals 2 of 3 targets cleanly but stops B one cell short at [3,4].",
+    "intent": "Excess-arrow overlap exercise with 100% axis-neutral scraps: overlap Plus@[1,1] and S2@[1,3] at [2,3] so C@[2,0] and D@[0,2] stay frozen as statues while A and B legally cross [2,2] and bounce onto [1,1] and [1,5].",
+    "expectedTrap": "Waking C or D removes the only statues capable of turning A upward or B rightward; non-overlapping placements either cover [1,5] or leave A uncovered.",
     "requiredEvents": [
       "STATUE_BOUNCE",
       "OVERLAP_REQUIRED"
@@ -318,68 +330,71 @@
     ]
   },
   {
-    "id": "ch1-07-chain-brake",
+    "id": "ch1-07-vanguard",
     "chapter": 1,
-    "title": "Queue",
+    "title": "Vanguard",
     "role": "exercise",
     "mode": "standard",
     "rows": 5,
     "cols": 6,
     "blinks": 1,
-    "walls": [
-      [
-        2,
-        0
-      ]
-    ],
+    "walls": [],
     "targets": [
-      [
-        2,
-        5
-      ],
       [
         3,
         4
       ],
       [
         0,
-        1
+        3
       ]
     ],
     "arrows": [
       {
-        "id": "B",
-        "r": 2,
-        "c": 1,
-        "dir": "R",
+        "id": "A",
+        "r": 3,
+        "c": 2,
+        "dir": "U",
         "turn": "CW",
         "color": "black"
       },
       {
-        "id": "A",
-        "r": 2,
+        "id": "B",
+        "r": 3,
         "c": 3,
-        "dir": "R",
+        "dir": "L",
         "turn": "CW",
         "color": "black"
       },
       {
         "id": "C",
         "r": 2,
-        "c": 5,
-        "dir": "U",
+        "c": 4,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "D",
+        "r": 3,
+        "c": 1,
+        "dir": "D",
         "turn": "CW",
         "color": "black"
       }
     ],
     "scraps": [
       {
-        "id": "L3_BL",
+        "id": "S2",
         "kind": "opaque",
         "shape": [
           [
             0,
             0
+          ],
+          [
+            0,
+            1
           ],
           [
             1,
@@ -392,30 +407,29 @@
         ]
       },
       {
-        "id": "H3",
+        "id": "L3_BR",
         "kind": "opaque",
         "shape": [
-          [
-            0,
-            0
-          ],
           [
             0,
             1
           ],
           [
-            0,
-            2
+            1,
+            0
+          ],
+          [
+            1,
+            1
           ]
         ]
       }
     ],
-    "intent": "Early-freeze + overlap + corridor reversal: overlap L3_BL@[1,1] and H3@[2,2] so A bounces off statue C@[2,5] to freeze on [3,4] on tick 3, catching trailing B so B reverses left back through the shadow, bounces off wall [2,0], and climbs to [0,1].",
-    "expectedTrap": "Placing H3@[2,3] to avoid overlap covers statue C@[2,5], pulling C off its ring.",
+    "intent": "Off-target early-freeze bumper exercise: overlap S2@[1,3] and L3_BR@[2,2] at [2,3] so A steps onto blank cell [2,2] on tick 1 to freeze as a shared statue; C bounces off A up to [0,3] while B vacates behind A off frozen D@[3,1], bounces off A, and returns to [3,4].",
+    "expectedTrap": "Leaving A frozen lets B climb to [0,3] cleanly (1 of 2) but leaves no arrow able to reach [3,4]; covering [2,2] prevents A from becoming the shared bumper.",
     "requiredEvents": [
       "STATUE_BOUNCE",
       "EARLY_FREEZE_STATUE",
-      "WALL_BOUNCE",
       "OVERLAP_REQUIRED"
     ]
   },
@@ -710,46 +724,76 @@
     "targets": [
       [
         2,
-        0
+        1
       ],
       [
-        0,
+        5,
         3
-      ],
-      [
-        1,
-        4
       ]
     ],
     "arrows": [
       {
         "id": "A",
-        "r": 2,
-        "c": 2,
-        "dir": "D",
+        "r": 3,
+        "c": 4,
+        "dir": "L",
         "turn": "CW",
         "color": "black"
       },
       {
         "id": "B",
-        "r": 3,
+        "r": 2,
         "c": 3,
-        "dir": "L",
+        "dir": "D",
         "turn": "CW",
         "color": "black"
       },
       {
         "id": "C",
-        "r": 2,
-        "c": 3,
-        "dir": "L",
+        "r": 1,
+        "c": 2,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "D",
+        "r": 1,
+        "c": 4,
+        "dir": "R",
         "turn": "CW",
         "color": "black"
       }
     ],
     "scraps": [
       {
-        "id": "H3",
+        "id": "Plus",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "S2",
         "kind": "opaque",
         "shape": [
           [
@@ -761,35 +805,20 @@
             1
           ],
           [
-            0,
-            2
-          ]
-        ]
-      },
-      {
-        "id": "V3",
-        "kind": "opaque",
-        "shape": [
-          [
-            0,
-            0
-          ],
-          [
             1,
             0
           ],
           [
-            2,
-            0
+            1,
+            1
           ]
         ]
       }
     ],
-    "intent": "False target pairing + clash + chain-block + legal follow/vacate + early-freeze: overlap H3@[2,1] and V3@[1,3] so A and B converge-clash on [3,2] while C chain-blocks off A; A claims [2,0] while C climbs to [0,3] ahead of vacating B, catching B as an early-freeze statue to send B onto [1,4].",
-    "expectedTrap": "Zero-overlap H3@[2,1] + V3@[3,3] leaves [1,3] lit so C stops short and B misses [1,4]; H3@[2,2] + V3@[1,3] seals 2 of 3 targets but stops A one cell short at [2,1].",
+    "intent": "False target pairing + off-target clash sacrifice with 100% axis-neutral scraps: overlap Plus@[2,2] and S2@[1,2] at [2,3] so A wakes solely to converge-clash B onto [2,1] (before braking off-target at [2,4]), while C bounces off frozen D@[1,4] to take B's column down to [5,3].",
+    "expectedTrap": "Sending B straight down its tempting lane onto [5,3] leaves no arrow able to turn left onto [2,1].",
     "requiredEvents": [
       "CLASH_CONVERGE",
-      "EARLY_FREEZE_STATUE",
       "STATUE_BOUNCE",
       "OVERLAP_REQUIRED"
     ]
@@ -801,25 +830,25 @@
     "role": "exam",
     "mode": "standard",
     "rows": 6,
-    "cols": 5,
+    "cols": 6,
     "blinks": 1,
     "walls": [
       [
-        3,
-        0
+        1,
+        2
       ]
     ],
     "targets": [
       [
         1,
-        2
+        5
+      ],
+      [
+        0,
+        4
       ],
       [
         4,
-        3
-      ],
-      [
-        5,
         2
       ]
     ],
@@ -827,23 +856,31 @@
       {
         "id": "A",
         "r": 1,
-        "c": 4,
+        "c": 3,
         "dir": "D",
         "turn": "CW",
         "color": "black"
       },
       {
         "id": "B",
-        "r": 2,
-        "c": 3,
-        "dir": "R",
+        "r": 3,
+        "c": 5,
+        "dir": "L",
         "turn": "CW",
         "color": "black"
       },
       {
         "id": "C",
-        "r": 4,
-        "c": 0,
+        "r": 2,
+        "c": 4,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "D",
+        "r": 3,
+        "c": 2,
         "dir": "U",
         "turn": "CW",
         "color": "black"
@@ -851,7 +888,7 @@
     ],
     "scraps": [
       {
-        "id": "H3",
+        "id": "P3",
         "kind": "opaque",
         "shape": [
           [
@@ -865,29 +902,31 @@
           [
             0,
             2
-          ]
-        ]
-      },
-      {
-        "id": "V3",
-        "kind": "opaque",
-        "shape": [
-          [
-            0,
-            0
           ],
           [
             1,
             0
           ],
           [
+            1,
+            2
+          ],
+          [
             2,
             0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
           ]
         ]
       },
       {
-        "id": "H2",
+        "id": "S2",
         "kind": "opaque",
         "shape": [
           [
@@ -897,15 +936,23 @@
           [
             0,
             1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
           ]
         ]
       }
     ],
-    "intent": "Chapter 1 Mastery Exam (3 scraps): overlap V3@[1,3] and H2@[1,3] with H3@[4,0] so A and B converge-clash on [2,4] while C wall-bounces off [3,0]; A claims [1,2] and B freezes early on [4,3] on tick 3 just in time to deflect C down onto [5,2].",
-    "expectedTrap": "Clean zero-overlap placements (such as V3@[1,4] + H2@[2,3] + H3@[4,0]) let C steal [4,3] while leaving [5,2] unreachable.",
+    "intent": "Chapter 1 Mastery Exam (100% axis-neutral scraps, blank keyhole): overlap P3@[1,2] (hole on blank [2,3]) and S2@[2,4] so A steps into the blank keyhole on tick 1 while B and C converge-clash on [3,4]; B claims [1,5], C bounces off A@[2,3] to [0,4], and D bounces off wall [1,2] and A@[2,3] to [4,2].",
+    "expectedTrap": "Trying to stamp P3's keyhole over any of the three target rings fails completely; avoiding overlap leaves B uncovered.",
     "requiredEvents": [
-      "CLASH_CONVERGE",
       "WALL_BOUNCE",
+      "CLASH_CONVERGE",
       "EARLY_FREEZE_STATUE",
       "STATUE_BOUNCE",
       "OVERLAP_REQUIRED"

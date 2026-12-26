@@ -52,10 +52,22 @@ export function humanScrapLabel(scrap) {
   const count = scrap.shape.length;
   const isRect = count === rows * cols;
   const isKeyhole = rows === 3 && cols === 3 && count === 8 && !scrap.shape.some(([r, c]) => r === 1 && c === 1);
+  const isPlus =
+    rows === 3 &&
+    cols === 3 &&
+    count === 5 &&
+    [
+      [0, 1],
+      [1, 0],
+      [1, 1],
+      [1, 2],
+      [2, 1],
+    ].every(([pr, pc]) => scrap.shape.some(([r, c]) => r === pr && c === pc));
   const prefix = scrap.kind === 'red' ? 'Red ' : scrap.kind === 'blue' ? 'Blue ' : '';
   const noun = scrap.kind === 'opaque' ? 'Scrap' : 'Gel';
 
   if (isKeyhole) return `${prefix}Keyhole`;
+  if (isPlus) return `${prefix}Plus`;
   if (isRect) {
     if (scrap.kind !== 'opaque') return `${prefix}${rows}×${cols}`;
     if (rows === 1 || cols === 1) return `${rows}×${cols} Strip`;

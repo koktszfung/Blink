@@ -10,7 +10,7 @@ import {
   isValidArrowPlacement,
   isValidScrapPlacement,
   simulateBlink,
-} from '../engine.js?v=9';
+} from '../engine.js?v=10';
 import {
   DIR_DEG,
   INK_HEX,
@@ -20,8 +20,8 @@ import {
   scrapBounds,
   shapeToSvgPath,
   svgEl,
-} from './render.js?v=9';
-import { SoundEngine } from './sound.js?v=9';
+} from './render.js?v=10';
+import { SoundEngine } from './sound.js?v=10';
 
 const STORAGE_KEY = 'blink_solved_ids_v1';
 const HIGHEST_KEY = 'blink_highest_reached_v1';
@@ -1909,7 +1909,7 @@ window.addEventListener('resize', () => {
 });
 
 async function init() {
-  const resp = await fetch('./src/levels/campaign.json?v=9');
+  const resp = await fetch('./src/levels/campaign.json?v=10');
   LEVELS = await resp.json();
 
   const param = new URLSearchParams(window.location.search).get('level');
