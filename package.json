@@ -1,0 +1,13 @@
+{
+  "name": "blink-puzzle",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "BLINK— deterministic optical shadow puzzle engine, headless solver, and mobile web app",
+  "scripts": {
+    "start": "node server.js",
+    "verify": "node tools/verify_levels.js",
+    "report": "node tools/verify_levels.js --report",
+    "test": "node --test test/*.test.js"
+  }
+}

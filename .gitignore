@@ -1,0 +1,30 @@
+# OS & editor junk
+.DS_Store
+Thumbs.db
+*.swp
+*.log
+
+# Node & environment
+node_modules/
+.env
+.env.*
+coverage/
+
+# Local home/workspace directories & uploaded prototypes (not part of the Blink repo)
+.android/
+.bash_history
+.bash_logout
+.bashrc
+.cache/
+.config/
+.gemini/
+.gradle/
+.local/
+.npm/
+.profile
+.ssh/
+.wget-hsts
+.firebaserc
+upload/
+unseen_optics.html
+unseen_single_blink_contraption.html

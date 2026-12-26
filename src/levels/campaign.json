@@ -1,0 +1,2198 @@
+[
+  {
+    "id": "ch1-01-overlap-brake",
+    "chapter": 1,
+    "title": "Overlap Brake",
+    "role": "lesson",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        1,
+        3
+      ],
+      [
+        3,
+        2
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 1,
+        "c": 0,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 1,
+        "c": 3,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "H3",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "V2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
+    ],
+    "intent": "Teach statue braking and why overlapping scraps lets you shorten a shadow edge so A stops on [3,2] instead of overshooting to [4,2].",
+    "expectedTrap": "Placing V2 at [2,2] without overlap covers target [3,2], causing A to overshoot.",
+    "requiredEvents": [
+      "STATUE_BOUNCE",
+      "OVERLAP_REQUIRED"
+    ]
+  },
+  {
+    "id": "ch1-02-early-statue",
+    "chapter": 1,
+    "title": "Relay",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 0,
+        "c": 1,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 2,
+        "c": 4,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "L3",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "H3",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      }
+    ],
+    "intent": "Introduce hybrid early-freezer: A exits light at [2,1] on tick 2, freezing just in time for B to bounce off A on tick 3 and climb to [0,2].",
+    "expectedTrap": "Covering [2,1] keeps A moving so B misses the bounce; covering [0,2] causes B to fly off-board.",
+    "requiredEvents": [
+      "EARLY_FREEZE_STATUE",
+      "STATUE_BOUNCE"
+    ]
+  },
+  {
+    "id": "ch1-03-peephole-orbit",
+    "chapter": 1,
+    "title": "Keyhole",
+    "role": "lesson",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        2,
+        2
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        3,
+        4
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 1,
+        "c": 2,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 2,
+        "c": 2,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "C",
+        "r": 3,
+        "c": 2,
+        "dir": "U",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "P3",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      }
+    ],
+    "intent": "Teach the 3x3 peephole scrap: center the keyhole over B at [2,2] so B stays frozen as a statue while A and C bounce off opposite sides of B.",
+    "expectedTrap": "Any other placement either leaves A/C uncovered or covers B, pulling B off target [2,2].",
+    "requiredEvents": [
+      "STATUE_BOUNCE"
+    ]
+  },
+  {
+    "id": "ch1-04-clash-cross",
+    "chapter": 1,
+    "title": "Intersection",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        3,
+        1
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 2,
+        "c": 0,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 0,
+        "c": 2,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "S2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "H2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "Introduce mid-dark convergence clash in standard mode: with zero walls and no fixed statues, A and B must converge-clash proposing [2,2] on tick 2.",
+    "expectedTrap": "Trying to freeze B as a statue for A strands B off-target; placing S2 at [0,2] stops B early on [1,1].",
+    "requiredEvents": [
+      "CLASH_CONVERGE"
+    ]
+  },
+  {
+    "id": "ch1-05-keyhole-relay",
+    "chapter": 1,
+    "title": "Keyhole Relay",
+    "role": "surprise",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        2,
+        2
+      ],
+      [
+        4,
+        1
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 1,
+        "c": 2,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 2,
+        "c": 0,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "P3",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "H2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "Surprise: the keyhole starts empty—A steps INTO the keyhole [2,2] on tick 1 to brake and become a fresh statue, while H2 overlaps P3 at [2,1] to wake B so B bounces off A on tick 2.",
+    "expectedTrap": "Assuming the keyhole must hold a pre-existing statue, or avoiding overlap between H2 and P3.",
+    "requiredEvents": [
+      "EARLY_FREEZE_STATUE",
+      "STATUE_BOUNCE",
+      "OVERLAP_REQUIRED"
+    ]
+  },
+  {
+    "id": "ch2-01-pinned-clash",
+    "chapter": 2,
+    "title": "Crossroads",
+    "role": "lesson",
+    "mode": "switcheroo",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        3,
+        2
+      ],
+      [
+        0,
+        3
+      ]
+    ],
+    "scraps": [
+      {
+        "id": "H3",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "pinnedAt": [
+          2,
+          1
+        ]
+      },
+      {
+        "id": "V2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "pinnedAt": [
+          1,
+          3
+        ]
+      }
+    ],
+    "trayArrows": [
+      {
+        "id": "A1",
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "A2",
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "intent": "Teach Switcheroo + mid-dark head-on swap clash: neither arrow faces U/D and there are no walls, so players must stage a head-on swap at [2,2] and [2,3].",
+    "expectedTrap": "Spacing A1 and A2 with a 1-cell gap causes a convergence clash on [2,2], sending A1 down column 1 instead of column 2.",
+    "requiredEvents": [
+      "CLASH_HEAD_ON"
+    ]
+  },
+  {
+    "id": "ch2-02-living-post",
+    "chapter": 2,
+    "title": "Living Post",
+    "role": "lesson",
+    "mode": "switcheroo",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [
+      [
+        3,
+        2
+      ]
+    ],
+    "targets": [
+      [
+        2,
+        0
+      ]
+    ],
+    "scraps": [
+      {
+        "id": "T4",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "pinnedAt": [
+          1,
+          1
+        ]
+      }
+    ],
+    "trayArrows": [
+      {
+        "id": "A1",
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "A2",
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "intent": "Teach Switcheroo role ambiguity: one arrow must be parked in open light at [1,3] as a motionless statue so the other bounces off it at [1,2], then bounces off wall [3,2] to reach [2,0].",
+    "expectedTrap": "Dropping both arrows under the pinned shadow, or trying to park a statue at [2,3] (which is covered by T4).",
+    "requiredEvents": [
+      "STATUE_BOUNCE",
+      "WALL_BOUNCE"
+    ]
+  },
+  {
+    "id": "ch2-03-tick-parity",
+    "chapter": 2,
+    "title": "Cadence",
+    "role": "exercise",
+    "mode": "switcheroo",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        2,
+        2
+      ],
+      [
+        4,
+        1
+      ]
+    ],
+    "scraps": [
+      {
+        "id": "H2R",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          2,
+          3
+        ]
+      },
+      {
+        "id": "H2L",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": "V2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "pinnedAt": [
+          2,
+          1
+        ]
+      }
+    ],
+    "trayArrows": [
+      {
+        "id": "A",
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "intent": "Teach Switcheroo tick parity: A must start 1 step from [2,2] (at [2,3]) and B 2 steps away (at [2,0]) so A freezes on [2,2] on tick 1 right before B bounces off it on tick 2.",
+    "expectedTrap": "Symmetric starts ([2,4]+[2,0] or [2,3]+[2,1]) cause a convergence clash on [2,2], sending A upward off-target.",
+    "requiredEvents": [
+      "EARLY_FREEZE_STATUE",
+      "STATUE_BOUNCE"
+    ]
+  },
+  {
+    "id": "ch2-04-three-body",
+    "chapter": 2,
+    "title": "Three-Body",
+    "role": "exam",
+    "mode": "switcheroo",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        4,
+        1
+      ],
+      [
+        1,
+        4
+      ]
+    ],
+    "scraps": [
+      {
+        "id": "H2M",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          2,
+          1
+        ]
+      },
+      {
+        "id": "V2L",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "pinnedAt": [
+          2,
+          1
+        ]
+      },
+      {
+        "id": "V2R",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "pinnedAt": [
+          1,
+          2
+        ]
+      },
+      {
+        "id": "H2T",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          1,
+          2
+        ]
+      }
+    ],
+    "trayArrows": [
+      {
+        "id": "A1",
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "A2",
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "A3",
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "intent": "Chapter 2 Exam: combine head-on clash (A1@[2,1] vs A2@[2,2]) with a pure lit statue (A3@[0,2]) to steer A2 right onto [1,4] while A1 descends to [4,1]. Identical L arrows add role ambiguity.",
+    "expectedTrap": "Using A1 directly on [1,2]->[1,4] leaves the L arrows unable to turn downward to [4,1]; placing A3 inside shadow at [1,2] sends it left to [1,1] instead of [0,2].",
+    "requiredEvents": [
+      "CLASH_HEAD_ON",
+      "STATUE_BOUNCE"
+    ]
+  },
+  {
+    "id": "ch2-05-hollow-clash",
+    "chapter": 2,
+    "title": "Hollow Clash",
+    "role": "surprise",
+    "mode": "switcheroo",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        3
+      ]
+    ],
+    "scraps": [
+      {
+        "id": "P3",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        "pinnedAt": [
+          1,
+          1
+        ]
+      }
+    ],
+    "trayArrows": [
+      {
+        "id": "A1",
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "A2",
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "intent": "Surprise: with 2 arrows and 2 targets on a wall-free peephole, neither arrow can stay as a statue—both must converge-clash right over the EMPTY LIT keyhole [2,2] (A1@[1,2], A2@[2,3]) to bounce around the ring.",
+    "expectedTrap": "Parking one arrow in the keyhole [2,2] leaves only one runner for two targets.",
+    "requiredEvents": [
+      "CLASH_CONVERGE"
+    ]
+  },
+  {
+    "id": "ch3-01-parallel-hook",
+    "chapter": 3,
+    "title": "Twin Hook",
+    "role": "lesson",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        3,
+        1
+      ],
+      [
+        3,
+        2
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 1,
+        "c": 0,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 1,
+        "c": 3,
+        "dir": "L",
+        "turn": "CCW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "H4",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ]
+        ]
+      },
+      {
+        "id": "S2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "Teach decoupled CCW half-barb arrows via their signature mechanic: CW + CCW head-on clash sends BOTH arrows downward side-by-side.",
+    "expectedTrap": "Placing S2 at [2,1] without overlapping H4 overshoots both targets; leaving B uncovered freezes B off-target.",
+    "requiredEvents": [
+      "CLASH_PARALLEL",
+      "OVERLAP_REQUIRED"
+    ]
+  },
+  {
+    "id": "ch3-02-mirror-corridor",
+    "chapter": 3,
+    "title": "Mirror Corridor",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [
+      [
+        2,
+        2
+      ],
+      [
+        2,
+        3
+      ]
+    ],
+    "targets": [
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 2,
+        "c": 0,
+        "dir": "R",
+        "turn": "CCW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 0,
+        "c": 3,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "H2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "L3_BR",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "Exercise combining opposite handedness with early-freeze timing: CCW arrow A bounces up off wall [2,2] to freeze on [1,1] on tick 3, catching CW arrow B off wall [2,3] on tick 4 to steer B onto [0,2].",
+    "expectedTrap": "Misreading A's CCW hook as CW, or placing H2 on B@[0,3] which strands B on [1,3].",
+    "requiredEvents": [
+      "WALL_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "STATUE_BOUNCE"
+    ]
+  },
+  {
+    "id": "ch3-03-hook-switch",
+    "chapter": 3,
+    "title": "Hook Switch",
+    "role": "exam",
+    "mode": "switcheroo",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [
+      [
+        3,
+        2
+      ],
+      [
+        2,
+        4
+      ]
+    ],
+    "targets": [
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        3
+      ]
+    ],
+    "scraps": [
+      {
+        "id": "L3_TR",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          1,
+          1
+        ]
+      },
+      {
+        "id": "V2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "pinnedAt": [
+          1,
+          3
+        ]
+      }
+    ],
+    "trayArrows": [
+      {
+        "id": "A1",
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "A2",
+        "dir": "L",
+        "turn": "CCW",
+        "color": "black"
+      }
+    ],
+    "intent": "Chapter 3 Exam (Switcheroo + Half-Barb CCW): stage a parallel head-on clash at [1,1]/[1,2] so CW A1 drops onto [2,1] while CCW A2 chains two counter-clockwise wall turns ([3,2] then [2,4]) up to [0,3].",
+    "expectedTrap": "Spacing A1@[1,1] and A2@[1,3] triggers a convergence clash sending A2 down col 3 off-target; clashing on [1,2]/[1,3] sends A2 down col 3 as well.",
+    "requiredEvents": [
+      "CLASH_HEAD_ON",
+      "CLASH_PARALLEL",
+      "WALL_BOUNCE"
+    ]
+  },
+  {
+    "id": "ch3-04-double-bounce",
+    "chapter": 3,
+    "title": "U-Turn",
+    "role": "surprise",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        1,
+        0
+      ],
+      [
+        4,
+        3
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 1,
+        "c": 2,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 2,
+        "c": 3,
+        "dir": "U",
+        "turn": "CCW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "H2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "V2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
+    ],
+    "intent": "Surprise: with zero walls and zero statues, A (CW) and B (CCW) perform TWO consecutive mid-air convergence clashes over empty lit cells [1,3] and [2,2], executing full 180-degree U-turns straight backward to [1,0] and [4,3].",
+    "expectedTrap": "Covering the empty clash cells [1,3] or [2,2] instead of extending shadows backward behind each arrow to carry them to their targets.",
+    "requiredEvents": [
+      "CLASH_CONVERGE"
+    ]
+  },
+  {
+    "id": "ch4-01-shared-gel",
+    "chapter": 4,
+    "title": "Cross-Filter",
+    "role": "lesson",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        1,
+        3
+      ],
+      [
+        3,
+        2
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "R1",
+        "r": 1,
+        "c": 0,
+        "dir": "R",
+        "turn": "CW",
+        "color": "red"
+      },
+      {
+        "id": "B1",
+        "r": 1,
+        "c": 3,
+        "dir": "D",
+        "turn": "CW",
+        "color": "blue"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "R2x4",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ]
+        ]
+      }
+    ],
+    "intent": "Teach subtractive optics: the 2x4 Red gel is forced to cover Blue arrow B1, proving Blue stays frozen as a statue inside Red gel.",
+    "expectedTrap": "Trying to avoid covering B1 makes it impossible to reach R1 at [1,0].",
+    "requiredEvents": [
+      "SHARED_GEL_STATUE",
+      "STATUE_BOUNCE"
+    ]
+  },
+  {
+    "id": "ch4-04-crossweave",
+    "chapter": 4,
+    "title": "Crossweave",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [
+      [
+        1,
+        4
+      ],
+      [
+        3,
+        2
+      ]
+    ],
+    "targets": [
+      [
+        3,
+        3
+      ],
+      [
+        2,
+        0
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "R1",
+        "r": 1,
+        "c": 0,
+        "dir": "R",
+        "turn": "CW",
+        "color": "red"
+      },
+      {
+        "id": "B1",
+        "r": 0,
+        "c": 2,
+        "dir": "D",
+        "turn": "CW",
+        "color": "blue"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "Red2x4",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ]
+        ]
+      },
+      {
+        "id": "Blue3x2",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "Optics exercise: overlap Red2x4@[1,0] and Blue3x2@[0,1] so R1 and B1 weave through [1,2] inside the opaque pocket without clashing, and B1 brakes on [2,0] underneath the Red-only wing.",
+    "expectedTrap": "Avoiding covering [2,0] with Red gel (forgetting Blue stops under Red-only), or shifting Blue right to [0,2] which stops B1 early on [2,1].",
+    "requiredEvents": [
+      "OPAQUE_POCKET_WAKE",
+      "WALL_BOUNCE",
+      "OVERLAP_REQUIRED"
+    ]
+  },
+  {
+    "id": "ch4-02-eclipse-brake",
+    "chapter": 4,
+    "title": "Eclipse",
+    "role": "surprise",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        2,
+        3
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "K1",
+        "r": 1,
+        "c": 1,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "B1",
+        "r": 0,
+        "c": 2,
+        "dir": "D",
+        "turn": "CW",
+        "color": "blue"
+      },
+      {
+        "id": "R1",
+        "r": 0,
+        "c": 3,
+        "dir": "D",
+        "turn": "CW",
+        "color": "red"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "Red2x3",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "Blue3x2",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "Surprise: Red+Blue overlap at [0,1] creates an opaque pocket waking Charcoal K1, which converge-clashes with B1, then K1 brakes on [2,1] EVEN UNDER the Blue-only wing.",
+    "expectedTrap": "Assuming K1 cannot stop inside a colored gel or failing to align both gels at [0,1].",
+    "requiredEvents": [
+      "OPAQUE_POCKET_WAKE",
+      "CLASH_CONVERGE",
+      "SINGLE_GEL_BRAKE_BLACK",
+      "OVERLAP_REQUIRED"
+    ]
+  },
+  {
+    "id": "ch4-03-filter-switch",
+    "chapter": 4,
+    "title": "Aperture Timing",
+    "role": "exam",
+    "mode": "switcheroo",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        3
+      ]
+    ],
+    "scraps": [
+      {
+        "id": "Red3x3",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        "pinnedAt": [
+          1,
+          0
+        ]
+      },
+      {
+        "id": "Blue2x2",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          1,
+          2
+        ]
+      }
+    ],
+    "trayArrows": [
+      {
+        "id": "K1",
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "R1",
+        "dir": "U",
+        "turn": "CW",
+        "color": "red"
+      }
+    ],
+    "intent": "Exam combining Optics + Switcheroo + Tick Parity: Charcoal K1 wakes in opaque [1,2] (ignoring decoy opaque [2,2]), brakes on Red-only target [1,1] on tick 1, becoming a shared-gel statue for R1@[3,1], which then brakes on Blue-only target [2,3].",
+    "expectedTrap": "Starting K1 in decoy opaque [2,2] or R1 at [2,1] causes a miss or convergence clash on [1,1].",
+    "requiredEvents": [
+      "OPAQUE_POCKET_WAKE",
+      "SINGLE_GEL_BRAKE_BLACK",
+      "EARLY_FREEZE_STATUE",
+      "SHARED_GEL_STATUE"
+    ]
+  },
+  {
+    "id": "ch4-05-chromatic-lock",
+    "chapter": 4,
+    "title": "Prism Split",
+    "role": "exam",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        3
+      ]
+    ],
+    "targets": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        4
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "B1",
+        "r": 2,
+        "c": 1,
+        "dir": "R",
+        "turn": "CCW",
+        "color": "blue"
+      },
+      {
+        "id": "K1",
+        "r": 2,
+        "c": 2,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "R1",
+        "r": 2,
+        "c": 3,
+        "dir": "U",
+        "turn": "CW",
+        "color": "red"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "BlueL3",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "Red2x2",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "Chapter 4 Finale Exam (Optics + Half-Barb CCW): overlap BlueL3@[1,1] and Red2x2@[1,2] so B1 (CCW) and K1 (CW) parallel-clash upward in the opaque pocket; B1 freezes on [1,1], R1 vacates [1,3] to [1,4], and K1 bounces off [0,2] to brake on Red-only [1,3].",
+    "expectedTrap": "Placing Red2x2 at [1,1] forgets R1@[2,3]; placing Red2x2 at [2,2] freezes K1 early at Blue-only [1,2].",
+    "requiredEvents": [
+      "CLASH_HEAD_ON",
+      "CLASH_PARALLEL",
+      "OPAQUE_POCKET_WAKE",
+      "WALL_BOUNCE",
+      "SINGLE_GEL_BRAKE_BLACK",
+      "OVERLAP_REQUIRED"
+    ]
+  },
+  {
+    "id": "ch5-01-second-wind",
+    "chapter": 5,
+    "title": "Second Wind",
+    "role": "lesson",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 2,
+    "walls": [],
+    "targets": [
+      [
+        2,
+        3
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 2,
+        "c": 1,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 1,
+        "c": 3,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "H2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "Teach Double Blink: with only one 1x2 scrap, Blink 1 parks A on [2,3] to act as a statue, and Blink 2 reuses the same scrap at [1,2] to bounce B off A onto [1,1].",
+    "expectedTrap": "Moving B first drops B onto [2,3] with no way for A to climb to [1,1].",
+    "requiredEvents": [
+      "STATUE_BOUNCE",
+      "MULTI_BLINK_REQUIRED"
+    ]
+  },
+  {
+    "id": "ch5-02-leapfrog",
+    "chapter": 5,
+    "title": "Leapfrog",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 2,
+    "walls": [
+      [
+        3,
+        3
+      ]
+    ],
+    "targets": [
+      [
+        2,
+        2
+      ],
+      [
+        0,
+        3
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 1,
+        "c": 1,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 1,
+        "c": 3,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "L3_TL",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
+    ],
+    "intent": "Mutual statue leapfrog: on Blink 1, A bounces off B@[1,3] to land on [2,2]; on Blink 2, B bounces off wall [3,3] and newly parked A@[2,2] to climb to [0,3].",
+    "expectedTrap": "Moving B first with L3_TL@[1,3] lands B temptingly on [2,2] but leaves A unable to reach [0,3].",
+    "requiredEvents": [
+      "STATUE_BOUNCE",
+      "WALL_BOUNCE",
+      "MULTI_BLINK_REQUIRED"
+    ]
+  },
+  {
+    "id": "ch5-03-color-shift",
+    "chapter": 5,
+    "title": "Crosshair",
+    "role": "exam",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 2,
+    "walls": [
+      [
+        3,
+        1
+      ],
+      [
+        3,
+        4
+      ]
+    ],
+    "targets": [
+      [
+        0,
+        2
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        4,
+        3
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "K1",
+        "r": 1,
+        "c": 2,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "R1",
+        "r": 1,
+        "c": 0,
+        "dir": "R",
+        "turn": "CW",
+        "color": "red"
+      },
+      {
+        "id": "B1",
+        "r": 3,
+        "c": 2,
+        "dir": "U",
+        "turn": "CW",
+        "color": "blue"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "Red1x3",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "Blue3x1",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      }
+    ],
+    "intent": "Double Blink + Optics Exam: on Blink 1, cross Red1x3@[1,0] and Blue3x1@[1,2] over K1@[1,2] to trigger a converge clash (K1+B1) followed by a head-on clash (R1+K1), landing K1 on [0,2]; on Blink 2, reposition to [2,1] and [1,3] to bounce R1 and B1 off walls onto [2,0] and [4,3].",
+    "expectedTrap": "Trying to send B1 straight up to [0,2] fails because K1 blocks column 2; overshooting [2,0] or [4,3] on Blink 2 walks off-board.",
+    "requiredEvents": [
+      "OPAQUE_POCKET_WAKE",
+      "CLASH_CONVERGE",
+      "CLASH_HEAD_ON",
+      "WALL_BOUNCE",
+      "OVERLAP_REQUIRED",
+      "MULTI_BLINK_REQUIRED"
+    ]
+  },
+  {
+    "id": "ch5-04-twin-hook-relay",
+    "chapter": 5,
+    "title": "Pendulum",
+    "role": "exam",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 2,
+    "walls": [
+      [
+        3,
+        1
+      ]
+    ],
+    "targets": [
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        3
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 1,
+        "c": 1,
+        "dir": "D",
+        "turn": "CCW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 2,
+        "c": 3,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "L3_BR",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "Double Blink + Half-Barb CCW Exam: on Blink 1, L3_BR@[1,0] bounces CCW arrow A off wall [3,1] into [2,2] facing R; on Blink 2, L3_BR@[1,2] triggers a parallel head-on clash sending A and B upward to staggered targets [1,2] and [0,3].",
+    "expectedTrap": "Moving B first strands B in row 2 with no way to reach [0,3]; stopping A at [2,1] puts A out of reach of B for a single-scrap Blink 2.",
+    "requiredEvents": [
+      "WALL_BOUNCE",
+      "CLASH_HEAD_ON",
+      "CLASH_PARALLEL",
+      "MULTI_BLINK_REQUIRED"
+    ]
+  },
+  {
+    "id": "ch5-05-grand-unseen",
+    "chapter": 5,
+    "title": "Vacate",
+    "role": "surprise",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 2,
+    "walls": [
+      [
+        1,
+        0
+      ]
+    ],
+    "targets": [
+      [
+        0,
+        2
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        1,
+        4
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "C",
+        "r": 0,
+        "c": 2,
+        "dir": "U",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "A",
+        "r": 2,
+        "c": 2,
+        "dir": "U",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 3,
+        "c": 0,
+        "dir": "U",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "L3_TL",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
+    ],
+    "intent": "Finale Surprise: 2 of 3 targets start pre-filled (C@[0,2] and A@[2,2]). C must stay frozen as a statue, while A must VACATE its solved target on Blink 1 (L3_TL@[1,2] -> [1,4]) so B can claim [2,2] on Blink 2 (L3_TL@[2,0]).",
+    "expectedTrap": "Trying to leave A parked on [2,2] traps B below wall [1,0] with no path to [1,4]; moving B first bounces B off A@[2,2] onto [3,1].",
+    "requiredEvents": [
+      "STATUE_BOUNCE",
+      "WALL_BOUNCE",
+      "MULTI_BLINK_REQUIRED"
+    ]
+  }
+]
