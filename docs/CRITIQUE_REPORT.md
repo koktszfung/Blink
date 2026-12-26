@@ -11,8 +11,8 @@
 | ch1-03-peephole-orbit | lesson | PASS | 1 | 1 | 11.11% | 3 | STATUE_BOUNCE | none |
 | ch1-05-keyhole-relay | surprise | PASS | 1 | 1 | 0.56% | 4 | STATUE_BOUNCE, EARLY_FREEZE_STATUE, OVERLAP_REQUIRED | none |
 | ch1-04-clash-cross | exercise | PASS | 1 | 1 | 0.31% | 4 | CLASH_CONVERGE | none |
-| ch1-08-clash-relay | exercise | PASS | 1 | 1 | 0.33% | 6 | CLASH_CONVERGE, STATUE_BOUNCE, EARLY_FREEZE_STATUE, OVERLAP_REQUIRED | none |
-| ch1-09-shadow-exam | exam | PASS | 1 | 1 | 0.31% | 5 | CLASH_CONVERGE, STATUE_BOUNCE, EARLY_FREEZE_STATUE, OVERLAP_REQUIRED | none |
+| ch1-08-clash-relay | exercise | PASS | 1 | 1 | 0.17% | 5 | CLASH_CONVERGE, STATUE_BOUNCE, EARLY_FREEZE_STATUE, OVERLAP_REQUIRED | none |
+| ch1-09-shadow-exam | exam | PASS | 1 | 1 | 0.01% | 5 | WALL_BOUNCE, CLASH_CONVERGE, STATUE_BOUNCE, EARLY_FREEZE_STATUE, OVERLAP_REQUIRED | none |
 | ch2-01-pinned-clash | lesson | PASS | 1 | 1 | 0.20% | 3 | CLASH_HEAD_ON | none |
 | ch2-02-living-post | lesson | PASS | 1 | 1 | 0.40% | 5 | STATUE_BOUNCE, WALL_BOUNCE | none |
 | ch2-03-tick-parity | exercise | PASS | 1 | 1 | 0.20% | 4 | STATUE_BOUNCE, EARLY_FREEZE_STATUE | none |
