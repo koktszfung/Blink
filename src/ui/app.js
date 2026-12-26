@@ -10,7 +10,7 @@ import {
   isValidArrowPlacement,
   isValidScrapPlacement,
   simulateBlink,
-} from '../engine.js?v=7';
+} from '../engine.js?v=8';
 import {
   DIR_DEG,
   INK_HEX,
@@ -20,8 +20,8 @@ import {
   scrapBounds,
   shapeToSvgPath,
   svgEl,
-} from './render.js?v=7';
-import { SoundEngine } from './sound.js?v=7';
+} from './render.js?v=8';
+import { SoundEngine } from './sound.js?v=8';
 
 const STORAGE_KEY = 'blink_solved_ids_v1';
 const HIGHEST_KEY = 'blink_highest_reached_v1';
@@ -33,27 +33,12 @@ const SPEED_MODES = [
   { label: '0.5×', ms: 460 },
 ];
 
-const CHAPTER_META = {
-  1: {
-    name: 'Ch. 1 — Shadows',
-    cue: 'Covered ink wakes. Light is your brake. Scraps may overlap.',
-  },
-  2: {
-    name: 'Ch. 2 — Switcheroo',
-    cue: 'Scraps are pinned. Place the arrows.',
-  },
-  3: {
-    name: 'Ch. 3 — Hook & Turn',
-    cue: 'Arrows turn 90° toward their barb.',
-  },
-  4: {
-    name: 'Ch. 4 — Optics',
-    cue: 'Matching ink vanishes under gel. Red + Blue overlap goes dark.',
-  },
-  5: {
-    name: 'Ch. 5 — Double Blink',
-    cue: 'Two blinks. Positions carry over.',
-  },
+const CHAPTER_NAMES = {
+  1: 'Shadows',
+  2: 'Switcheroo',
+  3: 'Hook & Turn',
+  4: 'Optics',
+  5: 'Double Blink',
 };
 
 /**
@@ -67,8 +52,8 @@ const FIELD_GUIDE_ENTRIES = [
     title: 'Shadows',
     icon: `
       <svg viewBox="0 0 36 36" width="32" height="32">
-        <rect x="3" y="7" width="18" height="14" rx="2" fill="#FCF8F0" stroke="#ABA08C" stroke-width="1.5" />
-        <rect x="13" y="14" width="18" height="14" rx="2" fill="#FCF8F0" stroke="#ABA08C" stroke-width="1.5" stroke-dasharray="3 2" />
+        <rect x="3" y="7" width="18" height="14" rx="1.5" fill="#FCF8F0" stroke="#4E463D" stroke-width="1.6" />
+        <rect x="13" y="14" width="18" height="14" rx="1.5" fill="#FCF8F0" stroke="#4E463D" stroke-width="1.6" stroke-dasharray="3 2" />
       </svg>
     `,
     bullets: [
@@ -90,9 +75,9 @@ const FIELD_GUIDE_ENTRIES = [
       </svg>
     `,
     bullets: [
-      '<strong>Walls &amp; Frozen Statues:</strong> Moving into a wall or a frozen arrow blocks the step and rotates the arrow 90° toward its barb.',
-      '<strong>Contested Cell:</strong> If 2+ awake arrows target the exact same open cell on the same tick, all of them clash in place and rotate 90° toward their barbs (regardless of color).',
-      '<strong>Head-On Swap:</strong> If 2 awake arrows try to exchange cells on the same tick, both clash in place and rotate 90° toward their barbs (regardless of color).',
+      '<strong>Walls &amp; Frozen Statues:</strong> Moving into a wall or a frozen arrow blocks the step and rotates the arrow 90° toward its carved turn.',
+      '<strong>Contested Cell:</strong> If 2+ awake arrows target the exact same open cell on the same tick, all of them clash in place and rotate 90° toward their carved turns (regardless of color).',
+      '<strong>Head-On Swap:</strong> If 2 awake arrows try to exchange cells on the same tick, both clash in place and rotate 90° toward their carved turns (regardless of color).',
       '<strong>Following / Vacating:</strong> Moving into a cell that another arrow successfully vacates on the same tick is legal (regardless of color). If the leading arrow turns instead of moving, the trailing arrow is chain-blocked and also turns.',
       '<strong>Infinite Loops:</strong> If arrows enter a repeating cycle, the Blink stops automatically (“The ink loops — rewind and rearrange.”).',
     ],
@@ -103,7 +88,7 @@ const FIELD_GUIDE_ENTRIES = [
     title: 'Switcheroo',
     icon: `
       <svg viewBox="0 0 36 36" width="32" height="32">
-        <rect x="5" y="7" width="26" height="22" rx="2" fill="#FCF8F0" stroke="#ABA08C" stroke-width="1.5" />
+        <rect x="5" y="7" width="26" height="22" rx="1.5" fill="#FCF8F0" stroke="#4E463D" stroke-width="1.6" />
         <circle cx="9.5" cy="11.5" r="2.6" fill="#C99B44" stroke="#7A5820" stroke-width="1" />
         <circle cx="26.5" cy="24.5" r="2.6" fill="#C99B44" stroke="#7A5820" stroke-width="1" />
       </svg>
@@ -119,17 +104,13 @@ const FIELD_GUIDE_ENTRIES = [
     title: 'Hook & Turn',
     icon: `
       <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
-        <path d="M 11 7 L 6.5 14.5 L 11 12.8 L 15.5 14.5 Z" fill="#24211E" />
-        <path d="M 9.8 12.5 L 12.2 12.5 L 11.6 27 L 10.4 27 Z" fill="#24211E" />
-        <path d="M 12 18 C 16.5 18 17.8 20.5 16.5 24" stroke="#24211E" stroke-width="2.1" stroke-linecap="round" />
-        <path d="M 25 7 L 20.5 14.5 L 25 12.8 L 29.5 14.5 Z" fill="#24211E" />
-        <path d="M 23.8 12.5 L 26.2 12.5 L 25.6 27 L 24.4 27 Z" fill="#24211E" />
-        <path d="M 24 18 C 19.5 18 18.2 20.5 19.5 24" stroke="#24211E" stroke-width="2.1" stroke-linecap="round" />
+        <path d="M 6 10 L 30 18 L 6 26 L 10 18 Z" fill="#24211E" />
+        <path d="M 12 16 L 17 16 L 17 20" stroke="#FCF8F0" stroke-width="1.8" fill="none" />
       </svg>
     `,
     bullets: [
-      '<strong>CW vs. CCW Barbs:</strong> Each arrow rotates 90° toward its curved side-hook—right-side hook turns clockwise (CW), left-side hook turns counter-clockwise (CCW).',
-      '<strong>Parallel Clashes:</strong> When a CW arrow and a CCW arrow clash head-on, both turn into the same heading.',
+      '<strong>Carved 90° Turn:</strong> Each dart rotates 90° in the direction of its carved inner arrow (CW or CCW).',
+      '<strong>Parallel Clashes:</strong> When a CW dart and a CCW dart clash head-on, both turn into the same heading.',
     ],
   },
   {
@@ -138,8 +119,8 @@ const FIELD_GUIDE_ENTRIES = [
     title: 'Optics',
     icon: `
       <svg viewBox="0 0 36 36" width="32" height="32">
-        <rect x="4" y="8" width="17" height="17" rx="2" fill="rgba(209,59,46,0.45)" stroke="#B0281D" stroke-width="1.3" />
-        <rect x="15" y="11" width="17" height="17" rx="2" fill="rgba(29,99,168,0.45)" stroke="#144A84" stroke-width="1.3" />
+        <rect x="4" y="8" width="17" height="17" rx="1.5" fill="rgba(209,59,46,0.45)" stroke="#9E2F24" stroke-width="1.5" />
+        <rect x="15" y="11" width="17" height="17" rx="1.5" fill="rgba(29,99,168,0.45)" stroke="#234E7A" stroke-width="1.5" />
         <rect x="15" y="11" width="6" height="14" fill="rgba(43,30,56,0.68)" />
       </svg>
     `,
@@ -170,8 +151,6 @@ const FIELD_GUIDE_ENTRIES = [
 const sound = new SoundEngine();
 
 const dom = {
-  modePill: document.getElementById('modePill'),
-  blinkPill: document.getElementById('blinkPill'),
   btnPrev: document.getElementById('btnPrev'),
   btnNext: document.getElementById('btnNext'),
   btnLevelDrawer: document.getElementById('btnLevelDrawer'),
@@ -182,9 +161,8 @@ const dom = {
   iconSoundOn: document.getElementById('iconSoundOn'),
   iconSoundOff: document.getElementById('iconSoundOff'),
   btnRules: document.getElementById('btnRules'),
-  statusMsg: document.getElementById('statusMsg'),
-  tickBadge: document.getElementById('tickBadge'),
   boardFrame: document.getElementById('boardFrame'),
+  boardInner: document.getElementById('boardInner'),
   svgBase: document.getElementById('svgBase'),
   svgTrails: document.getElementById('svgTrails'),
   svgOverlap: document.getElementById('svgOverlap'),
@@ -194,14 +172,15 @@ const dom = {
   layerArrows: document.getElementById('layerArrows'),
   svgFootprint: document.getElementById('svgFootprint'),
   svgFx: document.getElementById('svgFx'),
-  trayMetaRow: document.getElementById('trayMetaRow'),
+  trayBand: document.getElementById('trayBand'),
+  trayTopBar: document.getElementById('trayTopBar'),
   placedPills: document.getElementById('placedPills'),
   btnUndo: document.getElementById('btnUndo'),
+  trayNotice: document.getElementById('trayNotice'),
   scrapTray: document.getElementById('scrapTray'),
   solvedStrip: document.getElementById('solvedStrip'),
   solvedEyebrow: document.getElementById('solvedEyebrow'),
   solvedTitle: document.getElementById('solvedTitle'),
-  solvedSubtitle: document.getElementById('solvedSubtitle'),
   btnSolvedRewind: document.getElementById('btnSolvedRewind'),
   btnSolvedChapters: document.getElementById('btnSolvedChapters'),
   btnSolvedNext: document.getElementById('btnSolvedNext'),
@@ -211,7 +190,6 @@ const dom = {
   btnBlink: document.getElementById('btnBlink'),
   btnClear: document.getElementById('btnClear'),
   levelModal: document.getElementById('levelModal'),
-  drawerSubtitle: document.getElementById('drawerSubtitle'),
   chapterList: document.getElementById('chapterList'),
   btnCloseLevels: document.getElementById('btnCloseLevels'),
   btnResetProgress: document.getElementById('btnResetProgress'),
@@ -219,15 +197,12 @@ const dom = {
   btnConfirmResetProgress: document.getElementById('btnConfirmResetProgress'),
   btnCancelResetProgress: document.getElementById('btnCancelResetProgress'),
   rulesModal: document.getElementById('rulesModal'),
-  guideSubtitle: document.getElementById('guideSubtitle'),
   rulesGrid: document.getElementById('rulesGrid'),
   btnCloseRules: document.getElementById('btnCloseRules'),
 };
 
 let LEVELS = [];
 let levelIdx = 0;
-let lastChapter = null;
-let showingChapterCue = false;
 let speedIdx = 0; // 0 = 1x, 1 = 2x, 2 = 0.5x
 // phase: 'SETUP' | 'RUNNING' | 'AFTER' | 'SOLVED'
 let phase = 'SETUP';
@@ -235,8 +210,9 @@ let currentBlink = 1;
 let blinkStartArrows = null;
 let pendingBlinkTransition = false;
 let simTimer = null;
-let activePlayback = null; // { sim, frames, fIdx, finalize, totalBlinks } for instant Skip
+let activePlayback = null;
 let zCounter = 10;
+let trayFeedback = null; // { text, tone: 'err' | 'info' } | null
 
 let scraps = [];
 let arrows = [];
@@ -285,13 +261,47 @@ function getTickMs() {
   return SPEED_MODES[speedIdx].ms;
 }
 
-function setStatus(text, tone = '') {
-  dom.statusMsg.textContent = text;
-  dom.statusMsg.className = 'status-msg' + (tone ? ` ${tone}` : '');
+/** Route brief feedback strictly into the bottom tray zone (never beneath the title). */
+function setTrayFeedback(text, tone = 'err') {
+  trayFeedback = text ? { text, tone } : null;
+  renderTrayNotice();
 }
 
-function dismissChapterCue() {
-  showingChapterCue = false;
+function clearTrayFeedback() {
+  if (!trayFeedback) return;
+  trayFeedback = null;
+  renderTrayNotice();
+}
+
+function renderTrayNotice() {
+  const lvl = getLevel();
+  const hasUnplaced =
+    lvl &&
+    (lvl.mode === 'switcheroo'
+      ? arrows.some((a) => !a.placed)
+      : scraps.some((s) => !s.placed));
+
+  if (!trayFeedback) {
+    dom.trayNotice.hidden = true;
+    dom.trayNotice.textContent = '';
+    if (!hasUnplaced) renderTray();
+    return;
+  }
+
+  if (!hasUnplaced) {
+    // Replace the empty-tray whisper directly inside #scrapTray
+    dom.trayNotice.hidden = true;
+    dom.scrapTray.innerHTML = '';
+    const msg = document.createElement('span');
+    msg.className = 'tray-notice' + (trayFeedback.tone === 'info' ? ' info' : '');
+    msg.textContent = trayFeedback.text;
+    dom.scrapTray.appendChild(msg);
+  } else {
+    // Unplaced items remain (e.g., Switcheroo invalid drop): show single quiet line in tray band
+    dom.trayNotice.hidden = false;
+    dom.trayNotice.className = 'tray-notice' + (trayFeedback.tone === 'info' ? ' info' : '');
+    dom.trayNotice.textContent = trayFeedback.text;
+  }
 }
 
 function getCurrentScrapPlacements(previewDrag = null) {
@@ -354,7 +364,7 @@ function pushUndoSnapshot(snapshot) {
 
 function performUndo() {
   if (phase === 'RUNNING' || undoStack.length === 0) return;
-  dismissChapterCue();
+  clearTrayFeedback();
   if (phase !== 'SETUP') rewindToSetup(true, false);
   clearPendingBlinkTransition();
 
@@ -369,7 +379,6 @@ function performUndo() {
     }
     buildArrowsDOM();
     renderTray();
-    updatePlanningStatus(getCurrentOpticsGrid());
     updateActionBar();
   } else {
     for (const item of snap.items) {
@@ -392,11 +401,10 @@ function performUndo() {
 // =====================================================================
 function renderHeader() {
   const lvl = getLevel();
-  dom.levelNumText.textContent = `${levelIdx + 1}/${LEVELS.length}`;
+  dom.levelNumText.textContent = `${levelIdx + 1} / ${LEVELS.length}`;
   dom.levelNameText.textContent = lvl.title;
   dom.btnPrev.disabled = levelIdx === 0;
   dom.btnNext.disabled = levelIdx === LEVELS.length - 1;
-  dom.modePill.hidden = lvl.mode !== 'switcheroo';
 
   const url = new URL(window.location.href);
   url.searchParams.set('level', lvl.id);
@@ -416,15 +424,15 @@ function renderBaseGrid() {
   dom.svgFx.setAttribute('viewBox', `0 0 ${cols} ${rows}`);
   dom.svgBase.innerHTML = '';
 
-  // Darkened contrast grid hairlines (#C4B8A5)
+  // Clean drafting grid hairlines
   for (let r = 1; r < rows; r++) {
-    svgEl('line', { x1: 0, y1: r, x2: cols, y2: r, stroke: '#C4B8A5', 'stroke-width': 0.028 }, dom.svgBase);
+    svgEl('line', { x1: 0, y1: r, x2: cols, y2: r, stroke: '#C4B8A5', 'stroke-width': 0.024 }, dom.svgBase);
   }
   for (let c = 1; c < cols; c++) {
-    svgEl('line', { x1: c, y1: 0, x2: c, y2: rows, stroke: '#C4B8A5', 'stroke-width': 0.028 }, dom.svgBase);
+    svgEl('line', { x1: c, y1: 0, x2: c, y2: rows, stroke: '#C4B8A5', 'stroke-width': 0.024 }, dom.svgBase);
   }
 
-  // Uncovered walls: full dark ink contrast
+  // Uncovered walls: sharp drafting corner radius (~3.5px)
   for (const [wr, wc] of lvl.walls || []) {
     svgEl(
       'rect',
@@ -433,14 +441,14 @@ function renderBaseGrid() {
         y: wr + 0.06,
         width: 0.88,
         height: 0.88,
-        rx: 0.1,
+        rx: 0.05,
         fill: '#201D1A',
       },
       dom.svgBase
     );
   }
 
-  // Darkened contrast unlabeled target rings (crisp on cream paper in bright light)
+  // Crisp target rings
   for (const [tr, tc] of lvl.targets || []) {
     svgEl(
       'circle',
@@ -473,8 +481,8 @@ function renderBaseGrid() {
 }
 
 /**
- * Render subtle cell grid lines & crisp corner ticks ABOVE scrap fills so exact cell
- * boundaries remain effortless to read under large opaque & pinned Switcheroo scraps.
+ * Render subtle, lighter-weight grid lines ABOVE scrap fills (strictly thinner & lighter
+ * than card perimeter outlines so card shape reads first, grid cells second).
  */
 function renderScrapGrid(grid) {
   const lvl = getLevel();
@@ -483,10 +491,9 @@ function renderScrapGrid(grid) {
   if (vellum) return;
 
   const { rows, cols } = lvl;
-  // Horizontal segments between covered cells
   for (let r = 1; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
-      if (grid[r - 1][c].scrapCount > 0 || grid[r][c].scrapCount > 0) {
+      if (grid[r - 1][c].scrapCount > 0 && grid[r][c].scrapCount > 0) {
         const isDark = isOpaquePocket(grid[r - 1][c]) && isOpaquePocket(grid[r][c]);
         svgEl(
           'line',
@@ -495,18 +502,17 @@ function renderScrapGrid(grid) {
             y1: r,
             x2: c + 1,
             y2: r,
-            stroke: isDark ? 'rgba(252, 248, 240, 0.24)' : 'rgba(36, 33, 30, 0.16)',
-            'stroke-width': 0.024,
+            stroke: isDark ? 'rgba(252, 248, 240, 0.2)' : 'rgba(36, 33, 30, 0.12)',
+            'stroke-width': 0.016,
           },
           dom.svgScrapGrid
         );
       }
     }
   }
-  // Vertical segments between covered cells
   for (let r = 0; r < rows; r++) {
     for (let c = 1; c < cols; c++) {
-      if (grid[r][c - 1].scrapCount > 0 || grid[r][c].scrapCount > 0) {
+      if (grid[r][c - 1].scrapCount > 0 && grid[r][c].scrapCount > 0) {
         const isDark = isOpaquePocket(grid[r][c - 1]) && isOpaquePocket(grid[r][c]);
         svgEl(
           'line',
@@ -515,8 +521,8 @@ function renderScrapGrid(grid) {
             y1: r,
             x2: c,
             y2: r + 1,
-            stroke: isDark ? 'rgba(252, 248, 240, 0.24)' : 'rgba(36, 33, 30, 0.16)',
-            'stroke-width': 0.024,
+            stroke: isDark ? 'rgba(252, 248, 240, 0.2)' : 'rgba(36, 33, 30, 0.12)',
+            'stroke-width': 0.016,
           },
           dom.svgScrapGrid
         );
@@ -524,24 +530,21 @@ function renderScrapGrid(grid) {
     }
   }
 
-  // Subtle corner ticks at interior intersections covered by scraps
   for (let r = 1; r < rows; r++) {
     for (let c = 1; c < cols; c++) {
-      const coveredAround =
-        grid[r - 1][c - 1].scrapCount > 0 ||
-        grid[r - 1][c].scrapCount > 0 ||
-        grid[r][c - 1].scrapCount > 0 ||
+      const coveredAllAround =
+        grid[r - 1][c - 1].scrapCount > 0 &&
+        grid[r - 1][c].scrapCount > 0 &&
+        grid[r][c - 1].scrapCount > 0 &&
         grid[r][c].scrapCount > 0;
-      if (!coveredAround) continue;
-      svgEl('circle', { cx: c, cy: r, r: 0.032, fill: 'rgba(36, 33, 30, 0.22)' }, dom.svgScrapGrid);
+      if (!coveredAllAround) continue;
+      svgEl('circle', { cx: c, cy: r, r: 0.022, fill: 'rgba(36, 33, 30, 0.18)' }, dom.svgScrapGrid);
     }
   }
 }
 
 /**
- * Render ghosted overlays ABOVE scraps for:
- * 1. Covered walls ("black blocks") — whenever covered by ANY scrap (scrapCount > 0)
- * 2. Covered targets (◎) — whenever covered by an opaque scrap or dark plum Red+Blue overlap
+ * Render ghosted overlays ABOVE scraps for covered walls ("black blocks") & covered targets (◎).
  */
 function renderGhostOverlay(grid) {
   const lvl = getLevel();
@@ -549,7 +552,7 @@ function renderGhostOverlay(grid) {
   const vellum = phase === 'RUNNING' || phase === 'AFTER' || phase === 'SOLVED';
   if (vellum) return;
 
-  // 1. Covered Walls (muted charcoal silhouette + crisp inner border & subtle diagonal hatch)
+  // 1. Covered Walls (sharp 0.05 corners matching uncovered walls)
   const coveredWalls = (lvl.walls || []).filter(([wr, wc]) => grid[wr]?.[wc]?.scrapCount > 0);
   if (coveredWalls.length > 0) {
     const defs = svgEl('defs', {}, dom.svgGhostOverlay);
@@ -576,7 +579,7 @@ function renderGhostOverlay(grid) {
           y: wr + 0.06,
           width: 0.88,
           height: 0.88,
-          rx: 0.1,
+          rx: 0.05,
           fill: isPlum ? 'rgba(24, 20, 18, 0.44)' : 'rgba(36, 33, 30, 0.36)',
           stroke: isPlum ? 'rgba(252, 248, 240, 0.5)' : 'rgba(36, 33, 30, 0.52)',
           'stroke-width': 0.036,
@@ -590,7 +593,7 @@ function renderGhostOverlay(grid) {
           y: wr + 0.14,
           width: 0.72,
           height: 0.72,
-          rx: 0.06,
+          rx: 0.03,
           fill: 'url(#ghostWallHatch)',
           stroke: isPlum ? 'rgba(252, 248, 240, 0.28)' : 'rgba(36, 33, 30, 0.26)',
           'stroke-width': 0.022,
@@ -600,7 +603,7 @@ function renderGhostOverlay(grid) {
     }
   }
 
-  // 2. Covered Targets (ghosted dashed double ring above opaque scraps & plum pockets)
+  // 2. Covered Targets
   for (const [tr, tc] of lvl.targets || []) {
     const cell = grid[tr]?.[tc];
     if (!cell) continue;
@@ -652,14 +655,11 @@ function renderOverlapLayer(grid) {
         svgEl(
           'rect',
           {
-            x: c + 0.03,
-            y: r + 0.03,
-            width: 0.94,
-            height: 0.94,
-            rx: 0.06,
-            fill: vellum ? 'rgba(43, 30, 56, 0.14)' : 'rgba(43, 30, 56, 0.36)',
-            stroke: 'rgba(43, 30, 56, 0.55)',
-            'stroke-width': 0.03,
+            x: c,
+            y: r,
+            width: 1,
+            height: 1,
+            fill: vellum ? 'rgba(43, 30, 56, 0.14)' : 'rgba(43, 30, 56, 0.34)',
           },
           dom.svgOverlap
         );
@@ -672,14 +672,15 @@ function renderOverlapLayer(grid) {
 
 function renderPlacedScraps() {
   const lvl = getLevel();
-  const rect = dom.boardFrame.getBoundingClientRect();
-  const cellPx = rect.width > 0 ? rect.width / lvl.cols : 64;
+  const innerRect = dom.boardInner.getBoundingClientRect();
+  const cellPx = innerRect.width > 0 ? innerRect.width / lvl.cols : 64;
   const vellum = phase === 'RUNNING' || phase === 'AFTER' || phase === 'SOLVED';
 
   dom.layerScraps.innerHTML = '';
 
   const placed = scraps.filter((s) => s.placed).sort((a, b) => a.z - b.z);
   for (const s of placed) {
+    const { rows: hCells, cols: wCells } = scrapBounds(s.def.shape);
     const el = document.createElement('div');
     const isGel = s.def.kind === 'red' || s.def.kind === 'blue';
     el.className =
@@ -689,14 +690,17 @@ function renderPlacedScraps() {
       (vellum ? ' vellum' : '') +
       (dragState && dragState.kind === 'scrap' && dragState.idx === s.idx ? ' dragging-source' : '');
 
+    // Exact percentage box inside zero-border #boardInner — zero overhang drift possible
     el.style.left = `${(s.c / lvl.cols) * 100}%`;
     el.style.top = `${(s.r / lvl.rows) * 100}%`;
+    el.style.width = `${(wCells / lvl.cols) * 100}%`;
+    el.style.height = `${(hCells / lvl.rows) * 100}%`;
     el.style.zIndex = String(s.z);
-    el.style.transform = 'translate(-2px, -2px)';
 
     const svg = createScrapSVG(s.def, cellPx, `${lvl.id}_${s.idx}_${s.z}`, {
       vellum,
       pinned: s.pinned,
+      fillContainer: true,
     });
     el.appendChild(svg);
 
@@ -711,7 +715,6 @@ function renderPlacedScraps() {
   const grid = getCurrentOpticsGrid(dragState);
   renderOverlapLayer(grid);
   updateArrowsDOM(false, grid);
-  updatePlanningStatus(grid);
 }
 
 function renderPlacedPills() {
@@ -726,12 +729,12 @@ function renderPlacedPills() {
   for (const s of placed) {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'scrap-pill' + (s.z === maxZ ? ' topmost' : '');
+    btn.className = 'scrap-tab' + (s.z === maxZ ? ' topmost' : '');
     const swatch =
       s.def.kind === 'red' ? '#D13B2E' : s.def.kind === 'blue' ? '#1D63A8' : '#FCF8F0';
     btn.innerHTML = `<span class="pill-swatch" style="background:${swatch};"></span><span>${humanScrapLabel(s.def)}</span>`;
     btn.addEventListener('click', () => {
-      dismissChapterCue();
+      clearTrayFeedback();
       if (phase !== 'SETUP') rewindToSetup(true, false);
       clearPendingBlinkTransition();
       s.z = ++zCounter;
@@ -784,9 +787,11 @@ function updateArrowsDOM(animate = true, gridOverride = null) {
       !!(dragState && dragState.kind === 'arrow' && dragState.idx === a.idx)
     );
 
+    const rr = Math.round(a.r);
+    const cc = Math.round(a.c);
     const hidden =
-      a.r >= 0 && a.r < lvl.rows && a.c >= 0 && a.c < lvl.cols
-        ? isArrowHidden(grid[Math.round(a.r)][Math.round(a.c)], a.color)
+      !a.failed && rr >= 0 && rr < lvl.rows && cc >= 0 && cc < lvl.cols
+        ? isArrowHidden(grid[rr][cc], a.color)
         : false;
     node.classList.toggle('hidden-under', !vellum && hidden);
 
@@ -805,9 +810,13 @@ function renderTray() {
   if (lvl.mode === 'switcheroo') {
     const unplaced = arrows.filter((a) => !a.placed);
     if (unplaced.length === 0) {
+      if (trayFeedback) {
+        renderTrayNotice();
+        return;
+      }
       const hint = document.createElement('span');
       hint.className = 'tray-empty-hint';
-      hint.textContent = 'Drag an arrow off the board to return it';
+      hint.textContent = 'Drag an arrow off to return';
       dom.scrapTray.appendChild(hint);
       return;
     }
@@ -829,16 +838,20 @@ function renderTray() {
 
   const unplaced = scraps.filter((s) => !s.placed);
   if (unplaced.length === 0) {
+    if (trayFeedback) {
+      renderTrayNotice();
+      return;
+    }
     const hint = document.createElement('span');
     hint.className = 'tray-empty-hint';
-    hint.textContent = 'Drag a scrap off the board to return it';
+    hint.textContent = 'Drag a scrap off to return';
     dom.scrapTray.appendChild(hint);
     return;
   }
 
   for (const s of unplaced) {
     const { rows: hCells, cols: wCells } = scrapBounds(s.def.shape);
-    const cellPx = Math.min(20, Math.floor(48 / hCells), Math.floor(84 / wCells));
+    const cellPx = Math.min(20, Math.floor(46 / hCells), Math.floor(84 / wCells));
     const item = document.createElement('div');
     item.className = 'tray-item';
     item.appendChild(createScrapSVG(s.def, cellPx, `tray_${s.idx}`));
@@ -853,39 +866,6 @@ function renderTray() {
   }
 }
 
-function updatePlanningStatus(grid) {
-  if (phase !== 'SETUP') return;
-  if (pendingBlinkTransition) return;
-
-  const lvl = getLevel();
-  if (showingChapterCue) {
-    const meta = CHAPTER_META[lvl.chapter];
-    if (meta) {
-      setStatus(meta.cue, 'cue');
-      return;
-    }
-  }
-
-  const ready = allTrayItemsPlaced();
-  if (!ready) {
-    const remaining =
-      lvl.mode === 'switcheroo'
-        ? arrows.filter((a) => !a.placed).length
-        : scraps.filter((s) => !s.placed).length;
-    const noun = lvl.mode === 'switcheroo' ? (remaining === 1 ? 'arrow' : 'arrows') : remaining === 1 ? 'scrap' : 'scraps';
-    setStatus(`Place ${remaining} remaining ${noun} to Blink.`);
-    return;
-  }
-
-  const placedArrows = arrows.filter((a) => a.placed);
-  let awakeCount = 0;
-  for (const a of placedArrows) {
-    if (isArrowHidden(grid[a.r][a.c], a.color)) awakeCount++;
-  }
-  const frozenCount = placedArrows.length - awakeCount;
-  setStatus(`${awakeCount} hidden (awake) · ${frozenCount} visible (frozen)`);
-}
-
 function updateActionBar() {
   const lvl = getLevel();
   const totalBlinks = lvl.blinks || 1;
@@ -894,16 +874,10 @@ function updateActionBar() {
       ? arrows.some((a) => a.placed)
       : scraps.some((s) => s.placed && !s.pinned);
 
-  dom.blinkPill.hidden = totalBlinks <= 1;
-  if (totalBlinks > 1) {
-    dom.blinkPill.textContent = `BLINK ${currentBlink} / ${totalBlinks}`;
-  }
-
   dom.boardFrame.classList.toggle('running-skippable', phase === 'RUNNING');
 
   const isSolved = phase === 'SOLVED';
-  dom.trayMetaRow.hidden = isSolved;
-  dom.scrapTray.hidden = isSolved;
+  dom.trayBand.hidden = isSolved;
   dom.solvedStrip.hidden = !isSolved;
   dom.actionBar.hidden = isSolved;
 
@@ -936,14 +910,11 @@ function updateActionBar() {
     if (isFinalLevel) {
       dom.solvedEyebrow.textContent = 'PORTFOLIO SEALED';
       dom.solvedTitle.textContent = `${solvedIds.size} / ${LEVELS.length}`;
-      dom.solvedSubtitle.textContent = 'Every board in the portfolio can be replayed anytime.';
-      dom.solvedSubtitle.hidden = false;
       dom.btnSolvedChapters.hidden = false;
       dom.btnSolvedNext.textContent = 'Replay';
     } else {
       dom.solvedEyebrow.textContent = 'SEALED';
       dom.solvedTitle.textContent = lvl.title;
-      dom.solvedSubtitle.hidden = true;
       dom.btnSolvedChapters.hidden = true;
       dom.btnSolvedNext.textContent = 'Next Level →';
     }
@@ -966,7 +937,6 @@ function clearPendingBlinkTransition() {
   pendingBlinkTransition = false;
   dom.svgTrails.innerHTML = '';
   dom.svgFx.innerHTML = '';
-  dom.tickBadge.textContent = '';
 }
 
 function resetArrowsToStart() {
@@ -1004,10 +974,10 @@ function resetArrowsToStart() {
 
 function rewindToSetup(silent = false, fullReset = false) {
   stopSim();
+  clearTrayFeedback();
   const lvl = getLevel();
   phase = 'SETUP';
   pendingBlinkTransition = false;
-  dom.tickBadge.textContent = '';
   dom.svgTrails.innerHTML = '';
   dom.svgFx.innerHTML = '';
 
@@ -1033,19 +1003,19 @@ function rewindToSetup(silent = false, fullReset = false) {
 
   buildArrowsDOM();
   renderPlacedScraps();
+  renderTray();
   updateActionBar();
   if (!silent) sound.swish(1200, 0.045, 0.025);
 }
 
 function resetLevelToInitial() {
   stopSim();
-  dismissChapterCue();
+  clearTrayFeedback();
   phase = 'SETUP';
   currentBlink = 1;
   blinkStartArrows = null;
   pendingBlinkTransition = false;
   undoStack = [];
-  dom.tickBadge.textContent = '';
   dom.svgTrails.innerHTML = '';
   dom.svgFx.innerHTML = '';
   dom.svgFootprint.innerHTML = '';
@@ -1062,12 +1032,14 @@ function resetLevelToInitial() {
 }
 
 function loadLevel(idx) {
-  // Synchronously clear all solve/sim state BEFORE rendering next level (zero overlay bleed)
+  // Synchronously clear all solve/sim state BEFORE rendering next level
   stopSim();
   phase = 'SETUP';
+  trayFeedback = null;
+  dom.trayNotice.hidden = true;
+  dom.trayNotice.textContent = '';
   dom.solvedStrip.hidden = true;
-  dom.trayMetaRow.hidden = false;
-  dom.scrapTray.hidden = false;
+  dom.trayBand.hidden = false;
   dom.actionBar.hidden = false;
 
   levelIdx = idx;
@@ -1080,16 +1052,11 @@ function loadLevel(idx) {
   blinkStartArrows = null;
   pendingBlinkTransition = false;
   undoStack = [];
-  dom.tickBadge.textContent = '';
   dom.svgTrails.innerHTML = '';
   dom.svgFx.innerHTML = '';
   dom.svgFootprint.innerHTML = '';
 
   const lvl = getLevel();
-  const isFirstInChapter = idx === 0 || LEVELS[idx - 1].chapter !== lvl.chapter;
-  showingChapterCue = isFirstInChapter || lastChapter !== lvl.chapter;
-  lastChapter = lvl.chapter;
-
   scraps = (lvl.scraps || []).map((def, i) => ({
     idx: i,
     def,
@@ -1241,7 +1208,6 @@ function skipActivePlayback() {
   const lvl = getLevel();
   while (pb.fIdx < pb.frames.length) {
     const frame = pb.frames[pb.fIdx++];
-    dom.tickBadge.textContent = pb.totalBlinks > 1 ? `B${currentBlink} · T${frame.tick}` : `Tick ${frame.tick}`;
     applyFrameToState(frame, lvl, { emitAudioFx: false });
   }
   updateArrowsDOM(false);
@@ -1249,7 +1215,7 @@ function skipActivePlayback() {
 }
 
 function startBlink() {
-  dismissChapterCue();
+  clearTrayFeedback();
   if (phase === 'RUNNING') {
     skipActivePlayback();
     return;
@@ -1287,8 +1253,6 @@ function startBlink() {
   phase = 'RUNNING';
   dom.svgTrails.innerHTML = '';
   dom.svgFx.innerHTML = '';
-  dom.tickBadge.textContent = totalBlinks > 1 ? `B${currentBlink} · T0` : 'Tick 0';
-  setStatus('Blinking… (tap board to skip)');
   renderPlacedScraps();
   updateArrowsDOM(false);
   updateActionBar();
@@ -1300,13 +1264,13 @@ function startBlink() {
     activePlayback = null;
     if (sim.status === 'OFF_BOARD') {
       phase = 'AFTER';
-      setStatus('Arrow walked off the edge.', 'err');
+      setTrayFeedback('Arrow walked off the edge.', 'err');
       updateActionBar();
       return;
     }
     if (sim.status === 'LOOP') {
       phase = 'AFTER';
-      setStatus('The ink loops — rewind and rearrange.', 'err');
+      setTrayFeedback('The ink loops — rewind and rearrange.', 'err');
       updateActionBar();
       return;
     }
@@ -1317,8 +1281,8 @@ function startBlink() {
       undoStack = [];
       phase = 'SETUP';
       pendingBlinkTransition = true;
-      setStatus(`Blink ${currentBlink - 1} settled — rearrange for Blink ${currentBlink}.`);
       renderPlacedScraps();
+      setTrayFeedback(`Blink ${currentBlink - 1} settled — rearrange for Blink ${currentBlink}`, 'info');
       updateActionBar();
       return;
     }
@@ -1331,11 +1295,10 @@ function startBlink() {
         highestReachedIdx = levelIdx + 1;
         saveHighestReached();
       }
-      setStatus('All targets sealed.', 'ok');
       sound.solveChord();
     } else {
       phase = 'AFTER';
-      setStatus(`${sim.filledTargets} of ${sim.totalTargets} targets sealed.`, 'err');
+      setTrayFeedback(`${sim.filledTargets} of ${sim.totalTargets} sealed`, 'err');
     }
     updateActionBar();
   };
@@ -1350,7 +1313,6 @@ function startBlink() {
     }
 
     const frame = frames[activePlayback.fIdx++];
-    dom.tickBadge.textContent = totalBlinks > 1 ? `B${currentBlink} · T${frame.tick}` : `Tick ${frame.tick}`;
     applyFrameToState(frame, lvl, { emitAudioFx: true });
     updateArrowsDOM(true);
 
@@ -1361,35 +1323,40 @@ function startBlink() {
     simTimer = setTimeout(playNextFrame, getTickMs());
   };
 
-  simTimer = setTimeout(playNextFrame, 100);
+  simTimer = setTimeout(playNextFrame, 90);
 }
 
 // =====================================================================
-// POINTER-EVENT DRAGGING (48px TOUCH OFFSET + TOPMOST PICKUP)
+// POINTER-EVENT DRAGGING (EXACT #boardInner COORDINATES + 48px TOUCH OFFSET)
 // =====================================================================
 function renderScrapFootprint(def, sr, sc, valid) {
   dom.svgFootprint.innerHTML = '';
   if (sr === null || sc === null) return;
   const stroke = valid
     ? def.kind === 'red'
-      ? '#D13B2E'
+      ? '#9E2F24'
       : def.kind === 'blue'
-        ? '#1D63A8'
-        : '#24211E'
+        ? '#234E7A'
+        : '#4E463D'
     : '#B85A3A';
+  const d = shapeToSvgPath(def.shape);
+  const defs = svgEl('defs', {}, dom.svgFootprint);
+  const clip = svgEl('clipPath', { id: 'fpClip' }, defs);
+  svgEl('path', { d, transform: `translate(${sc}, ${sr})`, 'clip-rule': 'evenodd' }, clip);
+  const g = svgEl('g', { 'clip-path': 'url(#fpClip)' }, dom.svgFootprint);
   svgEl(
     'path',
     {
-      d: shapeToSvgPath(def.shape),
+      d,
       transform: `translate(${sc}, ${sr})`,
       'fill-rule': 'evenodd',
       fill: valid ? 'rgba(36, 33, 30, 0.04)' : 'rgba(184, 90, 58, 0.16)',
       stroke,
-      'stroke-width': 0.055,
+      'stroke-width': 0.09,
       'stroke-dasharray': '0.16 0.1',
-      'stroke-linejoin': 'round',
+      'stroke-linejoin': 'miter',
     },
-    dom.svgFootprint
+    g
   );
 }
 
@@ -1404,7 +1371,7 @@ function renderArrowFootprint(r, c, valid) {
         y: r + 0.08,
         width: 0.84,
         height: 0.84,
-        rx: 0.12,
+        rx: 0.08,
         fill: 'rgba(46, 111, 78, 0.12)',
         stroke: '#2E6F4E',
         'stroke-width': 0.055,
@@ -1444,11 +1411,11 @@ function renderArrowFootprint(r, c, valid) {
 }
 
 function handleBoardScrapPointerDown(e, fallbackIdx) {
-  dismissChapterCue();
+  clearTrayFeedback();
   if (phase !== 'SETUP') rewindToSetup(true, false);
   clearPendingBlinkTransition();
   const lvl = getLevel();
-  const rect = dom.boardFrame.getBoundingClientRect();
+  const rect = dom.boardInner.getBoundingClientRect();
   const cellPx = rect.width / lvl.cols;
   const tapR = Math.floor((e.clientY - rect.top) / cellPx);
   const tapC = Math.floor((e.clientX - rect.left) / cellPx);
@@ -1465,7 +1432,7 @@ function handleBoardScrapPointerDown(e, fallbackIdx) {
 }
 
 function startScrapDrag(e, scrapIdx) {
-  dismissChapterCue();
+  clearTrayFeedback();
   if (phase !== 'SETUP') rewindToSetup(true, false);
   clearPendingBlinkTransition();
   e.preventDefault();
@@ -1474,7 +1441,7 @@ function startScrapDrag(e, scrapIdx) {
   const s = scraps[scrapIdx];
   s.z = ++zCounter;
 
-  const rect = dom.boardFrame.getBoundingClientRect();
+  const rect = dom.boardInner.getBoundingClientRect();
   const cellPx = rect.width / lvl.cols;
   const { rows: hCells, cols: wCells } = scrapBounds(s.def.shape);
   const offsetY = e.pointerType === 'touch' ? TOUCH_DRAG_OFFSET_Y : 0;
@@ -1507,13 +1474,13 @@ function startScrapDrag(e, scrapIdx) {
 }
 
 function startArrowDrag(e, arrowIdx) {
-  dismissChapterCue();
+  clearTrayFeedback();
   if (phase !== 'SETUP') rewindToSetup(true, false);
   e.preventDefault();
   const lvl = getLevel();
   const beforeSnap = capturePlacementSnapshot();
   const a = arrows[arrowIdx];
-  const rect = dom.boardFrame.getBoundingClientRect();
+  const rect = dom.boardInner.getBoundingClientRect();
   const cellPx = rect.width / lvl.cols;
   const offsetY = e.pointerType === 'touch' ? TOUCH_DRAG_OFFSET_Y : 0;
 
@@ -1554,7 +1521,7 @@ function startArrowDrag(e, arrowIdx) {
 function updateDragPosition(clientX, clientY) {
   if (!dragState) return;
   const lvl = getLevel();
-  const rect = dom.boardFrame.getBoundingClientRect();
+  const rect = dom.boardInner.getBoundingClientRect();
   const cellPx = rect.width / lvl.cols;
   const adjY = clientY - dragState.offsetY;
 
@@ -1667,9 +1634,9 @@ function onPointerUp(e) {
     } else if (finished.snapR !== null && !finished.valid) {
       emitInvalidDropCue(finished.snapR, finished.snapC);
       sound.playInvalid();
-      setStatus('Arrows cannot start on walls or targets.', 'err');
       buildArrowsDOM();
       renderTray();
+      setTrayFeedback('Arrows cannot start on walls or targets.', 'err');
       updateActionBar();
       return;
     } else if (finished.snapR === null) {
@@ -1682,18 +1649,15 @@ function onPointerUp(e) {
     }
     buildArrowsDOM();
     renderTray();
-    updatePlanningStatus(getCurrentOpticsGrid());
     updateActionBar();
   }
 }
 
 // =====================================================================
-// PROGRESSIVE FIELD GUIDE (NO SPOILERS)
+// PROGRESSIVE FIELD GUIDE (NO SPOILERS, ZERO SUBTITLES)
 // =====================================================================
 function openFieldGuide() {
   const unlockedLevel = getUnlockedLevelNumber();
-  const unlockedCount = FIELD_GUIDE_ENTRIES.filter((e) => unlockedLevel >= e.unlockLevel).length;
-  dom.guideSubtitle.textContent = `${unlockedCount} of ${FIELD_GUIDE_ENTRIES.length} entries unsealed`;
   dom.rulesGrid.innerHTML = '';
 
   for (const entry of FIELD_GUIDE_ENTRIES) {
@@ -1728,7 +1692,7 @@ function openFieldGuide() {
 }
 
 // =====================================================================
-// ARCHIVAL PORTFOLIO INDEX DRAWER & RESET PROGRESS
+// ARCHIVAL PORTFOLIO INDEX DRAWER (CLEAN CHAPTER HEADINGS ONLY)
 // =====================================================================
 function resetProgressConfirmUI() {
   dom.btnResetProgress.hidden = false;
@@ -1738,7 +1702,6 @@ function resetProgressConfirmUI() {
 
 function renderChapterDrawerContent() {
   dom.chapterList.innerHTML = '';
-  dom.drawerSubtitle.textContent = `${solvedIds.size} / ${LEVELS.length} boards sealed`;
   resetProgressConfirmUI();
 
   const byChapter = new Map();
@@ -1749,7 +1712,7 @@ function renderChapterDrawerContent() {
   });
 
   for (const [ch, entries] of byChapter.entries()) {
-    const meta = CHAPTER_META[ch] || { name: `Chapter ${ch}`, cue: '' };
+    const chapterName = CHAPTER_NAMES[ch] || `Chapter ${ch}`;
     const solvedInCh = entries.filter(({ lvl }) => solvedIds.has(lvl.id)).length;
     const isComplete = solvedInCh === entries.length;
 
@@ -1759,17 +1722,10 @@ function renderChapterDrawerContent() {
     const head = document.createElement('div');
     head.className = 'chapter-card-head';
     head.innerHTML = `
-      <span class="chapter-title">${meta.name}</span>
+      <span class="chapter-title">${chapterName}</span>
       <span class="chapter-count${isComplete ? ' complete' : ''}">${solvedInCh} / ${entries.length}</span>
     `;
     card.appendChild(head);
-
-    if (meta.cue) {
-      const cue = document.createElement('div');
-      cue.className = 'chapter-cue';
-      cue.textContent = meta.cue;
-      card.appendChild(cue);
-    }
 
     const list = document.createElement('div');
     list.className = 'chapter-levels';
@@ -1887,7 +1843,7 @@ dom.boardFrame.addEventListener('click', () => {
 
 dom.btnClear.addEventListener('click', () => {
   if (phase === 'RUNNING') return;
-  dismissChapterCue();
+  clearTrayFeedback();
   const lvl = getLevel();
   if (phase !== 'SETUP') rewindToSetup(true, false);
   clearPendingBlinkTransition();
@@ -1908,7 +1864,6 @@ dom.btnClear.addEventListener('click', () => {
     pushUndoSnapshot(beforeSnap);
   }
   renderTray();
-  updatePlanningStatus(getCurrentOpticsGrid());
   updateActionBar();
   sound.playReturn();
 });

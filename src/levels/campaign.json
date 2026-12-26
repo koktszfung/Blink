@@ -2,7 +2,7 @@
   {
     "id": "ch1-01-overlap-brake",
     "chapter": 1,
-    "title": "Overlap Brake",
+    "title": "Margin",
     "role": "lesson",
     "mode": "standard",
     "rows": 5,
@@ -342,7 +342,7 @@
   {
     "id": "ch1-05-keyhole-relay",
     "chapter": 1,
-    "title": "Keyhole Relay",
+    "title": "Stand-In",
     "role": "surprise",
     "mode": "standard",
     "rows": 5,
@@ -442,7 +442,7 @@
   {
     "id": "ch2-01-pinned-clash",
     "chapter": 2,
-    "title": "Crossroads",
+    "title": "Turnabout",
     "role": "lesson",
     "mode": "switcheroo",
     "rows": 5,
@@ -524,7 +524,7 @@
   {
     "id": "ch2-02-living-post",
     "chapter": 2,
-    "title": "Living Post",
+    "title": "Anchor",
     "role": "lesson",
     "mode": "switcheroo",
     "rows": 5,
@@ -812,7 +812,7 @@
   {
     "id": "ch2-05-hollow-clash",
     "chapter": 2,
-    "title": "Hollow Clash",
+    "title": "Hollow",
     "role": "surprise",
     "mode": "switcheroo",
     "rows": 5,
@@ -896,7 +896,7 @@
   {
     "id": "ch3-01-parallel-hook",
     "chapter": 3,
-    "title": "Twin Hook",
+    "title": "Tandem",
     "role": "lesson",
     "mode": "standard",
     "rows": 5,
@@ -987,7 +987,7 @@
   {
     "id": "ch3-02-mirror-corridor",
     "chapter": 3,
-    "title": "Mirror Corridor",
+    "title": "Counterturn",
     "role": "exercise",
     "mode": "standard",
     "rows": 5,
@@ -1076,7 +1076,7 @@
   {
     "id": "ch3-03-hook-switch",
     "chapter": 3,
-    "title": "Hook Switch",
+    "title": "Bank Shot",
     "role": "exam",
     "mode": "switcheroo",
     "rows": 5,
@@ -1243,7 +1243,7 @@
   {
     "id": "ch4-01-shared-gel",
     "chapter": 4,
-    "title": "Cross-Filter",
+    "title": "Safelight",
     "role": "lesson",
     "mode": "standard",
     "rows": 5,
@@ -1574,7 +1574,7 @@
   {
     "id": "ch4-03-filter-switch",
     "chapter": 4,
-    "title": "Aperture Timing",
+    "title": "Aperture",
     "role": "exam",
     "mode": "switcheroo",
     "rows": 5,
@@ -1691,7 +1691,7 @@
   {
     "id": "ch4-05-chromatic-lock",
     "chapter": 4,
-    "title": "Prism Split",
+    "title": "Prism",
     "role": "exam",
     "mode": "standard",
     "rows": 5,
@@ -2007,7 +2007,7 @@
   {
     "id": "ch5-05-grand-unseen",
     "chapter": 5,
-    "title": "Vacate",
+    "title": "Yield",
     "role": "surprise",
     "mode": "standard",
     "rows": 5,

@@ -117,24 +117,44 @@ export function shapeToSvgPath(shape) {
 
 /**
  * Render an opaque cardstock or translucent red/blue acetate scrap SVG.
+ * Uses exact viewBox="0 0 wCells hCells" and a clipPath on the shape union
+ * so continuous perimeter strokes (outer edges AND inner Keyhole cutouts) are
+ * strictly inset with ZERO overhang past any cell boundary.
  */
-export function createScrapSVG(scrap, cellPx, uid, { vellum = false, pinned = false } = {}) {
+export function createScrapSVG(
+  scrap,
+  cellPx,
+  uid,
+  { vellum = false, pinned = false, fillContainer = false } = {}
+) {
   const { rows: hCells, cols: wCells } = scrapBounds(scrap.shape);
   const w = wCells * cellPx;
   const h = hCells * cellPx;
-  const pad = 2;
+
   const svg = svgEl('svg', {
-    width: w + pad * 2,
-    height: h + pad * 2,
-    viewBox: `${-pad / cellPx} ${-pad / cellPx} ${wCells + (pad * 2) / cellPx} ${hCells + (pad * 2) / cellPx}`,
-    style: 'display:block; overflow:visible;',
+    width: fillContainer ? '100%' : w,
+    height: fillContainer ? '100%' : h,
+    viewBox: `0 0 ${wCells} ${hCells}`,
+    preserveAspectRatio: 'none',
+    style: 'display:block; overflow:hidden;',
   });
 
   const d = shapeToSvgPath(scrap.shape);
+  const defs = svgEl('defs', {}, svg);
+  const clipId = `clip_${uid}`;
+  const clip = svgEl('clipPath', { id: clipId }, defs);
+  svgEl('path', { d, 'clip-rule': 'evenodd' }, clip);
+
+  // Clipped group guarantees 0.0px outward stroke overhang on outer & inner Keyhole edges
+  const g = svgEl('g', { 'clip-path': `url(#${clipId})` }, svg);
+
+  // Desired visible inset outline width in px; doubled because half is clipped outside the boundary
+  const isMini = cellPx <= 24;
+  const insetPx = vellum ? 1.6 : isMini ? 1.45 : 2.05;
+  const doubledStroke = String((insetPx * 2) / cellPx);
 
   if (scrap.kind === 'opaque') {
     if (!vellum) {
-      const defs = svgEl('defs', {}, svg);
       const pat = svgEl(
         'pattern',
         {
@@ -154,37 +174,35 @@ export function createScrapSVG(scrap, cellPx, uid, { vellum = false, pinned = fa
           y1: '0',
           x2: '0',
           y2: '0.22',
-          stroke: 'rgba(165, 150, 128, 0.25)',
-          'stroke-width': '0.028',
+          stroke: 'rgba(155, 140, 120, 0.24)',
+          'stroke-width': '0.026',
         },
         pat
       );
 
+      // Cardstock hatched interior
       svgEl(
         'path',
         {
           d,
           'fill-rule': 'evenodd',
           fill: `url(#card_${uid})`,
-          stroke: '#ABA08C',
-          'stroke-width': String(1.6 / cellPx),
-          'stroke-linejoin': 'round',
         },
-        svg
+        g
       );
 
+      // Continuous crisp inset perimeter outline (outer + inner keyhole) in warm charcoal-umber
       svgEl(
         'path',
         {
           d,
           'fill-rule': 'evenodd',
           fill: 'none',
-          stroke: 'rgba(36, 33, 30, 0.16)',
-          'stroke-width': String(0.9 / cellPx),
-          'stroke-dasharray': `${3.2 / cellPx} ${3 / cellPx}`,
-          'stroke-linejoin': 'round',
+          stroke: '#4E463D',
+          'stroke-width': doubledStroke,
+          'stroke-linejoin': 'miter',
         },
-        svg
+        g
       );
     } else {
       svgEl(
@@ -193,15 +211,25 @@ export function createScrapSVG(scrap, cellPx, uid, { vellum = false, pinned = fa
           d,
           'fill-rule': 'evenodd',
           fill: 'rgba(36, 33, 30, 0.11)',
-          stroke: 'rgba(36, 33, 30, 0.5)',
-          'stroke-width': String(1.5 / cellPx),
-          'stroke-dasharray': `${4.5 / cellPx} ${3.5 / cellPx}`,
-          'stroke-linejoin': 'round',
         },
-        svg
+        g
+      );
+      svgEl(
+        'path',
+        {
+          d,
+          'fill-rule': 'evenodd',
+          fill: 'none',
+          stroke: 'rgba(78, 70, 61, 0.56)',
+          'stroke-width': doubledStroke,
+          'stroke-dasharray': `${4.5 / cellPx} ${3.5 / cellPx}`,
+          'stroke-linejoin': 'miter',
+        },
+        g
       );
     }
   } else {
+    // Translucent Red or Blue acetate gel
     const isRed = scrap.kind === 'red';
     const fill = vellum
       ? isRed
@@ -212,11 +240,11 @@ export function createScrapSVG(scrap, cellPx, uid, { vellum = false, pinned = fa
         : 'rgba(29, 99, 168, 0.34)';
     const stroke = isRed
       ? vellum
-        ? 'rgba(209, 59, 46, 0.5)'
-        : 'rgba(176, 40, 29, 0.85)'
+        ? 'rgba(158, 47, 36, 0.55)'
+        : '#9E2F24'
       : vellum
-        ? 'rgba(29, 99, 168, 0.5)'
-        : 'rgba(20, 74, 132, 0.85)';
+        ? 'rgba(35, 78, 122, 0.55)'
+        : '#234E7A';
 
     svgEl(
       'path',
@@ -224,29 +252,26 @@ export function createScrapSVG(scrap, cellPx, uid, { vellum = false, pinned = fa
         d,
         'fill-rule': 'evenodd',
         fill,
-        stroke,
-        'stroke-width': String(1.6 / cellPx),
-        'stroke-dasharray': vellum ? `${4.5 / cellPx} ${3.5 / cellPx}` : 'none',
-        'stroke-linejoin': 'round',
       },
-      svg
+      g
+    );
+
+    // Firm continuous inset perimeter outline outranking grid hairlines
+    svgEl(
+      'path',
+      {
+        d,
+        'fill-rule': 'evenodd',
+        fill: 'none',
+        stroke,
+        'stroke-width': doubledStroke,
+        'stroke-dasharray': vellum ? `${4.5 / cellPx} ${3.5 / cellPx}` : 'none',
+        'stroke-linejoin': 'miter',
+      },
+      g
     );
 
     if (!vellum) {
-      svgEl(
-        'path',
-        {
-          d,
-          'fill-rule': 'evenodd',
-          fill: 'none',
-          stroke: 'rgba(255, 255, 255, 0.55)',
-          'stroke-width': String(0.9 / cellPx),
-          transform: `translate(${0.8 / cellPx}, ${0.8 / cellPx})`,
-          opacity: '0.6',
-        },
-        svg
-      );
-
       const [firstR, firstC] = scrap.shape[0];
       const reg = svgEl(
         'text',
@@ -257,9 +282,9 @@ export function createScrapSVG(scrap, cellPx, uid, { vellum = false, pinned = fa
           'font-family': 'Inter, sans-serif',
           'font-size': '0.24',
           'font-weight': '700',
-          opacity: '0.88',
+          opacity: '0.9',
         },
-        svg
+        g
       );
       reg.textContent = isRed ? 'R' : 'B';
     }
@@ -271,22 +296,22 @@ export function createScrapSVG(scrap, cellPx, uid, { vellum = false, pinned = fa
     const last = scrap.shape[scrap.shape.length - 1];
     const tackCells = first === last ? [first] : [first, last];
     tackCells.forEach(([tr, tc], idx) => {
-      const cx = idx === 0 ? tc + 0.17 : tc + 0.83;
-      const cy = idx === 0 ? tr + 0.17 : tr + 0.83;
-      svgEl('circle', { cx: cx + 0.015, cy: cy + 0.02, r: '0.095', fill: 'rgba(36, 33, 30, 0.28)' }, svg);
+      const cx = idx === 0 ? tc + 0.18 : tc + 0.82;
+      const cy = idx === 0 ? tr + 0.18 : tr + 0.82;
+      svgEl('circle', { cx: cx + 0.015, cy: cy + 0.02, r: '0.09', fill: 'rgba(36, 33, 30, 0.28)' }, g);
       svgEl(
         'circle',
         {
           cx,
           cy,
-          r: '0.09',
+          r: '0.085',
           fill: '#C99B44',
           stroke: '#7A5820',
           'stroke-width': String(1.1 / cellPx),
         },
-        svg
+        g
       );
-      svgEl('circle', { cx: cx - 0.026, cy: cy - 0.026, r: '0.026', fill: '#F7E7B7' }, svg);
+      svgEl('circle', { cx: cx - 0.024, cy: cy - 0.024, r: '0.024', fill: '#F7E7B7' }, g);
     });
   }
 

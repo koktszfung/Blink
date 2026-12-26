@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#F5EFE4" />
   <title>BLINK—</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23F5EFE4' stroke='%2324211E' stroke-width='2'/%3E%3Cpath d='M16 5 L9 16 L16 13.5 L23 16 Z' fill='%2324211E'/%3E%3Cpath d='M14.5 13 L17.5 13 L16.8 27 L15.2 27 Z' fill='%2324211E'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="./src/ui/styles.css?v=7" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23F5EFE4' stroke='%2324211E' stroke-width='2'/%3E%3Cpath d='M6 7 L27 16 L6 25 L10 16 Z' fill='%2324211E'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./src/ui/styles.css?v=8" />
 </head>
 <body>
   <!-- Archival cotton drafting paper grain overlay -->
@@ -19,125 +19,114 @@
   </svg>
 
   <main class="app">
-    <!-- Top Bar -->
-    <header class="topbar">
-      <div class="brand">
+    <!-- Clean Two-Row Top Masthead (Zero Subtitles, Zero Pill Borders) -->
+    <header class="masthead">
+      <!-- Row 1: Slim Utility Rail -->
+      <div class="utility-rail">
         <h1 class="wordmark">BLINK—</h1>
+        <div class="top-actions">
+          <button type="button" class="util-btn speed-btn" id="btnSpeed" aria-label="Cycle playback speed">1×</button>
+          <button type="button" class="util-btn" id="btnSound" aria-label="Toggle sound">
+            <svg id="iconSoundOn" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            </svg>
+            <svg id="iconSoundOff" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" hidden>
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <line x1="23" y1="9" x2="17" y2="15" />
+              <line x1="17" y1="9" x2="23" y2="15" />
+            </svg>
+          </button>
+          <button type="button" class="util-btn" id="btnRules" aria-label="Field guide">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+              <line x1="12" y1="17" x2="12.01" y2="17" />
+            </svg>
+          </button>
+        </div>
       </div>
 
-      <div class="level-pill">
-        <button type="button" class="nav-btn" id="btnPrev" aria-label="Previous level">
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+      <!-- Row 2: Title Only (Full Width, Centered, Zero Truncation) -->
+      <nav class="title-row" aria-label="Level navigation">
+        <button type="button" class="nav-chevron" id="btnPrev" aria-label="Previous level">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
             <path d="M10 3.5L5.5 8L10 12.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
         </button>
-        <button type="button" class="level-picker-btn" id="btnLevelDrawer" aria-label="Open portfolio index">
-          <span id="levelNumText">1/24</span>
-          <span class="level-picker-title" id="levelNameText">Overlap Brake</span>
+        <button type="button" class="title-picker-btn" id="btnLevelDrawer" aria-label="Open portfolio index">
+          <span class="title-num" id="levelNumText">1 / 24</span>
+          <span class="title-name" id="levelNameText">Margin</span>
         </button>
-        <button type="button" class="nav-btn" id="btnNext" aria-label="Next level">
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+        <button type="button" class="nav-chevron" id="btnNext" aria-label="Next level">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
             <path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
         </button>
-      </div>
-
-      <div class="top-actions">
-        <button type="button" class="icon-btn speed-btn" id="btnSpeed" aria-label="Cycle playback speed">1×</button>
-        <button type="button" class="icon-btn" id="btnSound" aria-label="Toggle sound">
-          <svg id="iconSoundOn" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-          </svg>
-          <svg id="iconSoundOff" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden>
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-            <line x1="23" y1="9" x2="17" y2="15" />
-            <line x1="17" y1="9" x2="23" y2="15" />
-          </svg>
-        </button>
-        <button type="button" class="icon-btn" id="btnRules" aria-label="Field guide">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10" />
-            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
-            <line x1="12" y1="17" x2="12.01" y2="17" />
-          </svg>
-        </button>
-      </div>
+      </nav>
     </header>
 
-    <!-- Status / Diagnosis Strip -->
-    <div class="status-strip">
-      <span class="status-msg" id="statusMsg">Covered ink wakes. Light is your brake. Scraps may overlap.</span>
-      <div class="status-badges">
-        <span class="mode-pill" id="modePill" hidden>Switcheroo</span>
-        <span class="blink-pill" id="blinkPill" hidden>BLINK 1 / 2</span>
-        <span class="tick-badge" id="tickBadge"></span>
-      </div>
-    </div>
-
-    <!-- Board Stage (Always 100% Unobstructed, Even When Solved) -->
+    <!-- Board Stage (Outer Frame Wraps Zero-Border, Zero-Padding Inner Playfield) -->
     <section class="board-stage">
       <div class="board-frame" id="boardFrame">
-        <svg class="board-layer layer-base" id="svgBase"></svg>
-        <svg class="board-layer layer-trails" id="svgTrails"></svg>
-        <svg class="board-layer layer-overlap" id="svgOverlap"></svg>
-        <div class="board-layer layer-scraps" id="layerScraps"></div>
-        <svg class="board-layer layer-scrap-grid" id="svgScrapGrid"></svg>
-        <svg class="board-layer layer-ghost-overlay" id="svgGhostOverlay"></svg>
-        <div class="board-layer layer-arrows" id="layerArrows"></div>
-        <svg class="board-layer layer-footprint" id="svgFootprint"></svg>
-        <svg class="board-layer layer-fx" id="svgFx"></svg>
+        <div class="board-inner" id="boardInner">
+          <svg class="board-layer layer-base" id="svgBase"></svg>
+          <svg class="board-layer layer-trails" id="svgTrails"></svg>
+          <svg class="board-layer layer-overlap" id="svgOverlap"></svg>
+          <div class="board-layer layer-scraps" id="layerScraps"></div>
+          <svg class="board-layer layer-scrap-grid" id="svgScrapGrid"></svg>
+          <svg class="board-layer layer-ghost-overlay" id="svgGhostOverlay"></svg>
+          <div class="board-layer layer-arrows" id="layerArrows"></div>
+          <svg class="board-layer layer-footprint" id="svgFootprint"></svg>
+          <svg class="board-layer layer-fx" id="svgFx"></svg>
+        </div>
       </div>
     </section>
 
-    <!-- Tray, Z-Order Pills, Undo, OR Off-Board Archival Solve Strip -->
+    <!-- De-Bordered Tonal Tray Band + Inline Undo / Off-Board Archival Solve Strip -->
     <section class="tray-section">
-      <div class="tray-meta-row" id="trayMetaRow">
-        <div class="placed-pills" id="placedPills"></div>
-        <button type="button" class="btn-undo" id="btnUndo" aria-label="Undo last placement" title="Undo (Ctrl/Cmd+Z)" disabled>
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M9 14L4 9l5-5" />
-            <path d="M20 20v-7a4 4 0 0 0-4-4H4" />
-          </svg>
-          <span>Undo</span>
-        </button>
+      <div class="tray-band" id="trayBand">
+        <div class="tray-top-bar" id="trayTopBar">
+          <div class="placed-tabs" id="placedPills"></div>
+          <button type="button" class="btn-undo-inline" id="btnUndo" aria-label="Undo last placement" title="Undo (Ctrl/Cmd+Z)" disabled>
+            <span aria-hidden="true">↩</span>
+            <span>Undo</span>
+          </button>
+        </div>
+        <div class="tray-notice" id="trayNotice" hidden></div>
+        <div class="scrap-tray" id="scrapTray"></div>
       </div>
-      <div class="scrap-tray" id="scrapTray"></div>
 
       <!-- Off-Board Archival Solve Strip (Board Remains 100% Visible Above) -->
       <div class="solved-strip" id="solvedStrip" hidden>
         <div class="solved-stamp-row">
           <span class="solved-stamp" id="solvedEyebrow">SEALED</span>
-          <span class="solved-title" id="solvedTitle">Overlap Brake</span>
+          <span class="solved-title" id="solvedTitle">Margin</span>
         </div>
-        <div class="solved-subtitle" id="solvedSubtitle" hidden></div>
         <div class="solved-actions">
-          <button type="button" class="btn-solved-secondary" id="btnSolvedRewind">Rewind</button>
-          <button type="button" class="btn-solved-secondary" id="btnSolvedChapters" hidden>Browse Index</button>
+          <button type="button" class="btn-solved-ghost" id="btnSolvedRewind">Rewind</button>
+          <button type="button" class="btn-solved-ghost" id="btnSolvedChapters" hidden>Index</button>
           <button type="button" class="btn-solved-next" id="btnSolvedNext">Next Level →</button>
         </div>
       </div>
     </section>
 
-    <!-- Action Bar -->
+    <!-- Calm Bottom Action Bar (Primary Center Button is the Sole Solid Filled Control) -->
     <footer class="action-bar" id="actionBar">
-      <button type="button" class="btn-secondary" id="btnReset">↺ Reset</button>
+      <button type="button" class="btn-ghost" id="btnReset">↺ Reset</button>
       <button type="button" class="btn-primary" id="btnBlink">Blink</button>
-      <button type="button" class="btn-secondary" id="btnClear">Clear</button>
+      <button type="button" class="btn-ghost" id="btnClear">Clear</button>
     </footer>
   </main>
 
   <!-- Floating Drag Ghost -->
   <div class="drag-ghost" id="dragGhost"></div>
 
-  <!-- Archival Portfolio Index Drawer -->
+  <!-- Archival Portfolio Index Drawer (Zero Subtitles, Clean Chapter Headings Only) -->
   <div class="modal-backdrop" id="levelModal" hidden>
     <div class="modal-sheet drawer-sheet">
       <div class="modal-header">
-        <div>
-          <h2>Portfolio Index</h2>
-          <div class="drawer-subtitle" id="drawerSubtitle">0 / 24 boards sealed</div>
-        </div>
+        <h2>Portfolio Index</h2>
         <button type="button" class="modal-close" id="btnCloseLevels" aria-label="Close index">✕</button>
       </div>
       <div class="chapter-list" id="chapterList"></div>
@@ -151,20 +140,17 @@
     </div>
   </div>
 
-  <!-- Progressive Field Guide Modal (Populated Dynamically Without Spoilers) -->
+  <!-- Progressive Field Guide Modal (Zero Subtitles, Populated Dynamically Without Spoilers) -->
   <div class="modal-backdrop" id="rulesModal" hidden>
     <div class="modal-sheet">
       <div class="modal-header">
-        <div>
-          <h2>Field Guide</h2>
-          <div class="drawer-subtitle" id="guideSubtitle">Unlocked entries for your current chapter</div>
-        </div>
+        <h2>Field Guide</h2>
         <button type="button" class="modal-close" id="btnCloseRules" aria-label="Close field guide">✕</button>
       </div>
       <div class="rules-grid" id="rulesGrid"></div>
     </div>
   </div>
 
-  <script type="module" src="./src/ui/app.js?v=7"></script>
+  <script type="module" src="./src/ui/app.js?v=8"></script>
 </body>
 </html>
