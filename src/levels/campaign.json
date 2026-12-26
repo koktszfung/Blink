@@ -1,5 +1,62 @@
 [
   {
+    "id": "ch1-00-first-brake",
+    "chapter": 1,
+    "title": "Shade",
+    "role": "lesson",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [
+      [
+        1,
+        3
+      ]
+    ],
+    "targets": [
+      [
+        3,
+        2
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 1,
+        "c": 1,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "L3_TR",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "First Lesson (zero aha): teach the core loop with 1 arrow, 1 wall, and 1 scrap—wake in shadow, turn 90 degrees CW off a wall, and brake upon exiting into light on [3,2].",
+    "expectedTrap": "Leaving [1,2] lit stops A before the wall; covering [3,2] makes A overshoot.",
+    "requiredEvents": [
+      "WALL_BOUNCE"
+    ]
+  },
+  {
     "id": "ch1-01-overlap-brake",
     "chapter": 1,
     "title": "Margin",
@@ -73,6 +130,105 @@
     ],
     "intent": "Teach statue braking and why overlapping scraps lets you shorten a shadow edge so A stops on [3,2] instead of overshooting to [4,2].",
     "expectedTrap": "Placing V2 at [2,2] without overlap covers target [3,2], causing A to overshoot.",
+    "requiredEvents": [
+      "STATUE_BOUNCE",
+      "OVERLAP_REQUIRED"
+    ]
+  },
+  {
+    "id": "ch1-06-splice",
+    "chapter": 1,
+    "title": "Splice",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 6,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        2,
+        3
+      ],
+      [
+        4,
+        2
+      ],
+      [
+        3,
+        5
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 2,
+        "c": 1,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 4,
+        "c": 3,
+        "dir": "U",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "C",
+        "r": 2,
+        "c": 3,
+        "dir": "U",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "L3_TR",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "T4_D",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "Overlap exercise defeating 1-scrap-per-arrow intuition: overlap L3_TR@[2,1] and T4_D@[3,2] at [3,2] so both A and B bounce off fixed statue C@[2,3] onto [4,2] and [3,5].",
+    "expectedTrap": "Non-overlapping T4_D@[2,0] + L3_TR@[3,2] seals 2 of 3 targets cleanly but stops B one cell short at [3,4].",
     "requiredEvents": [
       "STATUE_BOUNCE",
       "OVERLAP_REQUIRED"
@@ -159,6 +315,108 @@
     "requiredEvents": [
       "EARLY_FREEZE_STATUE",
       "STATUE_BOUNCE"
+    ]
+  },
+  {
+    "id": "ch1-07-chain-brake",
+    "chapter": 1,
+    "title": "Queue",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 6,
+    "blinks": 1,
+    "walls": [
+      [
+        2,
+        0
+      ]
+    ],
+    "targets": [
+      [
+        2,
+        5
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "B",
+        "r": 2,
+        "c": 1,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "A",
+        "r": 2,
+        "c": 3,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "C",
+        "r": 2,
+        "c": 5,
+        "dir": "U",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "L3_BL",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "H3",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      }
+    ],
+    "intent": "Early-freeze + overlap + corridor reversal: overlap L3_BL@[1,1] and H3@[2,2] so A bounces off statue C@[2,5] to freeze on [3,4] on tick 3, catching trailing B so B reverses left back through the shadow, bounces off wall [2,0], and climbs to [0,1].",
+    "expectedTrap": "Placing H3@[2,3] to avoid overlap covers statue C@[2,5], pulling C off its ring.",
+    "requiredEvents": [
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "WALL_BOUNCE",
+      "OVERLAP_REQUIRED"
     ]
   },
   {
@@ -258,88 +516,6 @@
     ]
   },
   {
-    "id": "ch1-04-clash-cross",
-    "chapter": 1,
-    "title": "Intersection",
-    "role": "exercise",
-    "mode": "standard",
-    "rows": 5,
-    "cols": 5,
-    "blinks": 1,
-    "walls": [],
-    "targets": [
-      [
-        3,
-        1
-      ],
-      [
-        1,
-        0
-      ]
-    ],
-    "arrows": [
-      {
-        "id": "A",
-        "r": 2,
-        "c": 0,
-        "dir": "R",
-        "turn": "CW",
-        "color": "black"
-      },
-      {
-        "id": "B",
-        "r": 0,
-        "c": 2,
-        "dir": "D",
-        "turn": "CW",
-        "color": "black"
-      }
-    ],
-    "scraps": [
-      {
-        "id": "S2",
-        "kind": "opaque",
-        "shape": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            1
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            1,
-            1
-          ]
-        ]
-      },
-      {
-        "id": "H2",
-        "kind": "opaque",
-        "shape": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            1
-          ]
-        ]
-      }
-    ],
-    "intent": "Introduce mid-dark convergence clash in standard mode: with zero walls and no fixed statues, A and B must converge-clash proposing [2,2] on tick 2.",
-    "expectedTrap": "Trying to freeze B as a statue for A strands B off-target; placing S2 at [0,2] stops B early on [1,1].",
-    "requiredEvents": [
-      "CLASH_CONVERGE"
-    ]
-  },
-  {
     "id": "ch1-05-keyhole-relay",
     "chapter": 1,
     "title": "Stand-In",
@@ -434,6 +610,322 @@
     "intent": "Surprise: the keyhole starts empty—A steps INTO the keyhole [2,2] on tick 1 to brake and become a fresh statue, while H2 overlaps P3 at [2,1] to wake B so B bounces off A on tick 2.",
     "expectedTrap": "Assuming the keyhole must hold a pre-existing statue, or avoiding overlap between H2 and P3.",
     "requiredEvents": [
+      "EARLY_FREEZE_STATUE",
+      "STATUE_BOUNCE",
+      "OVERLAP_REQUIRED"
+    ]
+  },
+  {
+    "id": "ch1-04-clash-cross",
+    "chapter": 1,
+    "title": "Intersection",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        3,
+        1
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 2,
+        "c": 0,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 0,
+        "c": 2,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "S2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "H2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "Introduce mid-dark convergence clash in standard mode: with zero walls and no fixed statues, A and B must converge-clash proposing [2,2] on tick 2.",
+    "expectedTrap": "Trying to freeze B as a statue for A strands B off-target; placing S2 at [0,2] stops B early on [1,1].",
+    "requiredEvents": [
+      "CLASH_CONVERGE"
+    ]
+  },
+  {
+    "id": "ch1-08-clash-relay",
+    "chapter": 1,
+    "title": "Crossfire",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 6,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        4,
+        1
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 3,
+        "c": 1,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 2,
+        "c": 2,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "C",
+        "r": 4,
+        "c": 4,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "S2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "L4",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      }
+    ],
+    "intent": "False target pairing + clash-into-early-freeze: overlap S2@[2,1] and L4@[3,2] so A and B converge-clash on [3,2] on tick 1; B exits to [2,0] while A freezes on [4,1] on tick 2 just in time to deflect C upward through the collision zone to [1,2].",
+    "expectedTrap": "Sending C straight left onto tempting target [4,1] leaves no arrow capable of turning upward to [1,2]; non-overlapping S2@[2,1] + L4@[4,2] seals 2 of 3 targets but leaves C frozen.",
+    "requiredEvents": [
+      "CLASH_CONVERGE",
+      "EARLY_FREEZE_STATUE",
+      "STATUE_BOUNCE",
+      "OVERLAP_REQUIRED"
+    ]
+  },
+  {
+    "id": "ch1-09-shadow-exam",
+    "chapter": 1,
+    "title": "Draft",
+    "role": "exam",
+    "mode": "standard",
+    "rows": 6,
+    "cols": 6,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        2,
+        2
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        0,
+        3
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 1,
+        "c": 2,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 3,
+        "c": 3,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "C",
+        "r": 2,
+        "c": 4,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "P3",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "R3x2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "Chapter 1 Mastery Exam: overlap P3@[1,1] and R3x2@[2,3] so A steps into empty keyhole [2,2] on tick 1 while B and C converge-clash on [3,4]; B descends to [5,3] while C bounces off newly-frozen A@[2,2] and climbs to [0,3].",
+    "expectedTrap": "Non-overlapping P3@[1,1] + R3x2@[2,4] triggers the clash and seals [2,2] and [0,3] (2 of 3), but stops B one cell short at [4,3].",
+    "requiredEvents": [
+      "CLASH_CONVERGE",
       "EARLY_FREEZE_STATUE",
       "STATUE_BOUNCE",
       "OVERLAP_REQUIRED"

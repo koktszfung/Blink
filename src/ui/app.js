@@ -10,7 +10,7 @@ import {
   isValidArrowPlacement,
   isValidScrapPlacement,
   simulateBlink,
-} from '../engine.js?v=8';
+} from '../engine.js?v=9';
 import {
   DIR_DEG,
   INK_HEX,
@@ -20,8 +20,8 @@ import {
   scrapBounds,
   shapeToSvgPath,
   svgEl,
-} from './render.js?v=8';
-import { SoundEngine } from './sound.js?v=8';
+} from './render.js?v=9';
+import { SoundEngine } from './sound.js?v=9';
 
 const STORAGE_KEY = 'blink_solved_ids_v1';
 const HIGHEST_KEY = 'blink_highest_reached_v1';
@@ -42,12 +42,13 @@ const CHAPTER_NAMES = {
 };
 
 /**
- * Progressive Field Guide entries (1-based unlockLevel, verified verbatim against src/engine.js).
+ * Progressive Field Guide entries (unlocked dynamically by chapter or level ID,
+ * verified verbatim against src/engine.js).
  * Locked entries render only their redacted placeholder without naming the mechanic.
  */
 const FIELD_GUIDE_ENTRIES = [
   {
-    unlockLevel: 1,
+    unlockChapter: 1,
     sealedLabel: 'Chapter I — Sealed',
     title: 'Shadows',
     icon: `
@@ -64,7 +65,7 @@ const FIELD_GUIDE_ENTRIES = [
     ],
   },
   {
-    unlockLevel: 4,
+    unlockLevelId: 'ch1-04-clash-cross',
     sealedLabel: 'Chapter I (Entry 2) — Sealed',
     title: 'Collisions',
     icon: `
@@ -83,7 +84,7 @@ const FIELD_GUIDE_ENTRIES = [
     ],
   },
   {
-    unlockLevel: 6,
+    unlockChapter: 2,
     sealedLabel: 'Chapter II — Sealed',
     title: 'Switcheroo',
     icon: `
@@ -99,7 +100,7 @@ const FIELD_GUIDE_ENTRIES = [
     ],
   },
   {
-    unlockLevel: 11,
+    unlockChapter: 3,
     sealedLabel: 'Chapter III — Sealed',
     title: 'Hook & Turn',
     icon: `
@@ -114,7 +115,7 @@ const FIELD_GUIDE_ENTRIES = [
     ],
   },
   {
-    unlockLevel: 15,
+    unlockChapter: 4,
     sealedLabel: 'Chapter IV — Sealed',
     title: 'Optics',
     icon: `
@@ -130,7 +131,7 @@ const FIELD_GUIDE_ENTRIES = [
     ],
   },
   {
-    unlockLevel: 20,
+    unlockChapter: 5,
     sealedLabel: 'Chapter V — Sealed',
     title: 'Double Blink',
     icon: `
@@ -250,7 +251,7 @@ function getUnlockedLevelNumber() {
     if (solvedIds.has(lvl.id) && idx > maxSolvedIdx) maxSolvedIdx = idx;
   });
   const unlockedIdx = Math.max(highestReachedIdx, levelIdx, maxSolvedIdx + 1);
-  return Math.min(LEVELS.length || 24, unlockedIdx + 1);
+  return Math.min(LEVELS.length || 29, unlockedIdx + 1);
 }
 
 function getLevel() {
@@ -414,6 +415,8 @@ function renderHeader() {
 function renderBaseGrid() {
   const lvl = getLevel();
   const { rows, cols } = lvl;
+  dom.boardFrame.style.setProperty('--board-cols', String(cols));
+  dom.boardFrame.style.setProperty('--board-rows', String(rows));
   dom.boardFrame.style.aspectRatio = `${cols} / ${rows}`;
   dom.svgBase.setAttribute('viewBox', `0 0 ${cols} ${rows}`);
   dom.svgTrails.setAttribute('viewBox', `0 0 ${cols} ${rows}`);
@@ -1656,12 +1659,24 @@ function onPointerUp(e) {
 // =====================================================================
 // PROGRESSIVE FIELD GUIDE (NO SPOILERS, ZERO SUBTITLES)
 // =====================================================================
+function getEntryUnlockLevel(entry) {
+  if (entry.unlockLevelId) {
+    const idx = LEVELS.findIndex((l) => l.id === entry.unlockLevelId);
+    if (idx !== -1) return idx + 1;
+  }
+  if (entry.unlockChapter !== undefined) {
+    const idx = LEVELS.findIndex((l) => (l.chapter ?? 1) === entry.unlockChapter);
+    if (idx !== -1) return idx + 1;
+  }
+  return entry.unlockLevel ?? 1;
+}
+
 function openFieldGuide() {
   const unlockedLevel = getUnlockedLevelNumber();
   dom.rulesGrid.innerHTML = '';
 
   for (const entry of FIELD_GUIDE_ENTRIES) {
-    const unlocked = unlockedLevel >= entry.unlockLevel;
+    const unlocked = unlockedLevel >= getEntryUnlockLevel(entry);
     const row = document.createElement('div');
     if (unlocked) {
       row.className = 'rule-row';
@@ -1894,7 +1909,7 @@ window.addEventListener('resize', () => {
 });
 
 async function init() {
-  const resp = await fetch('./src/levels/campaign.json');
+  const resp = await fetch('./src/levels/campaign.json?v=9');
   LEVELS = await resp.json();
 
   const param = new URLSearchParams(window.location.search).get('level');

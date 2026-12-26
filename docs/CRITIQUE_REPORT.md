@@ -3,11 +3,16 @@
 ## Summary Table
 | ID | Role | Status | Raw Sols | Effective Sols | Ratio | Ticks | Events Hit | Warnings |
 |---|---|---|---|---|---|---|---|---|
+| ch1-00-first-brake | lesson | PASS | 1 | 1 | 6.25% | 4 | WALL_BOUNCE | none |
 | ch1-01-overlap-brake | lesson | PASS | 1 | 1 | 0.33% | 5 | STATUE_BOUNCE, OVERLAP_REQUIRED | none |
+| ch1-06-splice | exercise | PASS | 1 | 1 | 0.31% | 4 | STATUE_BOUNCE, OVERLAP_REQUIRED | none |
 | ch1-02-early-statue | exercise | PASS | 1 | 1 | 0.42% | 5 | STATUE_BOUNCE, EARLY_FREEZE_STATUE | none |
+| ch1-07-chain-brake | exercise | PASS | 1 | 1 | 0.25% | 11 | STATUE_BOUNCE, EARLY_FREEZE_STATUE, WALL_BOUNCE, OVERLAP_REQUIRED | none |
 | ch1-03-peephole-orbit | lesson | PASS | 1 | 1 | 11.11% | 3 | STATUE_BOUNCE | none |
-| ch1-04-clash-cross | exercise | PASS | 1 | 1 | 0.31% | 4 | CLASH_CONVERGE | none |
 | ch1-05-keyhole-relay | surprise | PASS | 1 | 1 | 0.56% | 4 | STATUE_BOUNCE, EARLY_FREEZE_STATUE, OVERLAP_REQUIRED | none |
+| ch1-04-clash-cross | exercise | PASS | 1 | 1 | 0.31% | 4 | CLASH_CONVERGE | none |
+| ch1-08-clash-relay | exercise | PASS | 1 | 1 | 0.33% | 6 | CLASH_CONVERGE, STATUE_BOUNCE, EARLY_FREEZE_STATUE, OVERLAP_REQUIRED | none |
+| ch1-09-shadow-exam | exam | PASS | 1 | 1 | 0.31% | 5 | CLASH_CONVERGE, STATUE_BOUNCE, EARLY_FREEZE_STATUE, OVERLAP_REQUIRED | none |
 | ch2-01-pinned-clash | lesson | PASS | 1 | 1 | 0.20% | 3 | CLASH_HEAD_ON | none |
 | ch2-02-living-post | lesson | PASS | 1 | 1 | 0.40% | 5 | STATUE_BOUNCE, WALL_BOUNCE | none |
 | ch2-03-tick-parity | exercise | PASS | 1 | 1 | 0.20% | 4 | STATUE_BOUNCE, EARLY_FREEZE_STATUE | none |

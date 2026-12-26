@@ -17,6 +17,7 @@
   --font-serif: 'Source Serif 4', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --tick-ms: 230ms;
+  --board-max-w: 362px;
   --board-w: min(100%, 362px, calc(100dvh - 280px));
 }
 
@@ -215,6 +216,7 @@ html, body {
   flex: 1;
   min-height: 0;
   width: 100%;
+  container-type: size;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -223,9 +225,13 @@ html, body {
 
 .board-frame {
   position: relative;
-  width: var(--board-w);
-  max-height: 100%;
-  aspect-ratio: 1 / 1;
+  box-sizing: content-box;
+  width: min(
+    var(--board-max-w),
+    calc(100cqw - 4px),
+    calc((100cqh - 8px) * var(--board-cols, 5) / var(--board-rows, 5))
+  );
+  aspect-ratio: var(--board-cols, 5) / var(--board-rows, 5);
   background: rgba(252, 248, 240, 0.72);
   border: 1.5px solid rgba(36, 33, 30, 0.34);
   border-radius: 5px;
@@ -1036,6 +1042,7 @@ html, body {
    ===================================================================== */
 @media (min-width: 768px) {
   :root {
+    --board-max-w: 466px;
     --board-w: min(100%, 466px, calc(100dvh - 295px));
   }
 
@@ -1065,6 +1072,7 @@ html, body {
 
 @media (min-width: 1280px) and (min-height: 860px) {
   :root {
+    --board-max-w: 580px;
     --board-w: min(100%, 580px, calc(100dvh - 305px));
   }
 

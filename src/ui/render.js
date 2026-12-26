@@ -62,7 +62,28 @@ export function humanScrapLabel(scrap) {
     return `${rows}×${cols} ${noun}`;
   }
   if (count === 3 && rows === 2 && cols === 2) return `${prefix}L-${noun}`;
-  if (count === 4 && ((rows === 2 && cols === 3) || (rows === 3 && cols === 2))) return `${prefix}T-${noun}`;
+  if (count === 4 && ((rows === 2 && cols === 3) || (rows === 3 && cols === 2))) {
+    const cellSet = new Set(scrap.shape.map(([r, c]) => `${r},${c}`));
+    const hasBranch = scrap.shape.some(([r, c]) => {
+      let deg = 0;
+      if (cellSet.has(`${r - 1},${c}`)) deg++;
+      if (cellSet.has(`${r + 1},${c}`)) deg++;
+      if (cellSet.has(`${r},${c - 1}`)) deg++;
+      if (cellSet.has(`${r},${c + 1}`)) deg++;
+      return deg === 3;
+    });
+    if (hasBranch) return `${prefix}T-${noun}`;
+    const rowCounts = new Map();
+    const colCounts = new Map();
+    for (const [r, c] of scrap.shape) {
+      rowCounts.set(r, (rowCounts.get(r) || 0) + 1);
+      colCounts.set(c, (colCounts.get(c) || 0) + 1);
+    }
+    const hasRun3 =
+      [...rowCounts.values()].some((n) => n === 3) ||
+      [...colCounts.values()].some((n) => n === 3);
+    return hasRun3 ? `${prefix}L-${noun}` : `${prefix}Z-${noun}`;
+  }
   return `${prefix}${rows}×${cols} ${noun}`;
 }
 
