@@ -59,9 +59,10 @@ const server = http.createServer((req, res) => {
     }
     const ext = path.extname(filePath).toLowerCase();
     const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+    const isDynamicAsset = ['.html', '.css', '.js', '.mjs', '.json'].includes(ext);
     res.writeHead(200, {
       'Content-Type': contentType,
-      'Cache-Control': ext === '.html' || ext === '.json' ? 'no-cache' : 'public, max-age=3600',
+      'Cache-Control': isDynamicAsset ? 'no-cache' : 'public, max-age=3600',
     });
     res.end(data);
   });

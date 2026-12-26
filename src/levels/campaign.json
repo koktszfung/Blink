@@ -1933,114 +1933,6 @@
     ]
   },
   {
-    "id": "ch5-03-color-shift",
-    "chapter": 5,
-    "title": "Crosshair",
-    "role": "exam",
-    "mode": "standard",
-    "rows": 5,
-    "cols": 5,
-    "blinks": 2,
-    "walls": [
-      [
-        3,
-        1
-      ],
-      [
-        3,
-        4
-      ]
-    ],
-    "targets": [
-      [
-        0,
-        2
-      ],
-      [
-        2,
-        0
-      ],
-      [
-        4,
-        3
-      ]
-    ],
-    "arrows": [
-      {
-        "id": "K1",
-        "r": 1,
-        "c": 2,
-        "dir": "D",
-        "turn": "CW",
-        "color": "black"
-      },
-      {
-        "id": "R1",
-        "r": 1,
-        "c": 0,
-        "dir": "R",
-        "turn": "CW",
-        "color": "red"
-      },
-      {
-        "id": "B1",
-        "r": 3,
-        "c": 2,
-        "dir": "U",
-        "turn": "CW",
-        "color": "blue"
-      }
-    ],
-    "scraps": [
-      {
-        "id": "Red1x3",
-        "kind": "red",
-        "shape": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            1
-          ],
-          [
-            0,
-            2
-          ]
-        ]
-      },
-      {
-        "id": "Blue3x1",
-        "kind": "blue",
-        "shape": [
-          [
-            0,
-            0
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            2,
-            0
-          ]
-        ]
-      }
-    ],
-    "intent": "Double Blink + Optics Exam: on Blink 1, cross Red1x3@[1,0] and Blue3x1@[1,2] over K1@[1,2] to trigger a converge clash (K1+B1) followed by a head-on clash (R1+K1), landing K1 on [0,2]; on Blink 2, reposition to [2,1] and [1,3] to bounce R1 and B1 off walls onto [2,0] and [4,3].",
-    "expectedTrap": "Trying to send B1 straight up to [0,2] fails because K1 blocks column 2; overshooting [2,0] or [4,3] on Blink 2 walks off-board.",
-    "requiredEvents": [
-      "OPAQUE_POCKET_WAKE",
-      "CLASH_CONVERGE",
-      "CLASH_HEAD_ON",
-      "WALL_BOUNCE",
-      "OVERLAP_REQUIRED",
-      "MULTI_BLINK_REQUIRED"
-    ]
-  },
-  {
     "id": "ch5-04-twin-hook-relay",
     "chapter": 5,
     "title": "Pendulum",
@@ -2192,6 +2084,114 @@
     "requiredEvents": [
       "STATUE_BOUNCE",
       "WALL_BOUNCE",
+      "MULTI_BLINK_REQUIRED"
+    ]
+  },
+  {
+    "id": "ch5-03-color-shift",
+    "chapter": 5,
+    "title": "Crosshair",
+    "role": "exam",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 2,
+    "walls": [
+      [
+        3,
+        1
+      ],
+      [
+        3,
+        4
+      ]
+    ],
+    "targets": [
+      [
+        0,
+        2
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        4,
+        3
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "K1",
+        "r": 1,
+        "c": 2,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "R1",
+        "r": 1,
+        "c": 0,
+        "dir": "R",
+        "turn": "CW",
+        "color": "red"
+      },
+      {
+        "id": "B1",
+        "r": 3,
+        "c": 2,
+        "dir": "U",
+        "turn": "CW",
+        "color": "blue"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "Red1x3",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "Blue3x1",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      }
+    ],
+    "intent": "Double Blink + Optics Exam: on Blink 1, cross Red1x3@[1,0] and Blue3x1@[1,2] over K1@[1,2] to trigger a converge clash (K1+B1) followed by a head-on clash (R1+K1), landing K1 on [0,2]; on Blink 2, reposition to [2,1] and [1,3] to bounce R1 and B1 off walls onto [2,0] and [4,3].",
+    "expectedTrap": "Trying to send B1 straight up to [0,2] fails because K1 blocks column 2; overshooting [2,0] or [4,3] on Blink 2 walks off-board.",
+    "requiredEvents": [
+      "OPAQUE_POCKET_WAKE",
+      "CLASH_CONVERGE",
+      "CLASH_HEAD_ON",
+      "WALL_BOUNCE",
+      "OVERLAP_REQUIRED",
       "MULTI_BLINK_REQUIRED"
     ]
   }

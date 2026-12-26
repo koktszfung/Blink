@@ -1,8 +1,9 @@
 /**
  * BLINK— SVG Rendering Helpers
  * - Arbitrary polyomino / peephole outline tracer for crisp cardstock & acetate scraps
+ * - Human-facing scrap naming (zero raw JSON dev IDs)
  * - Brass corner tacks for Switcheroo pinned scraps
- * - Decoupled CW (right-side half-barb) & CCW (left-side half-barb) arrow glyphs
+ * - Unambiguous filled-triangle heading + bold full-opacity CW/CCW turn-hook arrows (no tail dot)
  */
 
 export const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -41,6 +42,29 @@ export function scrapBounds(shape) {
 }
 
 /**
+ * Derive a clean player-facing label purely from a scrap's kind and shape
+ * (never exposing raw internal IDs like L3_BR, Red2x4, Blue3x1, H3, V2, P3).
+ */
+export function humanScrapLabel(scrap) {
+  const { rows, cols } = scrapBounds(scrap.shape);
+  const count = scrap.shape.length;
+  const isRect = count === rows * cols;
+  const isKeyhole = rows === 3 && cols === 3 && count === 8 && !scrap.shape.some(([r, c]) => r === 1 && c === 1);
+  const prefix = scrap.kind === 'red' ? 'Red ' : scrap.kind === 'blue' ? 'Blue ' : '';
+  const noun = scrap.kind === 'opaque' ? 'Scrap' : 'Gel';
+
+  if (isKeyhole) return `${prefix}Keyhole`;
+  if (isRect) {
+    if (scrap.kind !== 'opaque') return `${prefix}${rows}×${cols}`;
+    if (rows === 1 || cols === 1) return `${rows}×${cols} Strip`;
+    return `${rows}×${cols} ${noun}`;
+  }
+  if (count === 3 && rows === 2 && cols === 2) return `${prefix}L-${noun}`;
+  if (count === 4 && ((rows === 2 && cols === 3) || (rows === 3 && cols === 2))) return `${prefix}T-${noun}`;
+  return `${prefix}${rows}×${cols} ${noun}`;
+}
+
+/**
  * Trace the exact orthogonal boundary loop(s) of a polyomino shape (supports L-shapes,
  * T-shapes, rectangles, and peepholes with inner cutouts) as an evenodd SVG path.
  */
@@ -55,13 +79,9 @@ export function shapeToSvgPath(shape) {
   };
 
   for (const [r, c] of shape) {
-    // Top edge: (c, r) -> (c+1, r)
     if (!cellSet.has(`${r - 1},${c}`)) addEdge(c, r, c + 1, r);
-    // Right edge: (c+1, r) -> (c+1, r+1)
     if (!cellSet.has(`${r},${c + 1}`)) addEdge(c + 1, r, c + 1, r + 1);
-    // Bottom edge: (c+1, r+1) -> (c, r+1)
     if (!cellSet.has(`${r + 1},${c}`)) addEdge(c + 1, r + 1, c, r + 1);
-    // Left edge: (c, r+1) -> (c, r)
     if (!cellSet.has(`${r},${c - 1}`)) addEdge(c, r + 1, c, r);
   }
 
@@ -132,7 +152,7 @@ export function createScrapSVG(scrap, cellPx, uid, { vellum = false, pinned = fa
           y1: '0',
           x2: '0',
           y2: '0.22',
-          stroke: 'rgba(175, 162, 142, 0.24)',
+          stroke: 'rgba(165, 150, 128, 0.25)',
           'stroke-width': '0.028',
         },
         pat
@@ -144,7 +164,7 @@ export function createScrapSVG(scrap, cellPx, uid, { vellum = false, pinned = fa
           d,
           'fill-rule': 'evenodd',
           fill: `url(#card_${uid})`,
-          stroke: '#B5A894',
+          stroke: '#ABA08C',
           'stroke-width': String(1.6 / cellPx),
           'stroke-linejoin': 'round',
         },
@@ -157,7 +177,7 @@ export function createScrapSVG(scrap, cellPx, uid, { vellum = false, pinned = fa
           d,
           'fill-rule': 'evenodd',
           fill: 'none',
-          stroke: 'rgba(36, 33, 30, 0.14)',
+          stroke: 'rgba(36, 33, 30, 0.16)',
           'stroke-width': String(0.9 / cellPx),
           'stroke-dasharray': `${3.2 / cellPx} ${3 / cellPx}`,
           'stroke-linejoin': 'round',
@@ -171,7 +191,7 @@ export function createScrapSVG(scrap, cellPx, uid, { vellum = false, pinned = fa
           d,
           'fill-rule': 'evenodd',
           fill: 'rgba(36, 33, 30, 0.11)',
-          stroke: 'rgba(36, 33, 30, 0.48)',
+          stroke: 'rgba(36, 33, 30, 0.5)',
           'stroke-width': String(1.5 / cellPx),
           'stroke-dasharray': `${4.5 / cellPx} ${3.5 / cellPx}`,
           'stroke-linejoin': 'round',
@@ -180,7 +200,6 @@ export function createScrapSVG(scrap, cellPx, uid, { vellum = false, pinned = fa
       );
     }
   } else {
-    // Translucent Red or Blue acetate gel
     const isRed = scrap.kind === 'red';
     const fill = vellum
       ? isRed
@@ -226,7 +245,6 @@ export function createScrapSVG(scrap, cellPx, uid, { vellum = false, pinned = fa
         svg
       );
 
-      // Corner registration mark ('R' or 'B') in first cell
       const [firstR, firstC] = scrap.shape[0];
       const reg = svgEl(
         'text',
@@ -275,28 +293,32 @@ export function createScrapSVG(scrap, cellPx, uid, { vellum = false, pinned = fa
 
 /**
  * Arrow glyph markup pointing UP (dir = 'U').
- * Visual rule:
- * - CW arrows have a RIGHT-SIDE half-barb (decoupled from color).
- * - CCW arrows have a LEFT-SIDE half-barb (decoupled from color).
+ * Design:
+ * - Bold filled triangular arrowhead + cleanly tapered shaft (NO tail dot).
+ * - Unmistakable full-opacity curved turn-hook on the side the arrow rotates toward:
+ *   right side for CW, left side for CCW — rendered in the arrow's own full ink color.
  */
 export function arrowGlyphMarkup(color = 'black', turn = 'CW') {
-  const strokeColor = INK_HEX[color] || INK_HEX.black;
+  const ink = INK_HEX[color] || INK_HEX.black;
   const isCCW = turn === 'CCW';
-  // Half-barb: shaft from (20,32) to (20,8), single harpoon barb on right (CW) or left (CCW)
-  const barbPath = isCCW
-    ? 'M 20 8 L 9.5 19.5'
-    : 'M 20 8 L 30.5 19.5';
-  // Small curved turn-cue notch near base on the same side as the barb for extra clarity
-  const tailTick = isCCW
-    ? 'M 20 28 C 14.5 28 13.5 24.5 13.5 23'
-    : 'M 20 28 C 25.5 28 26.5 24.5 26.5 23';
+
+  // Full-opacity bold curved side-hook on the rotation side (right for CW, left for CCW)
+  const hookArc = isCCW
+    ? 'M 18.6 22.0 C 10.2 21.8 7.0 25.4 9.0 31.6'
+    : 'M 21.4 22.0 C 29.8 21.8 33.0 25.4 31.0 31.6';
+  const hookTip = isCCW
+    ? 'M 9.0 32.4 L 5.8 26.8 L 12.6 28.4 Z'
+    : 'M 31.0 32.4 L 34.2 26.8 L 27.4 28.4 Z';
 
   return `
     <svg class="arrow-glyph" viewBox="0 0 40 40" fill="none" aria-label="${color} ${turn} arrow">
-      <line x1="20" y1="32" x2="20" y2="8.5" stroke="${strokeColor}" stroke-width="3.4" stroke-linecap="round" />
-      <path d="${barbPath}" stroke="${strokeColor}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
-      <path d="${tailTick}" stroke="${strokeColor}" stroke-width="2.1" stroke-linecap="round" opacity="0.55" />
-      <circle cx="20" cy="31.5" r="2.4" fill="${strokeColor}" />
+      <!-- Bold filled triangular arrowhead pointing UP -->
+      <path d="M 20 4.5 L 11.4 17.6 L 20 14.4 L 28.6 17.6 Z" fill="${ink}" />
+      <!-- Cleanly tapered shaft (no tail dot) -->
+      <path d="M 17.8 13.6 L 22.2 13.6 L 21.1 34.2 L 18.9 34.2 Z" fill="${ink}" />
+      <!-- Full-opacity curved turn-hook on rotation side -->
+      <path d="${hookArc}" stroke="${ink}" stroke-width="3.2" stroke-linecap="round" fill="none" />
+      <path d="${hookTip}" fill="${ink}" />
     </svg>
   `;
 }

@@ -24,9 +24,9 @@
 | ch4-05-chromatic-lock | exam | PASS | 1 | 1 | 0.39% | 4 | OPAQUE_POCKET_WAKE, CLASH_HEAD_ON, CLASH_PARALLEL, WALL_BOUNCE, SINGLE_GEL_BRAKE_BLACK, OVERLAP_REQUIRED | none |
 | ch5-01-second-wind | lesson | PASS | 1 | 1 | 0.25% | 5 | STATUE_BOUNCE, MULTI_BLINK_REQUIRED | none |
 | ch5-02-leapfrog | exercise | PASS | 1 | 1 | 0.39% | 8 | STATUE_BOUNCE, WALL_BOUNCE, MULTI_BLINK_REQUIRED | none |
-| ch5-03-color-shift | exam | PASS | 1 | 1 | 0.00% | 5 | OPAQUE_POCKET_WAKE, CLASH_CONVERGE, CLASH_HEAD_ON, WALL_BOUNCE, OVERLAP_REQUIRED, MULTI_BLINK_REQUIRED | none |
 | ch5-04-twin-hook-relay | exam | PASS | 1 | 1 | 0.39% | 6 | WALL_BOUNCE, CLASH_HEAD_ON, CLASH_PARALLEL, MULTI_BLINK_REQUIRED | none |
 | ch5-05-grand-unseen | surprise | PASS | 1 | 1 | 0.39% | 8 | STATUE_BOUNCE, WALL_BOUNCE, MULTI_BLINK_REQUIRED | none |
+| ch5-03-color-shift | exam | PASS | 1 | 1 | 0.00% | 5 | OPAQUE_POCKET_WAKE, CLASH_CONVERGE, CLASH_HEAD_ON, WALL_BOUNCE, OVERLAP_REQUIRED, MULTI_BLINK_REQUIRED | none |
 
 ## Detailed Critiques (Only for WARN / FAIL or Multi-Solution Levels)
 _All levels passed with a single unique solution and zero warnings._

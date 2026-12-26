@@ -10,20 +10,28 @@ import {
   isValidArrowPlacement,
   isValidScrapPlacement,
   simulateBlink,
-} from '../engine.js';
+} from '../engine.js?v=6';
 import {
   DIR_DEG,
   INK_HEX,
   arrowGlyphMarkup,
   createScrapSVG,
+  humanScrapLabel,
   scrapBounds,
   shapeToSvgPath,
   svgEl,
-} from './render.js';
-import { SoundEngine } from './sound.js';
+} from './render.js?v=6';
+import { SoundEngine } from './sound.js?v=6';
 
 const STORAGE_KEY = 'blink_solved_ids_v1';
+const HIGHEST_KEY = 'blink_highest_reached_v1';
 const TOUCH_DRAG_OFFSET_Y = 48;
+
+const SPEED_MODES = [
+  { label: '1×', ms: 230 },
+  { label: '2×', ms: 115 },
+  { label: '0.5×', ms: 460 },
+];
 
 const CHAPTER_META = {
   1: {
@@ -48,12 +56,116 @@ const CHAPTER_META = {
   },
 };
 
-const ROLE_LABEL = {
-  lesson: 'Lesson',
-  exercise: 'Exercise',
-  exam: 'Exam',
-  surprise: 'Surprise',
-};
+/**
+ * Progressive Field Guide entries (1-based unlockLevel, verified verbatim against src/engine.js).
+ * Locked entries render only their redacted placeholder without naming the mechanic.
+ */
+const FIELD_GUIDE_ENTRIES = [
+  {
+    unlockLevel: 1,
+    sealedLabel: 'Chapter I — Sealed',
+    title: 'Shadows',
+    icon: `
+      <svg viewBox="0 0 36 36" width="32" height="32">
+        <rect x="3" y="7" width="18" height="14" rx="2" fill="#FCF8F0" stroke="#ABA08C" stroke-width="1.5" />
+        <rect x="13" y="14" width="18" height="14" rx="2" fill="#FCF8F0" stroke="#ABA08C" stroke-width="1.5" stroke-dasharray="3 2" />
+      </svg>
+    `,
+    bullets: [
+      '<strong>Wake &amp; Freeze:</strong> Covered ink wakes and moves 1 cell per tick; uncovered ink freezes solid.',
+      '<strong>Full Tray &amp; Overlap:</strong> All tray pieces must be placed before Blink. Overlap scraps freely to shorten shadow edges or tuck spares.',
+      '<strong>Targets &amp; Cutouts:</strong> Target rings accept any arrow heading. Peephole cutouts leave the center cell visible and frozen.',
+      '<strong>Walls &amp; Edges:</strong> Solid black squares are impassable walls. Walking off the outer board edge fails immediately (no border bounces).',
+    ],
+  },
+  {
+    unlockLevel: 4,
+    sealedLabel: 'Chapter I (Entry 2) — Sealed',
+    title: 'Collisions',
+    icon: `
+      <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+        <path d="M 6 18 L 15 18" stroke="#24211E" stroke-width="2.4" stroke-linecap="round" />
+        <path d="M 30 18 L 21 18" stroke="#24211E" stroke-width="2.4" stroke-linecap="round" />
+        <path d="M 15 15 L 21 21 M 21 15 L 15 21" stroke="#B85A3A" stroke-width="2.4" stroke-linecap="round" />
+      </svg>
+    `,
+    bullets: [
+      '<strong>Walls &amp; Frozen Statues:</strong> Moving into a wall or a frozen arrow blocks the step and rotates the arrow 90° toward its barb.',
+      '<strong>Contested Cell:</strong> If 2+ awake arrows target the exact same open cell on the same tick, all of them clash in place and rotate 90° toward their barbs (regardless of color).',
+      '<strong>Head-On Swap:</strong> If 2 awake arrows try to exchange cells on the same tick, both clash in place and rotate 90° toward their barbs (regardless of color).',
+      '<strong>Following / Vacating:</strong> Moving into a cell that another arrow successfully vacates on the same tick is legal (regardless of color). If the leading arrow turns instead of moving, the trailing arrow is chain-blocked and also turns.',
+      '<strong>Infinite Loops:</strong> If arrows enter a repeating cycle, the Blink stops automatically (“The ink loops — rewind and rearrange.”).',
+    ],
+  },
+  {
+    unlockLevel: 6,
+    sealedLabel: 'Chapter II — Sealed',
+    title: 'Switcheroo',
+    icon: `
+      <svg viewBox="0 0 36 36" width="32" height="32">
+        <rect x="5" y="7" width="26" height="22" rx="2" fill="#FCF8F0" stroke="#ABA08C" stroke-width="1.5" />
+        <circle cx="9.5" cy="11.5" r="2.6" fill="#C99B44" stroke="#7A5820" stroke-width="1" />
+        <circle cx="26.5" cy="24.5" r="2.6" fill="#C99B44" stroke="#7A5820" stroke-width="1" />
+      </svg>
+    `,
+    bullets: [
+      '<strong>Pinned Scraps:</strong> Brass-tacked scraps are fixed in place.',
+      '<strong>Place Arrows:</strong> Drag every tray arrow onto any non-wall, non-target cell (covered or lit). Headings are fixed.',
+    ],
+  },
+  {
+    unlockLevel: 11,
+    sealedLabel: 'Chapter III — Sealed',
+    title: 'Hook & Turn',
+    icon: `
+      <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+        <path d="M 11 7 L 6.5 14.5 L 11 12.8 L 15.5 14.5 Z" fill="#24211E" />
+        <path d="M 9.8 12.5 L 12.2 12.5 L 11.6 27 L 10.4 27 Z" fill="#24211E" />
+        <path d="M 12 18 C 16.5 18 17.8 20.5 16.5 24" stroke="#24211E" stroke-width="2.1" stroke-linecap="round" />
+        <path d="M 25 7 L 20.5 14.5 L 25 12.8 L 29.5 14.5 Z" fill="#24211E" />
+        <path d="M 23.8 12.5 L 26.2 12.5 L 25.6 27 L 24.4 27 Z" fill="#24211E" />
+        <path d="M 24 18 C 19.5 18 18.2 20.5 19.5 24" stroke="#24211E" stroke-width="2.1" stroke-linecap="round" />
+      </svg>
+    `,
+    bullets: [
+      '<strong>CW vs. CCW Barbs:</strong> Each arrow rotates 90° toward its curved side-hook—right-side hook turns clockwise (CW), left-side hook turns counter-clockwise (CCW).',
+      '<strong>Parallel Clashes:</strong> When a CW arrow and a CCW arrow clash head-on, both turn into the same heading.',
+    ],
+  },
+  {
+    unlockLevel: 15,
+    sealedLabel: 'Chapter IV — Sealed',
+    title: 'Optics',
+    icon: `
+      <svg viewBox="0 0 36 36" width="32" height="32">
+        <rect x="4" y="8" width="17" height="17" rx="2" fill="rgba(209,59,46,0.45)" stroke="#B0281D" stroke-width="1.3" />
+        <rect x="15" y="11" width="17" height="17" rx="2" fill="rgba(29,99,168,0.45)" stroke="#144A84" stroke-width="1.3" />
+        <rect x="15" y="11" width="6" height="14" fill="rgba(43,30,56,0.68)" />
+      </svg>
+    `,
+    bullets: [
+      '<strong>Color Filtering:</strong> Red gel hides Red ink (Blue &amp; Charcoal stay frozen). Blue gel hides Blue ink (Red &amp; Charcoal stay frozen).',
+      '<strong>Opaque Pocket:</strong> Overlapping Red + Blue gels creates an opaque dark zone that hides all colors, including Charcoal.',
+    ],
+  },
+  {
+    unlockLevel: 20,
+    sealedLabel: 'Chapter V — Sealed',
+    title: 'Double Blink',
+    icon: `
+      <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+        <circle cx="12" cy="18" r="7" stroke="#24211E" stroke-width="1.8" />
+        <circle cx="24" cy="18" r="7" stroke="#24211E" stroke-width="1.8" stroke-dasharray="3 2" />
+        <text x="12" y="21" text-anchor="middle" font-size="9" font-weight="700" fill="#24211E">1</text>
+        <text x="24" y="21" text-anchor="middle" font-size="9" font-weight="700" fill="#24211E">2</text>
+      </svg>
+    `,
+    bullets: [
+      '<strong>Two Blinks:</strong> After Blink 1 settles, arrows keep their new positions and headings. Rearrange scraps for Blink 2.',
+      '<strong>Win Condition:</strong> All target rings must be occupied by frozen arrows after the final Blink settles.',
+    ],
+  },
+];
 
 const sound = new SoundEngine();
 
@@ -77,22 +189,27 @@ const dom = {
   svgTrails: document.getElementById('svgTrails'),
   svgOverlap: document.getElementById('svgOverlap'),
   layerScraps: document.getElementById('layerScraps'),
-  svgGhostTargets: document.getElementById('svgGhostTargets'),
+  svgScrapGrid: document.getElementById('svgScrapGrid'),
+  svgGhostOverlay: document.getElementById('svgGhostOverlay'),
   layerArrows: document.getElementById('layerArrows'),
   svgFootprint: document.getElementById('svgFootprint'),
   svgFx: document.getElementById('svgFx'),
+  trayMetaRow: document.getElementById('trayMetaRow'),
   placedPills: document.getElementById('placedPills'),
+  btnUndo: document.getElementById('btnUndo'),
   scrapTray: document.getElementById('scrapTray'),
+  solvedStrip: document.getElementById('solvedStrip'),
+  solvedEyebrow: document.getElementById('solvedEyebrow'),
+  solvedTitle: document.getElementById('solvedTitle'),
+  solvedSubtitle: document.getElementById('solvedSubtitle'),
+  btnSolvedRewind: document.getElementById('btnSolvedRewind'),
+  btnSolvedChapters: document.getElementById('btnSolvedChapters'),
+  btnSolvedNext: document.getElementById('btnSolvedNext'),
+  actionBar: document.getElementById('actionBar'),
   dragGhost: document.getElementById('dragGhost'),
   btnReset: document.getElementById('btnReset'),
   btnBlink: document.getElementById('btnBlink'),
   btnClear: document.getElementById('btnClear'),
-  solvedBanner: document.getElementById('solvedBanner'),
-  solvedEyebrow: document.getElementById('solvedEyebrow'),
-  solvedTitle: document.getElementById('solvedTitle'),
-  solvedSubtitle: document.getElementById('solvedSubtitle'),
-  btnSolvedChapters: document.getElementById('btnSolvedChapters'),
-  btnSolvedNext: document.getElementById('btnSolvedNext'),
   levelModal: document.getElementById('levelModal'),
   drawerSubtitle: document.getElementById('drawerSubtitle'),
   chapterList: document.getElementById('chapterList'),
@@ -102,6 +219,8 @@ const dom = {
   btnConfirmResetProgress: document.getElementById('btnConfirmResetProgress'),
   btnCancelResetProgress: document.getElementById('btnCancelResetProgress'),
   rulesModal: document.getElementById('rulesModal'),
+  guideSubtitle: document.getElementById('guideSubtitle'),
+  rulesGrid: document.getElementById('rulesGrid'),
   btnCloseRules: document.getElementById('btnCloseRules'),
 };
 
@@ -109,24 +228,32 @@ let LEVELS = [];
 let levelIdx = 0;
 let lastChapter = null;
 let showingChapterCue = false;
-let slowMode = false;
+let speedIdx = 0; // 0 = 1x, 1 = 2x, 2 = 0.5x
 // phase: 'SETUP' | 'RUNNING' | 'AFTER' | 'SOLVED'
 let phase = 'SETUP';
 let currentBlink = 1;
 let blinkStartArrows = null;
 let pendingBlinkTransition = false;
 let simTimer = null;
+let activePlayback = null; // { sim, frames, fIdx, finalize, totalBlinks } for instant Skip
 let zCounter = 10;
 
 let scraps = [];
 let arrows = [];
 let arrowEls = new Map();
 let dragState = null;
+let undoStack = [];
 
 let solvedIds = new Set();
 try {
   const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
   if (Array.isArray(raw)) raw.forEach((id) => solvedIds.add(id));
+} catch (_) {}
+
+let highestReachedIdx = 0;
+try {
+  const savedHigh = Number(localStorage.getItem(HIGHEST_KEY));
+  if (Number.isInteger(savedHigh) && savedHigh >= 0) highestReachedIdx = savedHigh;
 } catch (_) {}
 
 function saveSolved() {
@@ -135,12 +262,27 @@ function saveSolved() {
   } catch (_) {}
 }
 
+function saveHighestReached() {
+  try {
+    localStorage.setItem(HIGHEST_KEY, String(highestReachedIdx));
+  } catch (_) {}
+}
+
+function getUnlockedLevelNumber() {
+  let maxSolvedIdx = -1;
+  LEVELS.forEach((lvl, idx) => {
+    if (solvedIds.has(lvl.id) && idx > maxSolvedIdx) maxSolvedIdx = idx;
+  });
+  const unlockedIdx = Math.max(highestReachedIdx, levelIdx, maxSolvedIdx + 1);
+  return Math.min(LEVELS.length || 24, unlockedIdx + 1);
+}
+
 function getLevel() {
   return LEVELS[levelIdx];
 }
 
 function getTickMs() {
-  return slowMode ? 460 : 230;
+  return SPEED_MODES[speedIdx].ms;
 }
 
 function setStatus(text, tone = '') {
@@ -179,6 +321,73 @@ function allTrayItemsPlaced() {
 }
 
 // =====================================================================
+// SINGLE-STEP PLACEMENT UNDO
+// =====================================================================
+function capturePlacementSnapshot() {
+  const lvl = getLevel();
+  if (lvl.mode === 'switcheroo') {
+    return {
+      mode: 'switcheroo',
+      items: arrows.map((a) => ({ idx: a.idx, placed: a.placed, r: a.r, c: a.c })),
+    };
+  }
+  return {
+    mode: 'standard',
+    items: scraps.map((s) => ({ idx: s.idx, placed: s.placed, r: s.r, c: s.c, z: s.z })),
+  };
+}
+
+function snapshotsEqual(a, b) {
+  if (!a || !b || a.mode !== b.mode || a.items.length !== b.items.length) return false;
+  for (let i = 0; i < a.items.length; i++) {
+    const x = a.items[i];
+    const y = b.items[i];
+    if (x.placed !== y.placed || x.r !== y.r || x.c !== y.c) return false;
+  }
+  return true;
+}
+
+function pushUndoSnapshot(snapshot) {
+  undoStack.push(snapshot);
+  if (undoStack.length > 40) undoStack.shift();
+}
+
+function performUndo() {
+  if (phase === 'RUNNING' || undoStack.length === 0) return;
+  dismissChapterCue();
+  if (phase !== 'SETUP') rewindToSetup(true, false);
+  clearPendingBlinkTransition();
+
+  const snap = undoStack.pop();
+  if (snap.mode === 'switcheroo') {
+    for (const item of snap.items) {
+      const a = arrows[item.idx];
+      if (!a) continue;
+      a.placed = item.placed;
+      a.r = item.r;
+      a.c = item.c;
+    }
+    buildArrowsDOM();
+    renderTray();
+    updatePlanningStatus(getCurrentOpticsGrid());
+    updateActionBar();
+  } else {
+    for (const item of snap.items) {
+      const s = scraps[item.idx];
+      if (!s || s.pinned) continue;
+      s.placed = item.placed;
+      s.r = item.r;
+      s.c = item.c;
+      s.z = item.z;
+    }
+    renderPlacedScraps();
+    renderTray();
+    updateActionBar();
+  }
+  sound.playReturn();
+}
+
+// =====================================================================
 // RENDERING
 // =====================================================================
 function renderHeader() {
@@ -201,18 +410,21 @@ function renderBaseGrid() {
   dom.svgBase.setAttribute('viewBox', `0 0 ${cols} ${rows}`);
   dom.svgTrails.setAttribute('viewBox', `0 0 ${cols} ${rows}`);
   dom.svgOverlap.setAttribute('viewBox', `0 0 ${cols} ${rows}`);
-  dom.svgGhostTargets.setAttribute('viewBox', `0 0 ${cols} ${rows}`);
+  dom.svgScrapGrid.setAttribute('viewBox', `0 0 ${cols} ${rows}`);
+  dom.svgGhostOverlay.setAttribute('viewBox', `0 0 ${cols} ${rows}`);
   dom.svgFootprint.setAttribute('viewBox', `0 0 ${cols} ${rows}`);
   dom.svgFx.setAttribute('viewBox', `0 0 ${cols} ${rows}`);
   dom.svgBase.innerHTML = '';
 
+  // Darkened contrast grid hairlines (#C4B8A5)
   for (let r = 1; r < rows; r++) {
-    svgEl('line', { x1: 0, y1: r, x2: cols, y2: r, stroke: '#D8CEBE', 'stroke-width': 0.024 }, dom.svgBase);
+    svgEl('line', { x1: 0, y1: r, x2: cols, y2: r, stroke: '#C4B8A5', 'stroke-width': 0.028 }, dom.svgBase);
   }
   for (let c = 1; c < cols; c++) {
-    svgEl('line', { x1: c, y1: 0, x2: c, y2: rows, stroke: '#D8CEBE', 'stroke-width': 0.024 }, dom.svgBase);
+    svgEl('line', { x1: c, y1: 0, x2: c, y2: rows, stroke: '#C4B8A5', 'stroke-width': 0.028 }, dom.svgBase);
   }
 
+  // Uncovered walls: full dark ink contrast
   for (const [wr, wc] of lvl.walls || []) {
     svgEl(
       'rect',
@@ -222,12 +434,13 @@ function renderBaseGrid() {
         width: 0.88,
         height: 0.88,
         rx: 0.1,
-        fill: '#2B2723',
+        fill: '#201D1A',
       },
       dom.svgBase
     );
   }
 
+  // Darkened contrast unlabeled target rings (crisp on cream paper in bright light)
   for (const [tr, tc] of lvl.targets || []) {
     svgEl(
       'circle',
@@ -237,8 +450,8 @@ function renderBaseGrid() {
         r: 0.34,
         fill: 'none',
         stroke: '#24211E',
-        'stroke-width': 0.048,
-        opacity: 0.42,
+        'stroke-width': 0.052,
+        opacity: 0.62,
       },
       dom.svgBase
     );
@@ -247,12 +460,12 @@ function renderBaseGrid() {
       {
         cx: tc + 0.5,
         cy: tr + 0.5,
-        r: 0.25,
+        r: 0.24,
         fill: 'none',
         stroke: '#24211E',
-        'stroke-width': 0.02,
-        'stroke-dasharray': '0.07 0.07',
-        opacity: 0.3,
+        'stroke-width': 0.024,
+        'stroke-dasharray': '0.08 0.07',
+        opacity: 0.48,
       },
       dom.svgBase
     );
@@ -260,26 +473,143 @@ function renderBaseGrid() {
 }
 
 /**
- * Render ghosted target rings ABOVE the scrap layer whenever a target cell is covered
- * by an opaque scrap or an opaque Red+Blue overlap pocket, so covered targets remain
- * readable at a glance (matching covered-arrow ghost treatment).
+ * Render subtle cell grid lines & crisp corner ticks ABOVE scrap fills so exact cell
+ * boundaries remain effortless to read under large opaque & pinned Switcheroo scraps.
  */
-function renderGhostTargets(grid) {
+function renderScrapGrid(grid) {
   const lvl = getLevel();
-  dom.svgGhostTargets.innerHTML = '';
+  dom.svgScrapGrid.innerHTML = '';
   const vellum = phase === 'RUNNING' || phase === 'AFTER' || phase === 'SOLVED';
   if (vellum) return;
 
+  const { rows, cols } = lvl;
+  // Horizontal segments between covered cells
+  for (let r = 1; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      if (grid[r - 1][c].scrapCount > 0 || grid[r][c].scrapCount > 0) {
+        const isDark = isOpaquePocket(grid[r - 1][c]) && isOpaquePocket(grid[r][c]);
+        svgEl(
+          'line',
+          {
+            x1: c,
+            y1: r,
+            x2: c + 1,
+            y2: r,
+            stroke: isDark ? 'rgba(252, 248, 240, 0.24)' : 'rgba(36, 33, 30, 0.16)',
+            'stroke-width': 0.024,
+          },
+          dom.svgScrapGrid
+        );
+      }
+    }
+  }
+  // Vertical segments between covered cells
+  for (let r = 0; r < rows; r++) {
+    for (let c = 1; c < cols; c++) {
+      if (grid[r][c - 1].scrapCount > 0 || grid[r][c].scrapCount > 0) {
+        const isDark = isOpaquePocket(grid[r][c - 1]) && isOpaquePocket(grid[r][c]);
+        svgEl(
+          'line',
+          {
+            x1: c,
+            y1: r,
+            x2: c,
+            y2: r + 1,
+            stroke: isDark ? 'rgba(252, 248, 240, 0.24)' : 'rgba(36, 33, 30, 0.16)',
+            'stroke-width': 0.024,
+          },
+          dom.svgScrapGrid
+        );
+      }
+    }
+  }
+
+  // Subtle corner ticks at interior intersections covered by scraps
+  for (let r = 1; r < rows; r++) {
+    for (let c = 1; c < cols; c++) {
+      const coveredAround =
+        grid[r - 1][c - 1].scrapCount > 0 ||
+        grid[r - 1][c].scrapCount > 0 ||
+        grid[r][c - 1].scrapCount > 0 ||
+        grid[r][c].scrapCount > 0;
+      if (!coveredAround) continue;
+      svgEl('circle', { cx: c, cy: r, r: 0.032, fill: 'rgba(36, 33, 30, 0.22)' }, dom.svgScrapGrid);
+    }
+  }
+}
+
+/**
+ * Render ghosted overlays ABOVE scraps for:
+ * 1. Covered walls ("black blocks") — whenever covered by ANY scrap (scrapCount > 0)
+ * 2. Covered targets (◎) — whenever covered by an opaque scrap or dark plum Red+Blue overlap
+ */
+function renderGhostOverlay(grid) {
+  const lvl = getLevel();
+  dom.svgGhostOverlay.innerHTML = '';
+  const vellum = phase === 'RUNNING' || phase === 'AFTER' || phase === 'SOLVED';
+  if (vellum) return;
+
+  // 1. Covered Walls (muted charcoal silhouette + crisp inner border & subtle diagonal hatch)
+  const coveredWalls = (lvl.walls || []).filter(([wr, wc]) => grid[wr]?.[wc]?.scrapCount > 0);
+  if (coveredWalls.length > 0) {
+    const defs = svgEl('defs', {}, dom.svgGhostOverlay);
+    const pat = svgEl(
+      'pattern',
+      {
+        id: 'ghostWallHatch',
+        width: '0.2',
+        height: '0.2',
+        patternUnits: 'userSpaceOnUse',
+        patternTransform: 'rotate(45)',
+      },
+      defs
+    );
+    svgEl('line', { x1: 0, y1: 0, x2: 0, y2: 0.2, stroke: 'rgba(252, 248, 240, 0.26)', 'stroke-width': 0.045 }, pat);
+
+    for (const [wr, wc] of coveredWalls) {
+      const cell = grid[wr][wc];
+      const isPlum = isOpaquePocket(cell);
+      svgEl(
+        'rect',
+        {
+          x: wc + 0.06,
+          y: wr + 0.06,
+          width: 0.88,
+          height: 0.88,
+          rx: 0.1,
+          fill: isPlum ? 'rgba(24, 20, 18, 0.44)' : 'rgba(36, 33, 30, 0.36)',
+          stroke: isPlum ? 'rgba(252, 248, 240, 0.5)' : 'rgba(36, 33, 30, 0.52)',
+          'stroke-width': 0.036,
+        },
+        dom.svgGhostOverlay
+      );
+      svgEl(
+        'rect',
+        {
+          x: wc + 0.14,
+          y: wr + 0.14,
+          width: 0.72,
+          height: 0.72,
+          rx: 0.06,
+          fill: 'url(#ghostWallHatch)',
+          stroke: isPlum ? 'rgba(252, 248, 240, 0.28)' : 'rgba(36, 33, 30, 0.26)',
+          'stroke-width': 0.022,
+        },
+        dom.svgGhostOverlay
+      );
+    }
+  }
+
+  // 2. Covered Targets (ghosted dashed double ring above opaque scraps & plum pockets)
   for (const [tr, tc] of lvl.targets || []) {
     const cell = grid[tr]?.[tc];
     if (!cell) continue;
     const isPlum = isOpaquePocket(cell);
     if (!cell.hasOpaque && !isPlum) continue;
 
-    // On dark plum overlap pockets use warm cream-tinted ghost ring; on light cardstock use charcoal
     const stroke = isPlum ? '#FCF8F0' : '#24211E';
-    const outerOpacity = isPlum ? 0.42 : 0.28;
-    const innerOpacity = isPlum ? 0.32 : 0.22;
+    const outerOpacity = isPlum ? 0.5 : 0.36;
+    const innerOpacity = isPlum ? 0.38 : 0.28;
 
     svgEl(
       'circle',
@@ -289,11 +619,11 @@ function renderGhostTargets(grid) {
         r: 0.34,
         fill: 'none',
         stroke,
-        'stroke-width': 0.046,
+        'stroke-width': 0.048,
         'stroke-dasharray': '0.12 0.08',
         opacity: outerOpacity,
       },
-      dom.svgGhostTargets
+      dom.svgGhostOverlay
     );
     svgEl(
       'circle',
@@ -303,10 +633,10 @@ function renderGhostTargets(grid) {
         r: 0.24,
         fill: 'none',
         stroke,
-        'stroke-width': 0.022,
+        'stroke-width': 0.024,
         opacity: innerOpacity,
       },
-      dom.svgGhostTargets
+      dom.svgGhostOverlay
     );
   }
 }
@@ -336,7 +666,8 @@ function renderOverlapLayer(grid) {
       }
     }
   }
-  renderGhostTargets(grid);
+  renderScrapGrid(grid);
+  renderGhostOverlay(grid);
 }
 
 function renderPlacedScraps() {
@@ -398,7 +729,7 @@ function renderPlacedPills() {
     btn.className = 'scrap-pill' + (s.z === maxZ ? ' topmost' : '');
     const swatch =
       s.def.kind === 'red' ? '#D13B2E' : s.def.kind === 'blue' ? '#1D63A8' : '#FCF8F0';
-    btn.innerHTML = `<span class="pill-swatch" style="background:${swatch};"></span><span>${s.def.id}</span>`;
+    btn.innerHTML = `<span class="pill-swatch" style="background:${swatch};"></span><span>${humanScrapLabel(s.def)}</span>`;
     btn.addEventListener('click', () => {
       dismissChapterCue();
       if (phase !== 'SETUP') rewindToSetup(true, false);
@@ -490,11 +821,6 @@ function renderTray() {
       if (glyph) glyph.style.transform = `rotate(${DIR_DEG[a.dir]}deg)`;
       item.appendChild(tile);
 
-      const lbl = document.createElement('span');
-      lbl.className = 'tray-item-label';
-      lbl.textContent = `${a.id} · ${a.turn}`;
-      item.appendChild(lbl);
-
       item.addEventListener('pointerdown', (e) => startArrowDrag(e, a.idx));
       dom.scrapTray.appendChild(item);
     }
@@ -519,7 +845,7 @@ function renderTray() {
 
     const lbl = document.createElement('span');
     lbl.className = 'tray-item-label';
-    lbl.textContent = s.def.id;
+    lbl.textContent = humanScrapLabel(s.def);
     item.appendChild(lbl);
 
     item.addEventListener('pointerdown', (e) => startScrapDrag(e, s.idx));
@@ -573,17 +899,31 @@ function updateActionBar() {
     dom.blinkPill.textContent = `BLINK ${currentBlink} / ${totalBlinks}`;
   }
 
-  // Reset is disabled only when running or the board is completely untouched at initial Blink 1
+  dom.boardFrame.classList.toggle('running-skippable', phase === 'RUNNING');
+
+  const isSolved = phase === 'SOLVED';
+  dom.trayMetaRow.hidden = isSolved;
+  dom.scrapTray.hidden = isSolved;
+  dom.solvedStrip.hidden = !isSolved;
+  dom.actionBar.hidden = isSolved;
+
+  dom.btnUndo.disabled = phase === 'RUNNING' || undoStack.length === 0;
+
   const isUntouched = currentBlink === 1 && phase === 'SETUP' && !anyPlaced;
   dom.btnReset.disabled = phase === 'RUNNING' || isUntouched;
   dom.btnClear.disabled = !anyPlaced || phase === 'RUNNING';
 
-  dom.btnSpeed.classList.toggle('active-speed', slowMode);
-  dom.btnSpeed.textContent = slowMode ? '0.5×' : '1×';
+  const sp = SPEED_MODES[speedIdx];
+  dom.btnSpeed.textContent = sp.label;
+  dom.btnSpeed.classList.toggle('active-speed', speedIdx !== 0);
 
-  if (phase === 'SETUP') {
+  dom.btnBlink.classList.remove('rewind-mode', 'skip-mode');
+  if (phase === 'RUNNING') {
+    dom.btnBlink.textContent = 'Skip';
+    dom.btnBlink.classList.add('skip-mode');
+    dom.btnBlink.disabled = false;
+  } else if (phase === 'SETUP') {
     dom.btnBlink.textContent = totalBlinks > 1 ? `Blink ${currentBlink}/${totalBlinks}` : 'Blink';
-    dom.btnBlink.classList.remove('rewind-mode');
     dom.btnBlink.disabled = !allTrayItemsPlaced();
   } else {
     dom.btnBlink.textContent = totalBlinks > 1 && currentBlink > 1 ? `Rewind B${currentBlink}` : 'Rewind';
@@ -591,19 +931,17 @@ function updateActionBar() {
     dom.btnBlink.disabled = false;
   }
 
-  const showSolved = phase === 'SOLVED';
-  dom.solvedBanner.classList.toggle('visible', showSolved);
-  if (showSolved) {
+  if (isSolved) {
     const isFinalLevel = levelIdx === LEVELS.length - 1;
     if (isFinalLevel) {
-      dom.solvedEyebrow.textContent = 'Campaign Complete';
-      dom.solvedTitle.textContent = `Portfolio Sealed — ${solvedIds.size} / ${LEVELS.length}`;
+      dom.solvedEyebrow.textContent = 'PORTFOLIO SEALED';
+      dom.solvedTitle.textContent = `${solvedIds.size} / ${LEVELS.length}`;
       dom.solvedSubtitle.textContent = 'Every board in the portfolio can be replayed anytime.';
       dom.solvedSubtitle.hidden = false;
       dom.btnSolvedChapters.hidden = false;
       dom.btnSolvedNext.textContent = 'Replay';
     } else {
-      dom.solvedEyebrow.textContent = 'Sealed';
+      dom.solvedEyebrow.textContent = 'SEALED';
       dom.solvedTitle.textContent = lvl.title;
       dom.solvedSubtitle.hidden = true;
       dom.btnSolvedChapters.hidden = true;
@@ -620,6 +958,7 @@ function stopSim() {
     clearTimeout(simTimer);
     simTimer = null;
   }
+  activePlayback = null;
 }
 
 function clearPendingBlinkTransition() {
@@ -698,7 +1037,6 @@ function rewindToSetup(silent = false, fullReset = false) {
   if (!silent) sound.swish(1200, 0.045, 0.025);
 }
 
-/** Full level reset back to untouched Blink 1 state (scraps/arrows returned to tray) */
 function resetLevelToInitial() {
   stopSim();
   dismissChapterCue();
@@ -706,6 +1044,7 @@ function resetLevelToInitial() {
   currentBlink = 1;
   blinkStartArrows = null;
   pendingBlinkTransition = false;
+  undoStack = [];
   dom.tickBadge.textContent = '';
   dom.svgTrails.innerHTML = '';
   dom.svgFx.innerHTML = '';
@@ -723,12 +1062,24 @@ function resetLevelToInitial() {
 }
 
 function loadLevel(idx) {
+  // Synchronously clear all solve/sim state BEFORE rendering next level (zero overlay bleed)
   stopSim();
-  levelIdx = idx;
   phase = 'SETUP';
+  dom.solvedStrip.hidden = true;
+  dom.trayMetaRow.hidden = false;
+  dom.scrapTray.hidden = false;
+  dom.actionBar.hidden = false;
+
+  levelIdx = idx;
+  if (idx > highestReachedIdx) {
+    highestReachedIdx = idx;
+    saveHighestReached();
+  }
+
   currentBlink = 1;
   blinkStartArrows = null;
   pendingBlinkTransition = false;
+  undoStack = [];
   dom.tickBadge.textContent = '';
   dom.svgTrails.innerHTML = '';
   dom.svgFx.innerHTML = '';
@@ -828,10 +1179,81 @@ function emitInvalidDropCue(r, c) {
 }
 
 // =====================================================================
-// BLINK PLAYBACK (DRIVEN DIRECTLY BY src/engine.js)
+// BLINK PLAYBACK (DRIVEN DIRECTLY BY src/engine.js) + SKIP SUPPORT
 // =====================================================================
+function applyFrameToState(frame, lvl, { emitAudioFx = true } = {}) {
+  if (frame.status === 'OFF_BOARD') {
+    for (const oob of frame.offBoard) {
+      const a = arrows.find((x) => x.id === oob.id);
+      if (a) {
+        const stepR = oob.from[0] + (oob.to[0] - oob.from[0]) * 0.52;
+        const stepC = oob.from[1] + (oob.to[1] - oob.from[1]) * 0.52;
+        addTrail(oob.from[0], oob.from[1], stepR, stepC, a.color);
+        a.r = stepR;
+        a.c = stepC;
+        a.failed = true;
+        emitClashMark(
+          Math.max(0.15, Math.min(lvl.rows - 0.15, stepR)),
+          Math.max(0.15, Math.min(lvl.cols - 0.15, stepC))
+        );
+      }
+    }
+    if (emitAudioFx) sound.bumpTap();
+    return;
+  }
+
+  if (emitAudioFx) {
+    for (const [br, bc] of frame.bumps) emitBump(br, bc);
+    for (const [fr, fc] of frame.freezes) emitFreezeRing(fr, fc);
+  }
+  for (const [cr, cc] of frame.clashes) emitClashMark(cr, cc);
+
+  let anyMoved = false;
+  for (const act of frame.actions) {
+    const a = arrows.find((x) => x.id === act.id);
+    if (!a) continue;
+    if (act.action === 'MOVE') {
+      addTrail(act.from[0], act.from[1], act.to[0], act.to[1], a.color);
+      a.r = act.to[0];
+      a.c = act.to[1];
+      anyMoved = true;
+    } else if (act.action === 'TURN') {
+      a.dir = act.toDir;
+      a.rotDeg += a.turn === 'CCW' ? -90 : 90;
+    }
+  }
+
+  if (emitAudioFx) {
+    if (frame.clashes.length > 0) sound.clashSpark();
+    else if (frame.bumps.length > 0) sound.bumpTap();
+    else if (frame.freezes.length > 0) sound.freezeClick();
+    else if (anyMoved) sound.stepTick();
+  }
+}
+
+function skipActivePlayback() {
+  if (phase !== 'RUNNING' || !activePlayback) return;
+  if (simTimer) {
+    clearTimeout(simTimer);
+    simTimer = null;
+  }
+  const pb = activePlayback;
+  const lvl = getLevel();
+  while (pb.fIdx < pb.frames.length) {
+    const frame = pb.frames[pb.fIdx++];
+    dom.tickBadge.textContent = pb.totalBlinks > 1 ? `B${currentBlink} · T${frame.tick}` : `Tick ${frame.tick}`;
+    applyFrameToState(frame, lvl, { emitAudioFx: false });
+  }
+  updateArrowsDOM(false);
+  pb.finalize();
+}
+
 function startBlink() {
   dismissChapterCue();
+  if (phase === 'RUNNING') {
+    skipActivePlayback();
+    return;
+  }
   if (phase !== 'SETUP') {
     rewindToSetup(false, false);
     return;
@@ -866,16 +1288,16 @@ function startBlink() {
   dom.svgTrails.innerHTML = '';
   dom.svgFx.innerHTML = '';
   dom.tickBadge.textContent = totalBlinks > 1 ? `B${currentBlink} · T0` : 'Tick 0';
-  setStatus('Blinking…');
+  setStatus('Blinking… (tap board to skip)');
   renderPlacedScraps();
   updateArrowsDOM(false);
   updateActionBar();
   sound.swish(1450, 0.05, 0.028);
 
   const frames = sim.frames || [];
-  let fIdx = 0;
 
   const finalize = () => {
+    activePlayback = null;
     if (sim.status === 'OFF_BOARD') {
       phase = 'AFTER';
       setStatus('Arrow walked off the edge.', 'err');
@@ -884,7 +1306,7 @@ function startBlink() {
     }
     if (sim.status === 'LOOP') {
       phase = 'AFTER';
-      setStatus('Loop detected in the dark.', 'err');
+      setStatus('The ink loops — rewind and rearrange.', 'err');
       updateActionBar();
       return;
     }
@@ -892,6 +1314,7 @@ function startBlink() {
     if (currentBlink < totalBlinks) {
       blinkStartArrows = arrows.map((a) => ({ ...a, failed: false }));
       currentBlink++;
+      undoStack = [];
       phase = 'SETUP';
       pendingBlinkTransition = true;
       setStatus(`Blink ${currentBlink - 1} settled — rearrange for Blink ${currentBlink}.`);
@@ -904,6 +1327,10 @@ function startBlink() {
       phase = 'SOLVED';
       solvedIds.add(lvl.id);
       saveSolved();
+      if (levelIdx + 1 > highestReachedIdx && levelIdx + 1 < LEVELS.length) {
+        highestReachedIdx = levelIdx + 1;
+        saveHighestReached();
+      }
       setStatus('All targets sealed.', 'ok');
       sound.solveChord();
     } else {
@@ -913,67 +1340,28 @@ function startBlink() {
     updateActionBar();
   };
 
+  activePlayback = { sim, frames, fIdx: 0, finalize, totalBlinks };
+
   const playNextFrame = () => {
-    if (phase !== 'RUNNING') return;
-    if (fIdx >= frames.length) {
+    if (phase !== 'RUNNING' || !activePlayback) return;
+    if (activePlayback.fIdx >= frames.length) {
       finalize();
       return;
     }
 
-    const frame = frames[fIdx++];
+    const frame = frames[activePlayback.fIdx++];
     dom.tickBadge.textContent = totalBlinks > 1 ? `B${currentBlink} · T${frame.tick}` : `Tick ${frame.tick}`;
+    applyFrameToState(frame, lvl, { emitAudioFx: true });
+    updateArrowsDOM(true);
 
     if (frame.status === 'OFF_BOARD') {
-      for (const oob of frame.offBoard) {
-        const a = arrows.find((x) => x.id === oob.id);
-        if (a) {
-          const stepR = oob.from[0] + (oob.to[0] - oob.from[0]) * 0.52;
-          const stepC = oob.from[1] + (oob.to[1] - oob.from[1]) * 0.52;
-          addTrail(oob.from[0], oob.from[1], stepR, stepC, a.color);
-          a.r = stepR;
-          a.c = stepC;
-          a.failed = true;
-          emitClashMark(
-            Math.max(0.15, Math.min(lvl.rows - 0.15, stepR)),
-            Math.max(0.15, Math.min(lvl.cols - 0.15, stepC))
-          );
-        }
-      }
-      sound.bumpTap();
-      updateArrowsDOM(true);
       simTimer = setTimeout(finalize, getTickMs());
       return;
     }
-
-    for (const [br, bc] of frame.bumps) emitBump(br, bc);
-    for (const [cr, cc] of frame.clashes) emitClashMark(cr, cc);
-    for (const [fr, fc] of frame.freezes) emitFreezeRing(fr, fc);
-
-    let anyMoved = false;
-    for (const act of frame.actions) {
-      const a = arrows.find((x) => x.id === act.id);
-      if (!a) continue;
-      if (act.action === 'MOVE') {
-        addTrail(act.from[0], act.from[1], act.to[0], act.to[1], a.color);
-        a.r = act.to[0];
-        a.c = act.to[1];
-        anyMoved = true;
-      } else if (act.action === 'TURN') {
-        a.dir = act.toDir;
-        a.rotDeg += a.turn === 'CCW' ? -90 : 90;
-      }
-    }
-
-    if (frame.clashes.length > 0) sound.clashSpark();
-    else if (frame.bumps.length > 0) sound.bumpTap();
-    else if (frame.freezes.length > 0) sound.freezeClick();
-    else if (anyMoved) sound.stepTick();
-
-    updateArrowsDOM(true);
     simTimer = setTimeout(playNextFrame, getTickMs());
   };
 
-  simTimer = setTimeout(playNextFrame, 120);
+  simTimer = setTimeout(playNextFrame, 100);
 }
 
 // =====================================================================
@@ -1082,6 +1470,7 @@ function startScrapDrag(e, scrapIdx) {
   clearPendingBlinkTransition();
   e.preventDefault();
   const lvl = getLevel();
+  const beforeSnap = capturePlacementSnapshot();
   const s = scraps[scrapIdx];
   s.z = ++zCounter;
 
@@ -1101,6 +1490,7 @@ function startScrapDrag(e, scrapIdx) {
     snapR: null,
     snapC: null,
     valid: false,
+    beforeSnap,
   };
 
   dom.dragGhost.innerHTML = '';
@@ -1121,6 +1511,7 @@ function startArrowDrag(e, arrowIdx) {
   if (phase !== 'SETUP') rewindToSetup(true, false);
   e.preventDefault();
   const lvl = getLevel();
+  const beforeSnap = capturePlacementSnapshot();
   const a = arrows[arrowIdx];
   const rect = dom.boardFrame.getBoundingClientRect();
   const cellPx = rect.width / lvl.cols;
@@ -1135,6 +1526,7 @@ function startArrowDrag(e, arrowIdx) {
     snapR: null,
     snapC: null,
     valid: false,
+    beforeSnap,
   };
 
   dom.dragGhost.innerHTML = '';
@@ -1258,6 +1650,10 @@ function onPointerUp(e) {
       s.placed = false;
       sound.playReturn();
     }
+    const afterSnap = capturePlacementSnapshot();
+    if (!snapshotsEqual(finished.beforeSnap, afterSnap)) {
+      pushUndoSnapshot(finished.beforeSnap);
+    }
     renderPlacedScraps();
     renderTray();
     updateActionBar();
@@ -1280,6 +1676,10 @@ function onPointerUp(e) {
       a.placed = false;
       sound.playReturn();
     }
+    const afterSnap = capturePlacementSnapshot();
+    if (!snapshotsEqual(finished.beforeSnap, afterSnap)) {
+      pushUndoSnapshot(finished.beforeSnap);
+    }
     buildArrowsDOM();
     renderTray();
     updatePlanningStatus(getCurrentOpticsGrid());
@@ -1288,11 +1688,51 @@ function onPointerUp(e) {
 }
 
 // =====================================================================
-// ARCHIVAL CHAPTER INDEX DRAWER & RESET PROGRESS
+// PROGRESSIVE FIELD GUIDE (NO SPOILERS)
+// =====================================================================
+function openFieldGuide() {
+  const unlockedLevel = getUnlockedLevelNumber();
+  const unlockedCount = FIELD_GUIDE_ENTRIES.filter((e) => unlockedLevel >= e.unlockLevel).length;
+  dom.guideSubtitle.textContent = `${unlockedCount} of ${FIELD_GUIDE_ENTRIES.length} entries unsealed`;
+  dom.rulesGrid.innerHTML = '';
+
+  for (const entry of FIELD_GUIDE_ENTRIES) {
+    const unlocked = unlockedLevel >= entry.unlockLevel;
+    const row = document.createElement('div');
+    if (unlocked) {
+      row.className = 'rule-row';
+      const bulletsHtml = entry.bullets.map((b) => `<li>${b}</li>`).join('');
+      row.innerHTML = `
+        <div class="rule-icon" aria-hidden="true">${entry.icon}</div>
+        <div class="rule-copy">
+          <strong>${entry.title}</strong>
+          <ul class="rule-bullets">${bulletsHtml}</ul>
+        </div>
+      `;
+    } else {
+      row.className = 'rule-row sealed';
+      row.innerHTML = `
+        <div class="rule-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#70695F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.7">
+            <rect x="5" y="11" width="14" height="10" rx="2" />
+            <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+          </svg>
+        </div>
+        <span class="sealed-label">${entry.sealedLabel}</span>
+      `;
+    }
+    dom.rulesGrid.appendChild(row);
+  }
+
+  dom.rulesModal.hidden = false;
+}
+
+// =====================================================================
+// ARCHIVAL PORTFOLIO INDEX DRAWER & RESET PROGRESS
 // =====================================================================
 function resetProgressConfirmUI() {
   dom.btnResetProgress.hidden = false;
-  dom.btnResetProgress.disabled = solvedIds.size === 0;
+  dom.btnResetProgress.disabled = solvedIds.size === 0 && highestReachedIdx === 0;
   dom.resetConfirmRow.hidden = true;
 }
 
@@ -1311,6 +1751,7 @@ function renderChapterDrawerContent() {
   for (const [ch, entries] of byChapter.entries()) {
     const meta = CHAPTER_META[ch] || { name: `Chapter ${ch}`, cue: '' };
     const solvedInCh = entries.filter(({ lvl }) => solvedIds.has(lvl.id)).length;
+    const isComplete = solvedInCh === entries.length;
 
     const card = document.createElement('section');
     card.className = 'chapter-card';
@@ -1319,7 +1760,7 @@ function renderChapterDrawerContent() {
     head.className = 'chapter-card-head';
     head.innerHTML = `
       <span class="chapter-title">${meta.name}</span>
-      <span class="chapter-count">${solvedInCh} / ${entries.length}</span>
+      <span class="chapter-count${isComplete ? ' complete' : ''}">${solvedInCh} / ${entries.length}</span>
     `;
     card.appendChild(head);
 
@@ -1336,18 +1777,19 @@ function renderChapterDrawerContent() {
     for (const { lvl, idx } of entries) {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'level-row-btn' + (idx === levelIdx ? ' current' : '');
-
       const isSolved = solvedIds.has(lvl.id);
-      const roleLabel = ROLE_LABEL[lvl.role] || lvl.role;
+      btn.className =
+        'level-row-btn' +
+        (idx === levelIdx ? ' current' : '') +
+        (isSolved ? ' solved' : '');
+
       btn.innerHTML = `
         <span class="level-row-left">
           <span class="level-row-num">${idx + 1}.</span>
           <span class="level-row-title">${lvl.title}</span>
         </span>
         <span class="level-row-badges">
-          <span class="role-tag">${roleLabel}</span>
-          ${isSolved ? '<span class="solved-check">✓</span>' : ''}
+          ${isSolved ? '<span class="solved-check" aria-label="Sealed">✓</span>' : ''}
         </span>
       `;
       btn.addEventListener('click', () => {
@@ -1391,7 +1833,7 @@ dom.levelModal.addEventListener('click', (e) => {
 });
 
 dom.btnResetProgress.addEventListener('click', () => {
-  if (solvedIds.size === 0) return;
+  if (solvedIds.size === 0 && highestReachedIdx === 0) return;
   dom.btnResetProgress.hidden = true;
   dom.resetConfirmRow.hidden = false;
 });
@@ -1403,11 +1845,13 @@ dom.btnCancelResetProgress.addEventListener('click', () => {
 dom.btnConfirmResetProgress.addEventListener('click', () => {
   solvedIds.clear();
   saveSolved();
+  highestReachedIdx = levelIdx;
+  saveHighestReached();
   sound.playReturn();
   renderChapterDrawerContent();
 });
 
-dom.btnRules.addEventListener('click', () => (dom.rulesModal.hidden = false));
+dom.btnRules.addEventListener('click', openFieldGuide);
 dom.btnCloseRules.addEventListener('click', () => (dom.rulesModal.hidden = true));
 dom.rulesModal.addEventListener('click', (e) => {
   if (e.target === dom.rulesModal) dom.rulesModal.hidden = true;
@@ -1421,10 +1865,12 @@ dom.btnSound.addEventListener('click', () => {
 });
 
 dom.btnSpeed.addEventListener('click', () => {
-  slowMode = !slowMode;
+  speedIdx = (speedIdx + 1) % SPEED_MODES.length;
   document.documentElement.style.setProperty('--tick-ms', `${getTickMs()}ms`);
   updateActionBar();
 });
+
+dom.btnUndo.addEventListener('click', performUndo);
 
 dom.btnReset.addEventListener('click', () => {
   if (phase === 'RUNNING') return;
@@ -1433,12 +1879,20 @@ dom.btnReset.addEventListener('click', () => {
 
 dom.btnBlink.addEventListener('click', startBlink);
 
+dom.boardFrame.addEventListener('click', () => {
+  if (phase === 'RUNNING') {
+    skipActivePlayback();
+  }
+});
+
 dom.btnClear.addEventListener('click', () => {
   if (phase === 'RUNNING') return;
   dismissChapterCue();
   const lvl = getLevel();
   if (phase !== 'SETUP') rewindToSetup(true, false);
   clearPendingBlinkTransition();
+  const beforeSnap = capturePlacementSnapshot();
+
   if (lvl.mode === 'switcheroo') {
     for (const a of arrows) a.placed = false;
     buildArrowsDOM();
@@ -1448,10 +1902,19 @@ dom.btnClear.addEventListener('click', () => {
     }
     renderPlacedScraps();
   }
+
+  const afterSnap = capturePlacementSnapshot();
+  if (!snapshotsEqual(beforeSnap, afterSnap)) {
+    pushUndoSnapshot(beforeSnap);
+  }
   renderTray();
   updatePlanningStatus(getCurrentOpticsGrid());
   updateActionBar();
   sound.playReturn();
+});
+
+dom.btnSolvedRewind.addEventListener('click', () => {
+  rewindToSetup(false, false);
 });
 
 dom.btnSolvedChapters.addEventListener('click', () => {
@@ -1461,6 +1924,14 @@ dom.btnSolvedChapters.addEventListener('click', () => {
 dom.btnSolvedNext.addEventListener('click', () => {
   if (levelIdx < LEVELS.length - 1) loadLevel(levelIdx + 1);
   else loadLevel(levelIdx);
+});
+
+window.addEventListener('keydown', (e) => {
+  if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
+    if (!dom.levelModal.hidden || !dom.rulesModal.hidden) return;
+    e.preventDefault();
+    performUndo();
+  }
 });
 
 window.addEventListener('resize', () => {
