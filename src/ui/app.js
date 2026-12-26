@@ -10,7 +10,7 @@ import {
   isValidArrowPlacement,
   isValidScrapPlacement,
   simulateBlink,
-} from '../engine.js?v=6';
+} from '../engine.js?v=7';
 import {
   DIR_DEG,
   INK_HEX,
@@ -20,8 +20,8 @@ import {
   scrapBounds,
   shapeToSvgPath,
   svgEl,
-} from './render.js?v=6';
-import { SoundEngine } from './sound.js?v=6';
+} from './render.js?v=7';
+import { SoundEngine } from './sound.js?v=7';
 
 const STORAGE_KEY = 'blink_solved_ids_v1';
 const HIGHEST_KEY = 'blink_highest_reached_v1';

@@ -15,11 +15,13 @@ export const INK_HEX = {
 };
 
 export const DIR_DEG = {
-  U: 0,
-  R: 90,
-  D: 180,
-  L: 270,
+  R: 0,
+  D: 90,
+  L: 180,
+  U: 270,
 };
+
+let dartMaskCounter = 0;
 
 export function svgEl(tag, attrs = {}, parent = null) {
   const node = document.createElementNS(SVG_NS, tag);
@@ -292,33 +294,26 @@ export function createScrapSVG(scrap, cellPx, uid, { vellum = false, pinned = fa
 }
 
 /**
- * Arrow glyph markup pointing UP (dir = 'U').
- * Design:
- * - Bold filled triangular arrowhead + cleanly tapered shaft (NO tail dot).
- * - Unmistakable full-opacity curved turn-hook on the side the arrow rotates toward:
- *   right side for CW, left side for CCW — rendered in the arrow's own full ink color.
+ * Stencil Dart (Carved 90°) (`dart-knockout-l`) in viewBox="0 0 100 100".
+ * Default heading: RIGHT (0°).
+ * - CW: turns DOWN (+Y).
+ * - CCW: mirrored vertically via translate(0 100) scale(1 -1), so facing RIGHT turns UP (-Y).
+ * Every rendered arrow receives a unique SVG mask ID to prevent cross-arrow mask collisions.
  */
 export function arrowGlyphMarkup(color = 'black', turn = 'CW') {
   const ink = INK_HEX[color] || INK_HEX.black;
   const isCCW = turn === 'CCW';
+  const maskId = `dart_mask_${++dartMaskCounter}`;
 
-  // Full-opacity bold curved side-hook on the rotation side (right for CW, left for CCW)
-  const hookArc = isCCW
-    ? 'M 18.6 22.0 C 10.2 21.8 7.0 25.4 9.0 31.6'
-    : 'M 21.4 22.0 C 29.8 21.8 33.0 25.4 31.0 31.6';
-  const hookTip = isCCW
-    ? 'M 9.0 32.4 L 5.8 26.8 L 12.6 28.4 Z'
-    : 'M 31.0 32.4 L 34.2 26.8 L 27.4 28.4 Z';
+  const cwCore = `<defs><mask id="${maskId}"><rect width="100" height="100" fill="white"/><path d="M31 42 L47 42 L47 54" fill="none" stroke="black" stroke-width="5" stroke-linejoin="miter" stroke-linecap="square"/><path d="M39.5 52 L54.5 52 L47 62 Z" fill="black"/></mask></defs><path d="M12 16 L88 50 L12 84 L24 50 Z" fill="currentColor" mask="url(#${maskId})"/>`;
+
+  const body = isCCW
+    ? `<g transform="translate(0 100) scale(1 -1)">${cwCore}</g>`
+    : cwCore;
 
   return `
-    <svg class="arrow-glyph" viewBox="0 0 40 40" fill="none" aria-label="${color} ${turn} arrow">
-      <!-- Bold filled triangular arrowhead pointing UP -->
-      <path d="M 20 4.5 L 11.4 17.6 L 20 14.4 L 28.6 17.6 Z" fill="${ink}" />
-      <!-- Cleanly tapered shaft (no tail dot) -->
-      <path d="M 17.8 13.6 L 22.2 13.6 L 21.1 34.2 L 18.9 34.2 Z" fill="${ink}" />
-      <!-- Full-opacity curved turn-hook on rotation side -->
-      <path d="${hookArc}" stroke="${ink}" stroke-width="3.2" stroke-linecap="round" fill="none" />
-      <path d="${hookTip}" fill="${ink}" />
+    <svg class="arrow-glyph" viewBox="0 0 100 100" style="color:${ink};" aria-label="${color} ${turn} arrow">
+      ${body}
     </svg>
   `;
 }
