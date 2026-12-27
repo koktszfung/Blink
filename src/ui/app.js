@@ -256,7 +256,7 @@ function getUnlockedLevelNumber() {
     if (solvedIds.has(lvl.id) && idx > maxSolvedIdx) maxSolvedIdx = idx;
   });
   const unlockedIdx = Math.max(highestReachedIdx, levelIdx, maxSolvedIdx + 1);
-  return Math.min(LEVELS.length || 29, unlockedIdx + 1);
+  return Math.min(LEVELS.length || 45, unlockedIdx + 1);
 }
 
 function getLevel() {
@@ -930,8 +930,9 @@ function updateActionBar() {
     } else {
       const isFinalLevel = levelIdx === LEVELS.length - 1;
       if (isFinalLevel) {
+        const activeSolvedCount = LEVELS.filter((l) => solvedIds.has(l.id)).length;
         dom.solvedEyebrow.textContent = 'PORTFOLIO SEALED';
-        dom.solvedTitle.textContent = `${solvedIds.size} / ${LEVELS.length}`;
+        dom.solvedTitle.textContent = `${activeSolvedCount} / ${LEVELS.length}`;
         dom.btnSolvedChapters.hidden = false;
         dom.btnSolvedNext.textContent = 'Replay';
       } else {
