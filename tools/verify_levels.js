@@ -2,12 +2,12 @@
 /**
  * BLINK— Level Verification & Critique Report CLI
  * Usage:
- *   node tools/verify_levels.js [--report] [--file src/levels/seeds.json] [--level ID]
+ *   node tools/verify_levels.js [--report] [--file src/levels/campaign.json] [--level ID]
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { solveLevel } from './solver.js';
+import { evaluateAudit, solveLevel } from './solver.js';
 
 function parseArgs(argv) {
   const args = { report: false, file: 'src/levels/campaign.json', levelId: null };
@@ -17,58 +17,6 @@ function parseArgs(argv) {
     else if (argv[i] === '--level' && argv[i + 1]) args.levelId = argv[++i];
   }
   return args;
-}
-
-/**
- * Evaluate audit status (PASS | WARN | FAIL) and warnings against pedagogical role rules.
- */
-function evaluateAudit(level, audit) {
-  const warnings = [];
-
-  if (audit.rawSolutions === 0) {
-    return { status: 'FAIL', warnings: ['UNSOLVABLE (0 solutions)'] };
-  }
-
-  if (audit.bypassesMultiBlink) {
-    warnings.push(`cheese bypasses: MULTI_BLINK_REQUIRED (${audit.fewerBlinkWins} 1-blink win${audit.fewerBlinkWins === 1 ? '' : 's'})`);
-  }
-
-  if (audit.missingRequiredEvents.length > 0) {
-    const filtered = audit.bypassesMultiBlink
-      ? audit.missingRequiredEvents.filter((ev) => ev !== 'MULTI_BLINK_REQUIRED')
-      : audit.missingRequiredEvents;
-    if (filtered.length > 0) {
-      warnings.push(`missing requiredEvents: ${filtered.join(', ')}`);
-    }
-  }
-
-  if (audit.bypassedRequiredEvents.length > 0) {
-    warnings.push(`cheese bypasses: ${audit.bypassedRequiredEvents.join(', ')}`);
-  }
-
-  if (audit.redundantPieces.length > 0) {
-    warnings.push(`redundant pieces: ${audit.redundantPieces.join(', ')}`);
-  }
-
-  if (level.role === 'exercise' && audit.solutionRatio > 0.02) {
-    warnings.push(`high ratio ${(audit.solutionRatio * 100).toFixed(2)}% (>2%)`);
-  }
-
-  if (level.role === 'exam') {
-    if (audit.uniqueEffectiveSolutions > 1) {
-      warnings.push(`${audit.uniqueEffectiveSolutions} effective sols (exam target: 1)`);
-    }
-    if (audit.eventsHit.length < 2) {
-      warnings.push(`only ${audit.eventsHit.length} causal event (exam target: >=2)`);
-    }
-  }
-
-  if (level.role === 'surprise' && !level.expectedTrap) {
-    warnings.push('missing expectedTrap doc');
-  }
-
-  const status = warnings.length > 0 ? 'WARN' : 'PASS';
-  return { status, warnings };
 }
 
 /**
@@ -85,6 +33,12 @@ function buildFixSuggestions(level, audit) {
       'Try expanding a scrap by 1 cell or adding a wall to redirect an arrow that currently walks off-board.'
     );
     return suggestions;
+  }
+
+  if (audit.visualFitRisk) {
+    suggestions.push(
+      `VISUAL-FIT RISK (naiveCoverCount=${audit.naiveCoverCount}): add excess arrows (arrows > targets), swap directional strips for axis-neutral scraps (S2/Plus/P3), or add off-target statues/false pairings so covering all arrows while dodging targets no longer pins the solution.`
+    );
   }
 
   if (audit.redundantPieces.length > 0) {
@@ -175,18 +129,21 @@ function buildFixSuggestions(level, audit) {
 }
 
 /**
- * Generate docs/CRITIQUE_REPORT.md in the exact Section 5 compact format.
+ * Generate docs/CRITIQUE_REPORT.md with full solver + anti-visual-fit metrics.
  */
 function generateReportMarkdown(results) {
   const lines = [];
   lines.push('# BLINK— Solver Critique Report');
   lines.push('');
   lines.push('## Summary Table');
-  lines.push('| ID | Role | Status | Raw Sols | Effective Sols | Ratio | Ticks | Events Hit | Warnings |');
-  lines.push('|---|---|---|---|---|---|---|---|---|');
+  lines.push(
+    '| ID | Role | Status | Raw | Eff | Ratio (|S|) | Naive | Near-Miss | Depth | Ticks | Events Hit | Warnings |'
+  );
+  lines.push('|---|---|---|---|---|---|---|---|---|---|---|---|');
 
   for (const { level, audit, status, warnings } of results) {
-    const ratioPct = `${(audit.solutionRatio * 100).toFixed(2)}%`;
+    const ratioPct = `${(audit.solutionRatio * 100).toFixed(2)}% (${audit.totalPlacements})`;
+    const naiveStr = audit.naiveCoverCount === null ? '—' : String(audit.naiveCoverCount);
     const ticksStr =
       audit.rawSolutions === 0
         ? '—'
@@ -196,7 +153,7 @@ function generateReportMarkdown(results) {
     const eventsStr = audit.eventsHit.length ? audit.eventsHit.join(', ') : 'none';
     const warnStr = warnings.length ? warnings.join('; ') : 'none';
     lines.push(
-      `| ${level.id} | ${level.role} | ${status} | ${audit.rawSolutions} | ${audit.uniqueEffectiveSolutions} | ${ratioPct} | ${ticksStr} | ${eventsStr} | ${warnStr} |`
+      `| ${level.id} | ${level.role} | ${status} | ${audit.rawSolutions} | ${audit.uniqueEffectiveSolutions} | ${ratioPct} | ${naiveStr} | ${audit.nearMissCount} | ${audit.couplingDepth} | ${ticksStr} | ${eventsStr} | ${warnStr} |`
     );
   }
 
@@ -223,6 +180,9 @@ function generateReportMarkdown(results) {
         );
       }
       if (audit.requiresOverlap) diagParts.push('overlap strictly required');
+      diagParts.push(
+        `naive=${audit.naiveCoverCount ?? 'n/a'}, nearMiss=${audit.nearMissCount}, depth=${audit.couplingDepth}`
+      );
       lines.push(`- **Diagnosis:** ${status} — ${diagParts.join(' | ') || 'Multi-solution level'}`);
 
       if (audit.rawSolutions > 0) {
@@ -283,9 +243,10 @@ function main() {
     const { status, warnings } = evaluateAudit(level, audit);
     results.push({ level, audit, status, warnings, ms });
 
+    const naiveTxt = audit.naiveCoverCount === null ? '-' : String(audit.naiveCoverCount);
     const warnTxt = warnings.length ? ` [${warnings.join('; ')}]` : '';
     console.log(
-      `${status.padEnd(4)} | ${level.id.padEnd(22)} | sols=${audit.rawSolutions}/${audit.uniqueEffectiveSolutions} (${(audit.solutionRatio * 100).toFixed(2)}%) | ticks=${audit.minTicks}-${audit.maxTicks} | ${ms}ms${warnTxt}`
+      `${status.padEnd(4)} | ${level.id.padEnd(22)} | sols=${audit.rawSolutions}/${audit.uniqueEffectiveSolutions} (${(audit.solutionRatio * 100).toFixed(2)}% of ${audit.totalPlacements}) | naive=${naiveTxt} nm=${audit.nearMissCount} depth=${audit.couplingDepth} | ticks=${audit.minTicks}-${audit.maxTicks} | ${ms}ms${warnTxt}`
     );
   }
 

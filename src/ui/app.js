@@ -10,7 +10,7 @@ import {
   isValidArrowPlacement,
   isValidScrapPlacement,
   simulateBlink,
-} from '../engine.js?v=10';
+} from '../engine.js?v=11';
 import {
   DIR_DEG,
   INK_HEX,
@@ -20,8 +20,8 @@ import {
   scrapBounds,
   shapeToSvgPath,
   svgEl,
-} from './render.js?v=10';
-import { SoundEngine } from './sound.js?v=10';
+} from './render.js?v=11';
+import { SoundEngine } from './sound.js?v=11';
 
 const STORAGE_KEY = 'blink_solved_ids_v1';
 const HIGHEST_KEY = 'blink_highest_reached_v1';
@@ -205,6 +205,11 @@ const dom = {
 let LEVELS = [];
 let levelIdx = 0;
 let speedIdx = 0; // 0 = 1x, 1 = 2x, 2 = 0.5x
+const IS_EDITOR_QUERY = new URLSearchParams(window.location.search).get('editor') === '1';
+let overrideLevel = null;
+let overrideHeaderNum = null;
+let editorMode = false;
+let editorHooks = null;
 // phase: 'SETUP' | 'RUNNING' | 'AFTER' | 'SOLVED'
 let phase = 'SETUP';
 let currentBlink = 1;
@@ -251,11 +256,11 @@ function getUnlockedLevelNumber() {
     if (solvedIds.has(lvl.id) && idx > maxSolvedIdx) maxSolvedIdx = idx;
   });
   const unlockedIdx = Math.max(highestReachedIdx, levelIdx, maxSolvedIdx + 1);
-  return Math.min(LEVELS.length || 29, unlockedIdx + 1);
+  return Math.min(LEVELS.length || 45, unlockedIdx + 1);
 }
 
 function getLevel() {
-  return LEVELS[levelIdx];
+  return overrideLevel || LEVELS[levelIdx];
 }
 
 function getTickMs() {
@@ -402,6 +407,14 @@ function performUndo() {
 // =====================================================================
 function renderHeader() {
   const lvl = getLevel();
+  if (overrideLevel) {
+    dom.levelNumText.textContent = overrideHeaderNum || (editorMode ? 'EDIT' : 'PLAY');
+    dom.levelNameText.textContent = lvl.title || 'Untitled';
+    const campIdx = LEVELS.findIndex((l) => l.id === lvl.id);
+    dom.btnPrev.disabled = campIdx <= 0;
+    dom.btnNext.disabled = campIdx === -1 || campIdx >= LEVELS.length - 1;
+    return;
+  }
   dom.levelNumText.textContent = `${levelIdx + 1} / ${LEVELS.length}`;
   dom.levelNameText.textContent = lvl.title;
   dom.btnPrev.disabled = levelIdx === 0;
@@ -707,7 +720,7 @@ function renderPlacedScraps() {
     });
     el.appendChild(svg);
 
-    if (!s.pinned && !vellum) {
+    if (!s.pinned && !vellum && !editorMode) {
       el.addEventListener('pointerdown', (e) => handleBoardScrapPointerDown(e, s.idx));
     }
 
@@ -761,7 +774,7 @@ function buildArrowsDOM() {
     node.style.height = `${100 / lvl.rows}%`;
     node.innerHTML = arrowGlyphMarkup(a.color, a.turn);
 
-    if (a.draggable) {
+    if (a.draggable && !editorMode) {
       node.addEventListener('pointerdown', (e) => {
         if (phase !== 'SETUP') return;
         startArrowDrag(e, a.idx);
@@ -909,17 +922,25 @@ function updateActionBar() {
   }
 
   if (isSolved) {
-    const isFinalLevel = levelIdx === LEVELS.length - 1;
-    if (isFinalLevel) {
-      dom.solvedEyebrow.textContent = 'PORTFOLIO SEALED';
-      dom.solvedTitle.textContent = `${solvedIds.size} / ${LEVELS.length}`;
-      dom.btnSolvedChapters.hidden = false;
-      dom.btnSolvedNext.textContent = 'Replay';
-    } else {
+    if (overrideLevel) {
       dom.solvedEyebrow.textContent = 'SEALED';
-      dom.solvedTitle.textContent = lvl.title;
+      dom.solvedTitle.textContent = lvl.title || 'Untitled';
       dom.btnSolvedChapters.hidden = true;
-      dom.btnSolvedNext.textContent = 'Next Level →';
+      dom.btnSolvedNext.textContent = 'Back to Edit';
+    } else {
+      const isFinalLevel = levelIdx === LEVELS.length - 1;
+      if (isFinalLevel) {
+        const activeSolvedCount = LEVELS.filter((l) => solvedIds.has(l.id)).length;
+        dom.solvedEyebrow.textContent = 'PORTFOLIO SEALED';
+        dom.solvedTitle.textContent = `${activeSolvedCount} / ${LEVELS.length}`;
+        dom.btnSolvedChapters.hidden = false;
+        dom.btnSolvedNext.textContent = 'Replay';
+      } else {
+        dom.solvedEyebrow.textContent = 'SEALED';
+        dom.solvedTitle.textContent = lvl.title;
+        dom.btnSolvedChapters.hidden = true;
+        dom.btnSolvedNext.textContent = 'Next Level →';
+      }
     }
   }
 }
@@ -1292,11 +1313,13 @@ function startBlink() {
 
     if (sim.won) {
       phase = 'SOLVED';
-      solvedIds.add(lvl.id);
-      saveSolved();
-      if (levelIdx + 1 > highestReachedIdx && levelIdx + 1 < LEVELS.length) {
-        highestReachedIdx = levelIdx + 1;
-        saveHighestReached();
+      if (!overrideLevel) {
+        solvedIds.add(lvl.id);
+        saveSolved();
+        if (levelIdx + 1 > highestReachedIdx && levelIdx + 1 < LEVELS.length) {
+          highestReachedIdx = levelIdx + 1;
+          saveHighestReached();
+        }
       }
       sound.solveChord();
     } else {
@@ -1765,7 +1788,11 @@ function renderChapterDrawerContent() {
       `;
       btn.addEventListener('click', () => {
         dom.levelModal.hidden = true;
-        loadLevel(idx);
+        if (editorHooks?.onPickCampaignLevel) {
+          editorHooks.onPickCampaignLevel(idx);
+        } else {
+          loadLevel(idx);
+        }
       });
       list.appendChild(btn);
     }
@@ -1784,11 +1811,19 @@ function openChapterDrawer() {
 // WIRE CONTROLS & BOOTSTRAP
 // =====================================================================
 dom.btnPrev.addEventListener('click', () => {
-  if (levelIdx > 0) loadLevel(levelIdx - 1);
+  if (editorHooks?.onStepCampaignLevel) {
+    editorHooks.onStepCampaignLevel(-1);
+  } else if (levelIdx > 0) {
+    loadLevel(levelIdx - 1);
+  }
 });
 
 dom.btnNext.addEventListener('click', () => {
-  if (levelIdx < LEVELS.length - 1) loadLevel(levelIdx + 1);
+  if (editorHooks?.onStepCampaignLevel) {
+    editorHooks.onStepCampaignLevel(1);
+  } else if (levelIdx < LEVELS.length - 1) {
+    loadLevel(levelIdx + 1);
+  }
 });
 
 dom.btnLevelDrawer.addEventListener('click', openChapterDrawer);
@@ -1892,12 +1927,19 @@ dom.btnSolvedChapters.addEventListener('click', () => {
 });
 
 dom.btnSolvedNext.addEventListener('click', () => {
+  if (overrideLevel && editorHooks?.onSolvedBackToEdit) {
+    editorHooks.onSolvedBackToEdit();
+    return;
+  }
   if (levelIdx < LEVELS.length - 1) loadLevel(levelIdx + 1);
   else loadLevel(levelIdx);
 });
 
 window.addEventListener('keydown', (e) => {
   if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
+    if (editorMode) return;
+    const tag = e.target?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return;
     if (!dom.levelModal.hidden || !dom.rulesModal.hidden) return;
     e.preventDefault();
     performUndo();
@@ -1905,14 +1947,193 @@ window.addEventListener('keydown', (e) => {
 });
 
 window.addEventListener('resize', () => {
-  if (LEVELS.length > 0) renderPlacedScraps();
+  if (LEVELS.length > 0 || overrideLevel) renderPlacedScraps();
 });
 
+// =====================================================================
+// DYNAMIC EDITOR BRIDGE (LOADED STRICTLY WHEN ?editor=1 IS PRESENT)
+// =====================================================================
+function cloneData(obj) {
+  return typeof structuredClone === 'function' ? structuredClone(obj) : JSON.parse(JSON.stringify(obj));
+}
+
+function loadCustomLevel(levelObj, { isEditMode = false, headerNum = null, campaignIdx = null } = {}) {
+  stopSim();
+  phase = 'SETUP';
+  trayFeedback = null;
+  dom.trayNotice.hidden = true;
+  dom.trayNotice.textContent = '';
+  dom.solvedStrip.hidden = true;
+  dom.trayBand.hidden = false;
+  dom.actionBar.hidden = false;
+
+  overrideLevel = cloneData(levelObj);
+  overrideHeaderNum = headerNum;
+  editorMode = Boolean(isEditMode);
+  if (Number.isInteger(campaignIdx) && campaignIdx >= 0 && campaignIdx < LEVELS.length) {
+    levelIdx = campaignIdx;
+  }
+
+  currentBlink = 1;
+  blinkStartArrows = null;
+  pendingBlinkTransition = false;
+  undoStack = [];
+  dom.svgTrails.innerHTML = '';
+  dom.svgFx.innerHTML = '';
+  dom.svgFootprint.innerHTML = '';
+
+  const lvl = getLevel();
+  const isSwitch = (lvl.mode || 'standard') === 'switcheroo';
+  scraps = (lvl.scraps || []).map((def, i) => {
+    const pinnedValid =
+      isSwitch &&
+      Array.isArray(def.pinnedAt) &&
+      def.pinnedAt.length === 2 &&
+      isValidScrapPlacement(lvl.rows, lvl.cols, def, def.pinnedAt);
+    return {
+      idx: i,
+      def,
+      placed: pinnedValid,
+      pinned: pinnedValid,
+      r: pinnedValid ? def.pinnedAt[0] : 0,
+      c: pinnedValid ? def.pinnedAt[1] : 0,
+      z: ++zCounter,
+    };
+  });
+
+  resetArrowsToStart();
+  renderHeader();
+  renderBaseGrid();
+  buildArrowsDOM();
+  renderPlacedScraps();
+  renderTray();
+  updateActionBar();
+}
+
+function applySolutionPreview(levelObj, solution, { blinkIndex = 0, isEditMode = false, headerNum = null } = {}) {
+  loadCustomLevel(levelObj, { isEditMode, headerNum });
+  if (!solution) return;
+
+  const lvl = getLevel();
+  const mode = lvl.mode || 'standard';
+
+  if (mode === 'switcheroo') {
+    const solArrows = solution.placedArrows || [];
+    for (let i = 0; i < arrows.length; i++) {
+      const a = arrows[i];
+      const match = solArrows[i] || solArrows.find((pa) => pa.id === a.id);
+      if (match) {
+        a.placed = true;
+        a.r = match.r;
+        a.c = match.c;
+        a.dir = match.dir;
+        a.rotDeg = DIR_DEG[match.dir];
+        a.startR = match.r;
+        a.startC = match.c;
+        a.startDir = match.dir;
+      }
+    }
+    buildArrowsDOM();
+    renderPlacedScraps();
+    renderTray();
+    updateActionBar();
+    return;
+  }
+
+  const bpList = solution.blinkPlacements || [];
+  if (bpList.length === 0) return;
+  const clampedBlink = Math.max(0, Math.min(blinkIndex, bpList.length - 1));
+
+  if (clampedBlink > 0) {
+    let curArrows = arrows.map((a) => ({
+      id: a.id,
+      r: a.r,
+      c: a.c,
+      dir: a.dir,
+      turn: a.turn,
+      color: a.color,
+    }));
+    for (let b = 0; b < clampedBlink; b++) {
+      const sim = simulateBlink(lvl, curArrows, bpList[b], { recordFrames: false });
+      curArrows = sim.finalArrows;
+    }
+    arrows = curArrows.map((a, idx) => ({
+      idx,
+      id: a.id,
+      r: a.r,
+      c: a.c,
+      dir: a.dir,
+      rotDeg: DIR_DEG[a.dir],
+      turn: a.turn || 'CW',
+      color: a.color || 'black',
+      placed: true,
+      draggable: false,
+      failed: false,
+    }));
+    currentBlink = clampedBlink + 1;
+    blinkStartArrows = arrows.map((a) => ({ ...a, failed: false }));
+  }
+
+  const anchors = bpList[clampedBlink] || [];
+  for (let i = 0; i < scraps.length; i++) {
+    const anchor = anchors[i];
+    if (Array.isArray(anchor)) {
+      scraps[i].placed = true;
+      scraps[i].r = anchor[0];
+      scraps[i].c = anchor[1];
+      scraps[i].z = ++zCounter;
+    } else if (!scraps[i].pinned) {
+      scraps[i].placed = false;
+    }
+  }
+
+  buildArrowsDOM();
+  renderPlacedScraps();
+  renderTray();
+  updateActionBar();
+}
+
+function buildEditorAppApi() {
+  return {
+    dom,
+    sound,
+    CHAPTER_NAMES,
+    getCampaignLevels: () => LEVELS.map((l) => cloneData(l)),
+    getCampaignIndex: () => levelIdx,
+    getActiveLevel: () => cloneData(getLevel()),
+    getPhase: () => phase,
+    setHooks: (hooks) => {
+      editorHooks = hooks;
+    },
+    loadCustomLevel,
+    applySolutionPreview,
+    renderPlacedScraps,
+    renderScrapFootprint,
+    clearFootprint: () => {
+      dom.svgFootprint.innerHTML = '';
+    },
+    startBlink,
+    stopSim,
+  };
+}
+
+function loadEditorStylesheet() {
+  return new Promise((resolve) => {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = './src/ui/editor.css?v=11';
+    link.onload = () => resolve();
+    link.onerror = () => resolve();
+    document.head.appendChild(link);
+  });
+}
+
 async function init() {
-  const resp = await fetch('./src/levels/campaign.json?v=10');
+  const resp = await fetch('./src/levels/campaign.json?v=11');
   LEVELS = await resp.json();
 
-  const param = new URLSearchParams(window.location.search).get('level');
+  const params = new URLSearchParams(window.location.search);
+  const param = params.get('level');
   let startIdx = 0;
   if (param) {
     const byId = LEVELS.findIndex((l) => l.id === param);
@@ -1924,6 +2145,15 @@ async function init() {
         startIdx = asNum - 1;
       }
     }
+  }
+
+  if (IS_EDITOR_QUERY) {
+    await loadEditorStylesheet();
+    const appApi = buildEditorAppApi();
+    window.__BLINK_APP__ = appApi;
+    const { initEditor } = await import('./editor.js?v=11');
+    await initEditor(appApi, { initialCampaignIdx: startIdx });
+    return;
   }
 
   loadLevel(startIdx);
