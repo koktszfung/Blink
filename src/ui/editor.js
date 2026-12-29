@@ -5,8 +5,8 @@
  * Solver verification runs via ./solver_worker.js -> ../solver_core.js (single source of truth).
  */
 
-import { RUNTIME_EVENTS, isValidScrapPlacement } from '../engine.js?v=11';
-import { evaluateAudit as mainEvaluateAudit, solveLevel as mainSolveLevel } from '../solver_core.js?v=11';
+import { RUNTIME_EVENTS, isValidScrapPlacement } from '../engine.js?v=12';
+import { evaluateAudit as mainEvaluateAudit, solveLevel as mainSolveLevel } from '../solver_core.js?v=12';
 import {
   DIR_DEG,
   INK_HEX,
@@ -15,7 +15,7 @@ import {
   humanScrapLabel,
   scrapBounds,
   svgEl,
-} from './render.js?v=11';
+} from './render.js?v=12';
 
 const ALL_REQUIRED_EVENTS = [...RUNTIME_EVENTS, 'OVERLAP_REQUIRED', 'MULTI_BLINK_REQUIRED'];
 const ROLES = ['lesson', 'exercise', 'exam', 'surprise'];
@@ -140,7 +140,7 @@ function normalizeDraft(raw) {
   const rows = Math.max(4, Math.min(7, Number(raw.rows) || 5));
   const cols = Math.max(4, Math.min(7, Number(raw.cols) || 5));
   const mode = raw.mode === 'switcheroo' ? 'switcheroo' : 'standard';
-  const chapter = Math.max(1, Math.min(5, Number(raw.chapter) || 1));
+  const chapter = Math.max(1, Math.min(6, Number(raw.chapter) || 1));
   const blinks = Math.max(1, Math.min(2, Number(raw.blinks) || 1));
   const role = ROLES.includes(raw.role) ? raw.role : 'exercise';
 
@@ -386,7 +386,7 @@ class SolverRunner {
     if (this.workerBroken || typeof Worker === 'undefined') return null;
     if (this.worker) return this.worker;
     try {
-      const w = new Worker(new URL('./solver_worker.js?v=11', import.meta.url), { type: 'module' });
+      const w = new Worker(new URL('./solver_worker.js?v=12', import.meta.url), { type: 'module' });
       w.addEventListener('message', (e) => {
         const msg = e.data || {};
         if (!this.pending || msg.jobId !== this.pending.jobId) return;
@@ -467,15 +467,28 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
   document.body.classList.add('editor-active', 'editor-edit-mode');
 
   const campaignLevels = appApi.getCampaignLevels();
-  let swarmCandidates = [];
-  try {
-    const resp = await fetch('./src/levels/swarm_candidates.json?v=11', { cache: 'no-cache' });
-    if (resp.ok) {
-      const parsed = await resp.json();
-      if (Array.isArray(parsed)) swarmCandidates = parsed;
+  const swarmCandidates = [];
+  const seenCandIds = new Set();
+  for (const url of [
+    './src/levels/swarm_candidates_ch6.json?v=12',
+    './src/levels/swarm_candidates.json?v=12',
+  ]) {
+    try {
+      const resp = await fetch(url, { cache: 'no-cache' });
+      if (resp.ok) {
+        const parsed = await resp.json();
+        if (Array.isArray(parsed)) {
+          for (const item of parsed) {
+            if (item && item.id && !seenCandIds.has(item.id)) {
+              seenCandIds.add(item.id);
+              swarmCandidates.push(item);
+            }
+          }
+        }
+      }
+    } catch (_) {
+      // Ignore missing candidate file
     }
-  } catch (_) {
-    swarmCandidates = [];
   }
 
   const solverRunner = new SolverRunner();
@@ -1235,7 +1248,7 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
 
     ui.notesSlot.hidden = false;
     const verdictCls =
-      meta.verdict && /PASS|ACCEPT|SHIP/i.test(meta.verdict)
+      meta.verdict && /PASS|ACCEPT|SHIP|SELECT/i.test(meta.verdict)
         ? 'hit'
         : meta.verdict && /FAIL|REJECT/i.test(meta.verdict)
           ? 'miss'
@@ -1366,7 +1379,7 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
           <label class="ed-field">
             <span class="ed-label">Chapter</span>
             <select class="ed-select" id="edInputChapter">
-              ${[1, 2, 3, 4, 5]
+              ${[1, 2, 3, 4, 5, 6]
                 .map(
                   (ch) =>
                     `<option value="${ch}" ${d.chapter === ch ? 'selected' : ''}>Ch.${ch} — ${escapeHtml(appApi.CHAPTER_NAMES[ch] || `Chapter ${ch}`)}</option>`

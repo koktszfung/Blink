@@ -10,7 +10,7 @@ import {
   isValidArrowPlacement,
   isValidScrapPlacement,
   simulateBlink,
-} from '../engine.js?v=11';
+} from '../engine.js?v=12';
 import {
   DIR_DEG,
   INK_HEX,
@@ -20,8 +20,8 @@ import {
   scrapBounds,
   shapeToSvgPath,
   svgEl,
-} from './render.js?v=11';
-import { SoundEngine } from './sound.js?v=11';
+} from './render.js?v=12';
+import { SoundEngine } from './sound.js?v=12';
 
 const STORAGE_KEY = 'blink_solved_ids_v1';
 const HIGHEST_KEY = 'blink_highest_reached_v1';
@@ -39,6 +39,7 @@ const CHAPTER_NAMES = {
   3: 'Hook & Turn',
   4: 'Optics',
   5: 'Double Blink',
+  6: 'Crucible',
 };
 
 /**
@@ -2121,7 +2122,7 @@ function loadEditorStylesheet() {
   return new Promise((resolve) => {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = './src/ui/editor.css?v=11';
+    link.href = './src/ui/editor.css?v=12';
     link.onload = () => resolve();
     link.onerror = () => resolve();
     document.head.appendChild(link);
@@ -2129,7 +2130,7 @@ function loadEditorStylesheet() {
 }
 
 async function init() {
-  const resp = await fetch('./src/levels/campaign.json?v=11');
+  const resp = await fetch('./src/levels/campaign.json?v=12');
   LEVELS = await resp.json();
 
   const params = new URLSearchParams(window.location.search);
@@ -2151,7 +2152,7 @@ async function init() {
     await loadEditorStylesheet();
     const appApi = buildEditorAppApi();
     window.__BLINK_APP__ = appApi;
-    const { initEditor } = await import('./editor.js?v=11');
+    const { initEditor } = await import('./editor.js?v=12');
     await initEditor(appApi, { initialCampaignIdx: startIdx });
     return;
   }

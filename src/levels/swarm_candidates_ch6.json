@@ -1,0 +1,6443 @@
+[
+  {
+    "id": "ch3-pivot-r1a",
+    "chapter": 3,
+    "title": "Pivot",
+    "role": "exam",
+    "mode": "standard",
+    "rows": 6,
+    "cols": 6,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        4,
+        0
+      ],
+      [
+        4,
+        5
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 3,
+        "c": 2,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 3,
+        "c": 3,
+        "dir": "L",
+        "turn": "CCW",
+        "color": "black"
+      },
+      {
+        "id": "C",
+        "r": 5,
+        "c": 2,
+        "dir": "U",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "D",
+        "r": 1,
+        "c": 3,
+        "dir": "D",
+        "turn": "CCW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "T4A",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "T4B",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "T4C",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      }
+    ],
+    "intent": "Zero-wall 6x6 CCW relay-sacrifice exam (T4A@[1,2], T4B@[3,1], T4C@[3,2], overlapping on [4,2] & [4,3] with bystander C@[5,2] left lit): CW A@[3,2] and CCW B@[3,3] parallel-clash downward on T1 while CCW D@[1,3] descends from above; A pivots CW left off lit bystander C@[5,2] onto [4,0], while B exits shadow at [5,3] to become a sacrificial early-freeze statue—letting D ride straight down B’s vacated column [3,3]->[4,3], bounce CCW right off early-frozen B@[5,3], and settle on [4,5].",
+    "expectedTrap": "Naively covering all 4 arrows (24 legal placements) wakes C@[5,2] upward into row 4 and destroys A’s statue (0 wins; 16 off-board), while non-overlapping T4 layouts or shifting off the [4,2]/[4,3] bridge solve one wing while stranding the relay (169 near-misses).",
+    "requiredEvents": [
+      "CLASH_HEAD_ON",
+      "CLASH_PARALLEL",
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "OVERLAP_REQUIRED"
+    ],
+    "_swarm": {
+      "slot": "ch3-09-pivot",
+      "round": 1,
+      "builderPitch": "Zero-wall, maximum-freedom (solo=[4,4,4], wake=120, naive=24) symmetric wing-target Pivot exam where parallel-clasher B sacrifices itself as D’s early-freeze statue in B’s own vacated lane.",
+      "metrics": {
+        "rawSolutions": 1,
+        "uniqueEffectiveSolutions": 1,
+        "totalPlacements": 1540,
+        "solutionRatio": 0.000649,
+        "naiveCoverCount": 24,
+        "wakeExactWinSet": 120,
+        "scrapSoloFreedom": [
+          4,
+          4,
+          4
+        ],
+        "scrapCondFreedom": [
+          4,
+          4,
+          4
+        ],
+        "minScrapFreedom": 4,
+        "minScrapCondFreedom": 4,
+        "nearMissCount": 169,
+        "couplingDepth": 5,
+        "ticks": 6,
+        "eventsHit": [
+          "CLASH_HEAD_ON",
+          "CLASH_PARALLEL",
+          "STATUE_BOUNCE",
+          "EARLY_FREEZE_STATUE",
+          "OVERLAP_REQUIRED"
+        ],
+        "strictCCW": true,
+        "ccwTurns": 2,
+        "decorativeWalls": [],
+        "silentChainBlocks": [],
+        "redundantPieces": [],
+        "status": "PASS",
+        "warnings": []
+      },
+      "placementText": "T4A@[1,2], T4B@[3,1], T4C@[3,2]",
+      "traceText": "T1:A:turn(D) B:turn(D) D->[2,3] [CLASH_HEAD_ON+CLASH_PARALLEL]; T2:A->[4,2] B->[4,3] D->[3,3]; T3:A:turn(L) B->[5,3] D->[4,3] [STATUE_BOUNCE]; T4:A->[4,1] D:turn(R) [STATUE_BOUNCE+EARLY_FREEZE_STATUE]; T5:A->[4,0] D->[4,4]; T6:D->[4,5]",
+      "asciiBoard": "0: .   .   .   .   .   .  \n1: .   .   .   v'  .   .  \n2: .   .   .   .   .   .  \n3: .   .   >   <'  .   .  \n4: O   .   .   .   .   O  \n5: .   .   ^   .   .   .  ",
+      "verdict": "RUNNER_UP",
+      "criticNotes": "A+ Runner-Up: 0-wall T4x3 (4A/2T), naive=24, wake=120, solo=[4,4,4], nm=169, depth=5, 6t, sacrificial parallel-clash EARLY_FREEZE_STATUE. Runner-up solely to preserve Ch. 3 clean 2-scrap tray rhythm."
+    }
+  },
+  {
+    "id": "ch3-pivot-r1b",
+    "chapter": 3,
+    "title": "Pivot",
+    "role": "exam",
+    "mode": "standard",
+    "rows": 6,
+    "cols": 6,
+    "blinks": 1,
+    "walls": [
+      [
+        5,
+        2
+      ]
+    ],
+    "targets": [
+      [
+        3,
+        0
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 2,
+        "c": 1,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 2,
+        "c": 2,
+        "dir": "L",
+        "turn": "CCW",
+        "color": "black"
+      },
+      {
+        "id": "C",
+        "r": 4,
+        "c": 1,
+        "dir": "U",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "D",
+        "r": 2,
+        "c": 4,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "L4_1A",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "L4_1B",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "L4_1C",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "1-wall 6x6 full-6-event CCW Pivot exam (L4_1A@[1,1], L4_1B@[1,4], L4_1C@[2,2], overlapping on [3,2] with bystander C@[4,1] left lit): CW A@[2,1] and CCW B@[2,2] parallel-clash downward on T1 while CW D@[2,4] steps down col 4 and early-freezes at [4,4] as a sacrificial statue; A bounces CW left off lit bystander C@[4,1] onto [3,0], while B chains two CCW pivots—rightward off wall [5,2] on T4, then upward off early-frozen D@[4,4] on T6—into [3,3].",
+    "expectedTrap": "Covering all 4 arrows (16 naive covers) wakes C@[4,1] and breaks A’s leftward bank, while non-overlapping L4_1 placements drop B into [3,3] without delivering A to [3,0] (199 near-misses).",
+    "requiredEvents": [
+      "CLASH_HEAD_ON",
+      "CLASH_PARALLEL",
+      "WALL_BOUNCE",
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "OVERLAP_REQUIRED"
+    ],
+    "_swarm": {
+      "slot": "ch3-09-pivot",
+      "round": 1,
+      "builderPitch": "All 6 Ch.1–Ch.3 causal events in one crisp 7-tick 1-wall exam (couplingDepth=6, 3 CCW turns, 199 near-misses, 4 arrows / 2 targets, 0 decorative walls).",
+      "metrics": {
+        "rawSolutions": 1,
+        "uniqueEffectiveSolutions": 1,
+        "totalPlacements": 1540,
+        "solutionRatio": 0.000649,
+        "naiveCoverCount": 16,
+        "wakeExactWinSet": 54,
+        "scrapSoloFreedom": [
+          3,
+          4,
+          3
+        ],
+        "scrapCondFreedom": [
+          3,
+          4,
+          3
+        ],
+        "minScrapFreedom": 3,
+        "minScrapCondFreedom": 3,
+        "nearMissCount": 199,
+        "couplingDepth": 6,
+        "ticks": 7,
+        "eventsHit": [
+          "CLASH_HEAD_ON",
+          "CLASH_PARALLEL",
+          "WALL_BOUNCE",
+          "STATUE_BOUNCE",
+          "EARLY_FREEZE_STATUE",
+          "OVERLAP_REQUIRED"
+        ],
+        "strictCCW": true,
+        "ccwTurns": 3,
+        "decorativeWalls": [],
+        "silentChainBlocks": [],
+        "redundantPieces": [],
+        "status": "PASS",
+        "warnings": []
+      },
+      "placementText": "L4_1A@[1,1], L4_1B@[1,4], L4_1C@[2,2]",
+      "traceText": "T1:A:turn(D) B:turn(D) D->[3,4] [CLASH_HEAD_ON+CLASH_PARALLEL]; T2:A->[3,1] B->[3,2] D->[4,4]; T3:A:turn(L) B->[4,2] [STATUE_BOUNCE]; T4:A->[3,0] B:turn(R) [WALL_BOUNCE]; T5:B->[4,3]; T6:B:turn(U) [STATUE_BOUNCE+EARLY_FREEZE_STATUE]; T7:B->[3,3]",
+      "asciiBoard": "0: .   .   .   .   .   .  \n1: .   .   .   .   .   .  \n2: .   >   <'  .   v   .  \n3: O   .   .   O   .   .  \n4: .   ^   .   .   .   .  \n5: .   .   #   .   .   .  ",
+      "verdict": "RUNNER_UP",
+      "criticNotes": "Strong Runner-Up: 1-wall L4_1x3 (4A/2T), depth=6, naive=16, wake=54, solo=[3,4,3], nm=199, 7t, hits all 6 Ch.1-3 events. Runner-up due to 3-scrap tray."
+    }
+  },
+  {
+    "id": "ch3-pivot-r1c",
+    "chapter": 3,
+    "title": "Pivot",
+    "role": "exam",
+    "mode": "standard",
+    "rows": 6,
+    "cols": 6,
+    "blinks": 1,
+    "walls": [
+      [
+        3,
+        5
+      ],
+      [
+        4,
+        3
+      ]
+    ],
+    "targets": [
+      [
+        1,
+        4
+      ],
+      [
+        3,
+        0
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 2,
+        "c": 2,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 2,
+        "c": 3,
+        "dir": "L",
+        "turn": "CCW",
+        "color": "black"
+      },
+      {
+        "id": "C",
+        "r": 4,
+        "c": 2,
+        "dir": "U",
+        "turn": "CCW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "S2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "T4",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      }
+    ],
+    "intent": "Compact 2-scrap, 2-wall 6x6 symmetric outward counter-pivot exam (S2@[2,3] overlapped with T4@[2,1] at [3,3], leaving bystander C@[4,2] lit): CW A@[2,2] and CCW B@[2,3] parallel-clash downward on T1, then simultaneously counter-pivot outward on T3—A bounces CW left off lit bystander C@[4,2] onto [3,0] while B bounces CCW right off wall [4,3] and CCW up off wall [3,5] onto [1,4].",
+    "expectedTrap": "Naively covering all 3 arrows (16 legal covers) wakes bystander C@[4,2] into [3,0] while stranding A and B off-target, and non-overlapping S2/T4 layouts claim only one of the two targets (79 near-misses).",
+    "requiredEvents": [
+      "CLASH_HEAD_ON",
+      "CLASH_PARALLEL",
+      "WALL_BOUNCE",
+      "STATUE_BOUNCE",
+      "OVERLAP_REQUIRED"
+    ],
+    "_swarm": {
+      "slot": "ch3-09-pivot",
+      "round": 1,
+      "builderPitch": "Ultra-clean 2-piece tray (S2+T4, legalSpace=500) replacing Plus with compact tetrominoes, delivering a simultaneous T3 outward counter-pivot across 2 strictly load-bearing walls with solo=[3,4], naive=16, wake=54.",
+      "metrics": {
+        "rawSolutions": 1,
+        "uniqueEffectiveSolutions": 1,
+        "totalPlacements": 500,
+        "solutionRatio": 0.002,
+        "naiveCoverCount": 16,
+        "wakeExactWinSet": 54,
+        "scrapSoloFreedom": [
+          3,
+          4
+        ],
+        "scrapCondFreedom": [
+          3,
+          4
+        ],
+        "minScrapFreedom": 3,
+        "minScrapCondFreedom": 3,
+        "nearMissCount": 79,
+        "couplingDepth": 5,
+        "ticks": 7,
+        "eventsHit": [
+          "CLASH_HEAD_ON",
+          "CLASH_PARALLEL",
+          "WALL_BOUNCE",
+          "STATUE_BOUNCE",
+          "OVERLAP_REQUIRED"
+        ],
+        "strictCCW": true,
+        "ccwTurns": 3,
+        "decorativeWalls": [],
+        "silentChainBlocks": [],
+        "redundantPieces": [],
+        "status": "PASS",
+        "warnings": []
+      },
+      "placementText": "S2@[2,3], T4@[2,1]",
+      "traceText": "T1:A:turn(D) B:turn(D) [CLASH_HEAD_ON+CLASH_PARALLEL]; T2:A->[3,2] B->[3,3]; T3:A:turn(L) B:turn(R) [STATUE_BOUNCE+WALL_BOUNCE]; T4:A->[3,1] B->[3,4]; T5:A->[3,0] B:turn(U) [WALL_BOUNCE]; T6:B->[2,4]; T7:B->[1,4]",
+      "asciiBoard": "0: .   .   .   .   .   .  \n1: .   .   .   .   O   .  \n2: .   .   >   <'  .   .  \n3: O   .   .   .   .   #  \n4: .   .   ^'  #   .   .  \n5: .   .   .   .   .   .  ",
+      "verdict": "SELECTED",
+      "promotedId": "ch3-09-pivot",
+      "criticNotes": "SELECTED for Ch. 3 Exam (Pivot): sleek 2-scrap S2+T4 (<=4c each), 3A/2T, naive=16, wake=54, solo/cond=[3,4], nm=79, depth=5, 7t, strictCCW (3 CCW turns), 0 decorative walls, 0 silent chain-blocks, 62ms. Completely immune to coverage-area packing without introducing 3-scrap tray clutter."
+    }
+  },
+  {
+    "id": "ch6-refract-r1a",
+    "chapter": 6,
+    "title": "Refract",
+    "role": "exercise",
+    "mode": "switcheroo",
+    "rows": 5,
+    "cols": 6,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        0
+      ]
+    ],
+    "scraps": [
+      {
+        "id": "RedP3",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        "pinnedAt": [
+          2,
+          1
+        ]
+      },
+      {
+        "id": "Blue3x2",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          1,
+          1
+        ]
+      }
+    ],
+    "trayArrows": [
+      {
+        "id": "K1",
+        "dir": "U",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "R1",
+        "dir": "L",
+        "turn": "CW",
+        "color": "red"
+      },
+      {
+        "id": "B1",
+        "dir": "R",
+        "turn": "CCW",
+        "color": "blue"
+      }
+    ],
+    "intent": "Zero-wall 3-color Switcheroo prism (Red Keyhole + Blue 3x2): place K1@[2,2] in the L-shaped opaque pocket so it wakes on T1 and brakes immediately on Blue-only target [1,2], while B1@[3,2] (inside the Red Keyhole Blue-only peephole) and R1@[3,3] (Red-only) clash head-on CW-vs-CCW to turn parallel north; R1 glides to lit target [1,3] while B1 enters vacated [2,2], bounces CCW off early-frozen shared-gel statue K1@[1,2], and exits west to [2,0].",
+    "expectedTrap": "Starting K1 in decoy opaque cells [2,1] or [3,1] misses target [1,2] and deprives B1 of its shared-gel statue; starting B1 in opaque [2,1] or [2,2] forfeits the parallel clash that redirects R1 north to [1,3].",
+    "requiredEvents": [
+      "OPAQUE_POCKET_WAKE",
+      "CLASH_HEAD_ON",
+      "CLASH_PARALLEL",
+      "SINGLE_GEL_BRAKE_BLACK",
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "SHARED_GEL_STATUE"
+    ],
+    "_swarm": {
+      "slot": "ch6-01-refract",
+      "verdict": "REJECTED_R2",
+      "criticNotes": "REJECTED IN R2: Uses RedP3 keyhole but FAILS S3 keyhole ablation (s3Sols=1; center pupil already covered by Blue3x2)."
+    }
+  },
+  {
+    "id": "ch6-refract-r1b",
+    "chapter": 6,
+    "title": "Refract",
+    "role": "exercise",
+    "mode": "switcheroo",
+    "rows": 5,
+    "cols": 6,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        4,
+        3
+      ]
+    ],
+    "scraps": [
+      {
+        "id": "Red3x2",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          1,
+          2
+        ]
+      },
+      {
+        "id": "BluePlus",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          0,
+          2
+        ]
+      }
+    ],
+    "trayArrows": [
+      {
+        "id": "K1",
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "K2",
+        "dir": "L",
+        "turn": "CCW",
+        "color": "black"
+      },
+      {
+        "id": "R1",
+        "dir": "U",
+        "turn": "CCW",
+        "color": "red"
+      }
+    ],
+    "intent": "Zero-wall double-clash optical relay (Red 3x2 + Blue Plus): K1(CW)@[1,2] and K2(CCW)@[1,3] wake inside the opaque pocket and clash head-on in parallel (both turning south) while R1(CCW)@[3,3] advances into opaque [2,3]; on T2 K1 brakes on Red-only target [2,2] as K2 and R1 clash head-on (CCW-vs-CCW), sending K2 east to brake on Blue-only target [1,4] while R1 turns west into early-frozen shared-gel statue K1@[2,2], ricochets CCW south, and settles on lit target [4,3].",
+    "expectedTrap": "Swapping K1 and K2 in [1,2]/[1,3] or using decoy opaque [2,3] for a Charcoal arrow breaks the parallel turn and prevents R1 from catching K2 in the T2 head-on clash; starting R1 at [2,3] causes an immediate T1 collision instead of the T2 relay.",
+    "requiredEvents": [
+      "OPAQUE_POCKET_WAKE",
+      "CLASH_HEAD_ON",
+      "CLASH_PARALLEL",
+      "SINGLE_GEL_BRAKE_BLACK",
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "SHARED_GEL_STATUE"
+    ],
+    "_swarm": {
+      "slot": "ch6-01-refract",
+      "verdict": "SELECTED",
+      "promotedId": "ch6-01-refract",
+      "criticNotes": "SELECTED for Ch. 6.1 (Refract): 0-wall 5x6 Red3x2+BluePlus, 5t, depth=7, nm=50, monoAll=0, strictCCW (4 turns). Double consecutive head-on clash (T1 CLASH_PARALLEL -> T2 perpendicular CLASH_HEAD_ON) + dual SINGLE_GEL_BRAKE_BLACK (Red & Blue aprons) + EARLY_FREEZE+SHARED_GEL_STATUE."
+    }
+  },
+  {
+    "id": "ch6-refract-r1c",
+    "chapter": 6,
+    "title": "Refract",
+    "role": "exercise",
+    "mode": "switcheroo",
+    "rows": 5,
+    "cols": 6,
+    "blinks": 1,
+    "walls": [
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "targets": [
+      [
+        2,
+        3
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        3,
+        2
+      ]
+    ],
+    "scraps": [
+      {
+        "id": "Red3x3",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        "pinnedAt": [
+          2,
+          3
+        ]
+      },
+      {
+        "id": "BlueP3",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        "pinnedAt": [
+          1,
+          2
+        ]
+      }
+    ],
+    "trayArrows": [
+      {
+        "id": "K1",
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "R1",
+        "dir": "R",
+        "turn": "CCW",
+        "color": "red"
+      },
+      {
+        "id": "B1",
+        "dir": "L",
+        "turn": "CCW",
+        "color": "blue"
+      }
+    ],
+    "intent": "Three-tick triple-clash optical prism (Red 3x3 + Blue Keyhole, 2 bounce walls): K1(CW)@[3,4] and R1(CCW)@[3,3] wake in the opaque pocket for a T1 parallel clash turning north while B1(CCW)@[1,3] bounces off wall [1,2] to face south; on T2 R1 and B1 converge-clash over [2,3] sending R1 west to opposite-gel brake on Blue-only target [3,2], then on T3 K1 and B1 converge-clash over [1,4] sending K1 east to single-gel brake on Red-only target [2,5] while B1 loops CCW off walls [0,3] and [1,2] to opposite-gel brake on Red-only target [2,3].",
+    "expectedTrap": "Placing K1 in decoy opaque [2,4] or starting B1 at [1,4] skips the T2/T3 dual converge-clashes that route all three beams onto three separate single-gel braking targets.",
+    "requiredEvents": [
+      "OPAQUE_POCKET_WAKE",
+      "WALL_BOUNCE",
+      "CLASH_HEAD_ON",
+      "CLASH_PARALLEL",
+      "CLASH_CONVERGE",
+      "SINGLE_GEL_BRAKE_BLACK"
+    ],
+    "_swarm": {
+      "slot": "ch6-01-refract",
+      "verdict": "REJECTED_R2",
+      "criticNotes": "REJECTED IN R2: B1 spins in place for 5 consecutive ticks (maxConsec=5) trapped in corner [1,3] before taking 1 step."
+    }
+  },
+  {
+    "id": "ch6-diopter-r1a",
+    "chapter": 6,
+    "title": "Diopter",
+    "role": "exercise",
+    "mode": "switcheroo",
+    "rows": 6,
+    "cols": 6,
+    "blinks": 1,
+    "walls": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        4,
+        3
+      ]
+    ],
+    "targets": [
+      [
+        1,
+        0
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        4,
+        1
+      ]
+    ],
+    "scraps": [
+      {
+        "id": "Red4x3",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "pinnedAt": [
+          0,
+          1
+        ]
+      },
+      {
+        "id": "Blue4x2",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          1,
+          2
+        ]
+      }
+    ],
+    "trayArrows": [
+      {
+        "id": "K1",
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "R1",
+        "dir": "R",
+        "turn": "CCW",
+        "color": "red"
+      },
+      {
+        "id": "R2",
+        "dir": "R",
+        "turn": "CCW",
+        "color": "red"
+      },
+      {
+        "id": "R3",
+        "dir": "R",
+        "turn": "CCW",
+        "color": "red"
+      }
+    ],
+    "intent": "Clockwork meets Aperture (3 identical Red R-CCW + 1 Charcoal L-CW, Red 4x3 + Blue 4x2): split the three identical Red arrows across three distinct roles—R1@[1,1] runs the upper Red chamber off walls [1,2] and [0,1] to lit target [1,0], R2@[3,2] parallel-clashes with K1@[3,3] in the opaque pocket before sweeping west through [3,1] and down off wall [3,0] to [4,1], and R3@[3,4] sits motionless as a pure frozen lit statue that completes K1 360-degree clockwise delay spin (clash -> [2,3] -> statue R3 -> [4,3]) so K1 glides through vacated [3,2] and brakes on Red-only target [3,1] on T6.",
+    "expectedTrap": "Trying to wake all three Red arrows (or parking R3 elsewhere) sends K1 off-board east after bouncing off [2,3]; starting K1 in decoy opaque [1,3] or [3,2] loses the 4-tick delay required for R2 to vacate [3,1] before K1 arrives.",
+    "requiredEvents": [
+      "OPAQUE_POCKET_WAKE",
+      "WALL_BOUNCE",
+      "CLASH_HEAD_ON",
+      "CLASH_PARALLEL",
+      "STATUE_BOUNCE",
+      "SINGLE_GEL_BRAKE_BLACK"
+    ],
+    "_swarm": {
+      "slot": "ch6-02-diopter",
+      "verdict": "REJECTED_R2",
+      "criticNotes": "REJECTED IN R2: 7 walls on 6x6 forced solely to keep C(N,3)*(N-3) <= 65k; K1 spins 360 deg in place (maxConsec=4), 1.44s solve, oversized 12-cell Red4x3."
+    }
+  },
+  {
+    "id": "ch6-diopter-r1b",
+    "chapter": 6,
+    "title": "Diopter",
+    "role": "exercise",
+    "mode": "switcheroo",
+    "rows": 6,
+    "cols": 6,
+    "blinks": 1,
+    "walls": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        4,
+        3
+      ]
+    ],
+    "targets": [
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        3,
+        4
+      ]
+    ],
+    "scraps": [
+      {
+        "id": "Red4x2",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          1,
+          2
+        ]
+      },
+      {
+        "id": "Blue4x3",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "pinnedAt": [
+          1,
+          0
+        ]
+      }
+    ],
+    "trayArrows": [
+      {
+        "id": "R1",
+        "dir": "L",
+        "turn": "CCW",
+        "color": "red"
+      },
+      {
+        "id": "R2",
+        "dir": "L",
+        "turn": "CCW",
+        "color": "red"
+      },
+      {
+        "id": "R3",
+        "dir": "L",
+        "turn": "CCW",
+        "color": "red"
+      },
+      {
+        "id": "B1",
+        "dir": "R",
+        "turn": "CW",
+        "color": "blue"
+      }
+    ],
+    "intent": "Chromatic role-split diopter (3 identical Red L-CCW + 1 Blue R-CW, Red 4x2 + Blue 4x3): park R1@[1,0] motionless inside Blue-only gel as a pure frozen shared-gel statue, place R2@[1,2] in the opaque pocket to parallel-clash with B1@[1,1], and start R3@[3,3] in the lower Red apron to bounce off walls [3,2] and [4,3] onto lit [3,4]; R2 threads [1,3] and turns CCW off [1,4] to lit [0,3] on T5, while B1 spins CW off [2,1] -> pure frozen statue R1@[1,0] (SHARED_GEL_STATUE) -> [0,1] and chases into vacated [1,3] to opposite-gel brake on T6.",
+    "expectedTrap": "Waking all three Red arrows (using decoy opaque [4,2] or Red [4,3] area) leaves B1 with no west bumper at [1,0] so it walks off-board; placing B1 elsewhere inside the wide Blue apron forfeits the T1 parallel clash needed to turn R2 toward [1,3] and [0,3].",
+    "requiredEvents": [
+      "WALL_BOUNCE",
+      "CLASH_HEAD_ON",
+      "CLASH_PARALLEL",
+      "STATUE_BOUNCE",
+      "SHARED_GEL_STATUE"
+    ],
+    "_swarm": {
+      "slot": "ch6-02-diopter",
+      "verdict": "REJECTED_R2",
+      "criticNotes": "REJECTED IN R2: 7 walls on 6x6, B1 spins 360 deg in place (maxConsec=4), 1.39s solve, oversized 12-cell Blue4x3."
+    }
+  },
+  {
+    "id": "ch6-diopter-r1c",
+    "chapter": 6,
+    "title": "Diopter",
+    "role": "exercise",
+    "mode": "switcheroo",
+    "rows": 6,
+    "cols": 6,
+    "blinks": 1,
+    "walls": [
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        4,
+        2
+      ]
+    ],
+    "targets": [
+      [
+        0,
+        1
+      ],
+      [
+        3,
+        3
+      ],
+      [
+        4,
+        3
+      ]
+    ],
+    "scraps": [
+      {
+        "id": "Red3x3",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        "pinnedAt": [
+          1,
+          1
+        ]
+      },
+      {
+        "id": "Blue4x3",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "pinnedAt": [
+          0,
+          0
+        ]
+      }
+    ],
+    "trayArrows": [
+      {
+        "id": "K1",
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "K2",
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "K3",
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "R1",
+        "dir": "L",
+        "turn": "CCW",
+        "color": "red"
+      }
+    ],
+    "intent": "Triple-Charcoal diopter (3 identical Charcoal R-CW + 1 Red L-CCW, Red 3x3 + Blue 4x3): split the three identical Charcoal arrows into a pure frozen statue on Blue-only gel K1@[1,0], an upper opaque-pocket spinner K2@[1,1] that ricochets CW off [1,2] -> [2,1] -> statue K1@[1,0] to single-gel brake on Blue-only target [0,1], and a lower pocket runner K3@[3,1] that steps into [3,2] and converge-clashes with R1@[2,3] over [3,3] on T2; R1 loops CCW off walls [2,2],[2,4],[1,3] to drop through [3,3] onto lit [4,3] on T7, clearing [3,3] one tick before K3 finishes its CW bounce loop off [4,2],[3,0],[2,1] to single-gel brake on Red-only target [3,3] on T8.",
+    "expectedTrap": "Starting K3 directly at [3,2] triggers a T1 overshoot onto [3,3] before R1 passes through, blocking R1 path to [4,3]; omitting the pure frozen Blue-gel statue K1@[1,0] sends K2 off-board west instead of turning it north onto [0,1].",
+    "requiredEvents": [
+      "OPAQUE_POCKET_WAKE",
+      "WALL_BOUNCE",
+      "CLASH_CONVERGE",
+      "STATUE_BOUNCE",
+      "SINGLE_GEL_BRAKE_BLACK"
+    ],
+    "_swarm": {
+      "slot": "ch6-02-diopter",
+      "verdict": "REJECTED_R2",
+      "criticNotes": "REJECTED IN R2: 7 walls on 6x6, R1 spins 450 deg in place (maxConsec=5), 1.42s solve, oversized 12-cell Blue4x3."
+    }
+  },
+  {
+    "id": "ch6-bifocal-r1a",
+    "chapter": 6,
+    "title": "Bifocal",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 6,
+    "cols": 6,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        1,
+        4
+      ],
+      [
+        3,
+        4
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "K1",
+        "r": 2,
+        "c": 3,
+        "dir": "R",
+        "turn": "CCW",
+        "color": "black"
+      },
+      {
+        "id": "K2",
+        "r": 1,
+        "c": 3,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "R1",
+        "r": 3,
+        "c": 3,
+        "dir": "U",
+        "turn": "CW",
+        "color": "red"
+      },
+      {
+        "id": "B1",
+        "r": 2,
+        "c": 5,
+        "dir": "D",
+        "turn": "CW",
+        "color": "blue"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "RedP3",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "BlueT4_L",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "Overlap RedP3@[2,3] and BlueT4_L@[1,3] so [2,3]–[2,4] form an opaque pocket while RedP3’s center pupil [3,4] becomes a Blue-only window: CCW K1 wakes in [2,3], bounces off B1@[2,5] onto Blue-only [1,4] (SINGLE_GEL_BRAKE_BLACK), while R1 trails behind, bounces off K2@[1,3] and B1@[2,5] (SHARED_GEL_STATUE), and brakes inside the Blue-only pupil [3,4] (OPPOSITE_GEL_BRAKE).",
+    "expectedTrap": "Leaving target [3,4] uncovered fails to wake K1 or strands R1; placing BlueT4_L without bridging RedP3’s pupil wakes B1 or lets R1 overshoot [3,4].",
+    "requiredEvents": [
+      "OPAQUE_POCKET_WAKE",
+      "SINGLE_GEL_BRAKE_BLACK",
+      "SHARED_GEL_STATUE",
+      "STATUE_BOUNCE",
+      "OVERLAP_REQUIRED"
+    ],
+    "_swarm": {
+      "slot": "ch6-03-bifocal",
+      "round": 1,
+      "builderPitch": "0-wall 4-optical-rule Bifocal (all 4 optical rules fire: OPAQUE_POCKET_WAKE + SINGLE_GEL_BRAKE_BLACK + SHARED_GEL_STATUE + OPPOSITE_GEL_BRAKE). BlueT4_L bridges through RedP3’s center pupil turning [3,4] Blue-only; 4/4 arrows active, wakeExact=10, minScrapFreedom=3, nm=72, strictCCW, s3Sols=0.",
+      "metrics": {
+        "rawSolutions": 1,
+        "uniqueEffectiveSolutions": 1,
+        "legalSpace": 320,
+        "totalPlacements": 320,
+        "solutionRatio": 0.003125,
+        "ticks": 5,
+        "minTicks": 5,
+        "maxTicks": 5,
+        "nearMissCount": 72,
+        "couplingDepth": 5,
+        "eventsHit": [
+          "OPAQUE_POCKET_WAKE",
+          "STATUE_BOUNCE",
+          "SINGLE_GEL_BRAKE_BLACK",
+          "SHARED_GEL_STATUE",
+          "OVERLAP_REQUIRED"
+        ],
+        "opticalRulesFired": [
+          "OPAQUE_POCKET_WAKE",
+          "SHARED_GEL_STATUE",
+          "SINGLE_GEL_BRAKE_BLACK",
+          "OPPOSITE_GEL_BRAKE"
+        ],
+        "oppositeGelBrakesCount": 1,
+        "keyholeAblation": {
+          "s3Sols": 0,
+          "pass": true
+        },
+        "ccwAblation": {
+          "cwAllSols": 0,
+          "ccwTurnsPerBlink": [
+            1
+          ],
+          "strictCCW": true
+        },
+        "decorativeWallsCount": 0,
+        "silentChainBlocksCount": 0,
+        "redundantPieces": [],
+        "movedArrowCount": 2,
+        "activeArrowCount": 4,
+        "totalArrowCount": 4,
+        "solveMs": 50.3,
+        "coverageMetrics": {
+          "wakeExactWinSet": 10,
+          "wakeExactLoose": 10,
+          "scrapSoloFreedom": [
+            3,
+            4
+          ],
+          "scrapCondFreedom": [
+            3,
+            4
+          ],
+          "minScrapFreedom": 3,
+          "minScrapCondFreedom": 3,
+          "wokenCount": 2,
+          "totalArrows": 4
+        }
+      },
+      "placementText": "RedP3@[2,3], BlueT4_L@[1,3]",
+      "traceText": "T1:K1->[2,4] R1->[2,3] [OPAQUE_POCKET_WAKE]; T2:K1:turn(U) R1:turn(R) [OPAQUE_POCKET_WAKE+STATUE_BOUNCE]; T3:K1->[1,4] R1->[2,4] [OPAQUE_POCKET_WAKE+SINGLE_GEL_BRAKE_BLACK]; T4:R1:turn(D) [STATUE_BOUNCE+SHARED_GEL_STATUE]; T5:R1->[3,4]",
+      "asciiBoard": "0: .   .   .   .   .   .  \n1: .   .   .   v   O   .  \n2: .   .   .   >'  .   Bv \n3: .   .   .   R^  O   .  \n4: .   .   .   .   .   .  \n5: .   .   .   .   .   .  ",
+      "verdict": "SELECTED",
+      "promotedId": "ch6-03-bifocal",
+      "criticNotes": "SELECTED for Ch. 6.3 (Bifocal): 0-wall 6x6 RedP3+BlueT4_L, 4A/2T, 5t, depth=5, nm=72, wake=10, solo/cond=[3,4], s3=0, strictCCW, monoAll=0. Fires ALL 4 optical rules via a chromatic Blue-only keyhole pupil!"
+    }
+  },
+  {
+    "id": "ch6-bifocal-r1b",
+    "chapter": 6,
+    "title": "Bifocal",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 6,
+    "cols": 6,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        1,
+        5
+      ],
+      [
+        2,
+        3
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "K1",
+        "r": 3,
+        "c": 4,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "R1",
+        "r": 0,
+        "c": 4,
+        "dir": "R",
+        "turn": "CW",
+        "color": "red"
+      },
+      {
+        "id": "B1",
+        "r": 3,
+        "c": 3,
+        "dir": "R",
+        "turn": "CCW",
+        "color": "blue"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "BlueP3",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "RedT4_L",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "Overlap BlueP3@[1,2] and RedT4_L@[1,3] to build a vertical opaque seam along column 4 and a Red-only center pupil at [2,3]: K1 (CW) and B1 (CCW) clash head-on in parallel on tick 1 so both pivot up—B1 brakes immediately inside Red-only pupil [2,3] (OPPOSITE_GEL_BRAKE) while K1 climbs to bounce off frozen R1@[0,4] onto [1,5].",
+    "expectedTrap": "Trying to leave [2,3] lit instead of Red-only prevents RedT4_L from overlapping column 4 to carry K1 up to R1@[0,4], stranding K1 early.",
+    "requiredEvents": [
+      "OPAQUE_POCKET_WAKE",
+      "CLASH_HEAD_ON",
+      "CLASH_PARALLEL",
+      "STATUE_BOUNCE",
+      "OVERLAP_REQUIRED"
+    ],
+    "_swarm": {
+      "slot": "ch6-03-bifocal",
+      "round": 1,
+      "builderPitch": "0-wall tri-color CLASH_HEAD_ON + CLASH_PARALLEL Bifocal: K1 (CW) and B1 (CCW) clash parallel on T1 inside the BlueP3 ∩ RedT4_L seam, dropping B1 straight into the Red-only center pupil [2,3] (OPPOSITE_GEL_BRAKE) while K1 rides the opaque column to bounce off R1@[0,4]. 3/3 active, wakeExact=12, minScrapFreedom=3, nm=79, strictCCW, s3Sols=0.",
+      "metrics": {
+        "rawSolutions": 1,
+        "uniqueEffectiveSolutions": 1,
+        "legalSpace": 320,
+        "totalPlacements": 320,
+        "solutionRatio": 0.003125,
+        "ticks": 5,
+        "minTicks": 5,
+        "maxTicks": 5,
+        "nearMissCount": 79,
+        "couplingDepth": 5,
+        "eventsHit": [
+          "OPAQUE_POCKET_WAKE",
+          "CLASH_HEAD_ON",
+          "CLASH_PARALLEL",
+          "STATUE_BOUNCE",
+          "OVERLAP_REQUIRED"
+        ],
+        "opticalRulesFired": [
+          "OPAQUE_POCKET_WAKE",
+          "OPPOSITE_GEL_BRAKE"
+        ],
+        "oppositeGelBrakesCount": 1,
+        "keyholeAblation": {
+          "s3Sols": 0,
+          "pass": true
+        },
+        "ccwAblation": {
+          "cwAllSols": 0,
+          "ccwTurnsPerBlink": [
+            1
+          ],
+          "strictCCW": true
+        },
+        "decorativeWallsCount": 0,
+        "silentChainBlocksCount": 0,
+        "redundantPieces": [],
+        "movedArrowCount": 2,
+        "activeArrowCount": 3,
+        "totalArrowCount": 3,
+        "solveMs": 20.8,
+        "coverageMetrics": {
+          "wakeExactWinSet": 12,
+          "wakeExactLoose": 12,
+          "scrapSoloFreedom": [
+            3,
+            4
+          ],
+          "scrapCondFreedom": [
+            3,
+            4
+          ],
+          "minScrapFreedom": 3,
+          "minScrapCondFreedom": 3,
+          "wokenCount": 2,
+          "totalArrows": 3
+        }
+      },
+      "placementText": "BlueP3@[1,2], RedT4_L@[1,3]",
+      "traceText": "T1:K1:turn(U) B1:turn(U) [OPAQUE_POCKET_WAKE+CLASH_HEAD_ON+CLASH_PARALLEL]; T2:K1->[2,4] B1->[2,3] [OPAQUE_POCKET_WAKE]; T3:K1->[1,4] [OPAQUE_POCKET_WAKE]; T4:K1:turn(R) [OPAQUE_POCKET_WAKE+STATUE_BOUNCE]; T5:K1->[1,5] [OPAQUE_POCKET_WAKE]",
+      "asciiBoard": "0: .   .   .   .   R>  .  \n1: .   .   .   .   .   O  \n2: .   .   .   O   .   .  \n3: .   .   .   B>' <   .  \n4: .   .   .   .   .   .  \n5: .   .   .   .   .   .  ",
+      "verdict": "REJECTED_R2",
+      "criticNotes": "REJECTED IN R2: monoAll=1 (color-blind search finds a monochrome solution), only 2 optical rules vs r1a 4."
+    }
+  },
+  {
+    "id": "ch6-bifocal-r1c",
+    "chapter": 6,
+    "title": "Bifocal",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 6,
+    "cols": 6,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        2,
+        3
+      ],
+      [
+        5,
+        3
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "K1",
+        "r": 3,
+        "c": 4,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "B1",
+        "r": 3,
+        "c": 2,
+        "dir": "R",
+        "turn": "CCW",
+        "color": "blue"
+      },
+      {
+        "id": "B2",
+        "r": 4,
+        "c": 2,
+        "dir": "D",
+        "turn": "CW",
+        "color": "blue"
+      },
+      {
+        "id": "R1",
+        "r": 4,
+        "c": 4,
+        "dir": "L",
+        "turn": "CW",
+        "color": "red"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "BlueP3",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "RedS2",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "Center BlueP3@[3,1]’s lit pupil on B2@[4,2] to keep B2 frozen as a statue while overlapping RedS2@[3,3] to form a 2-cell opaque seam: CCW B1 bounces off K1@[3,4] up onto [2,3], while R1 rebounds off pupil-pinned B2@[4,2], early-frozen B1@[2,3], and shared-gel K1@[3,4] before braking on Blue-only [5,3] (OPPOSITE_GEL_BRAKE).",
+    "expectedTrap": "Shifting BlueP3 so B2@[4,2] is covered wakes B2 and destroys the interior rebound bumper; pulling RedS2 off column 3 breaks the opaque seam needed to carry R1 up to B1.",
+    "requiredEvents": [
+      "OPAQUE_POCKET_WAKE",
+      "SHARED_GEL_STATUE",
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "OVERLAP_REQUIRED"
+    ],
+    "_swarm": {
+      "slot": "ch6-03-bifocal",
+      "round": 1,
+      "builderPitch": "0-wall 7-tick Lit-Pupil Statue Bifocal with classic RedS2 (2x2): BlueP3@[3,1] centers its lit cutout directly over Blue B2@[4,2], pinning B2 frozen as an interior statue while B1 (CCW) and R1 wake through the BlueP3 ∩ RedS2 seam. Fires 3 optical rules + EARLY_FREEZE_STATUE, 4/4 active, wakeExact=7, minScrapFreedom=3, nm=57, strictCCW, s3Sols=0.",
+      "metrics": {
+        "rawSolutions": 1,
+        "uniqueEffectiveSolutions": 1,
+        "legalSpace": 400,
+        "totalPlacements": 400,
+        "solutionRatio": 0.0025,
+        "ticks": 7,
+        "minTicks": 7,
+        "maxTicks": 7,
+        "nearMissCount": 57,
+        "couplingDepth": 5,
+        "eventsHit": [
+          "OPAQUE_POCKET_WAKE",
+          "STATUE_BOUNCE",
+          "EARLY_FREEZE_STATUE",
+          "SHARED_GEL_STATUE",
+          "OVERLAP_REQUIRED"
+        ],
+        "opticalRulesFired": [
+          "OPAQUE_POCKET_WAKE",
+          "SHARED_GEL_STATUE",
+          "OPPOSITE_GEL_BRAKE"
+        ],
+        "oppositeGelBrakesCount": 1,
+        "keyholeAblation": {
+          "s3Sols": 0,
+          "pass": true
+        },
+        "ccwAblation": {
+          "cwAllSols": 0,
+          "ccwTurnsPerBlink": [
+            1
+          ],
+          "strictCCW": true
+        },
+        "decorativeWallsCount": 0,
+        "silentChainBlocksCount": 0,
+        "redundantPieces": [],
+        "movedArrowCount": 2,
+        "activeArrowCount": 4,
+        "totalArrowCount": 4,
+        "solveMs": 28.1,
+        "coverageMetrics": {
+          "wakeExactWinSet": 7,
+          "wakeExactLoose": 7,
+          "scrapSoloFreedom": [
+            3,
+            3
+          ],
+          "scrapCondFreedom": [
+            2,
+            3
+          ],
+          "minScrapFreedom": 3,
+          "minScrapCondFreedom": 2,
+          "wokenCount": 2,
+          "totalArrows": 4
+        }
+      },
+      "placementText": "BlueP3@[3,1], RedS2@[3,3]",
+      "traceText": "T1:B1->[3,3] R1->[4,3]; T2:B1:turn(U) R1:turn(U) [OPAQUE_POCKET_WAKE+STATUE_BOUNCE]; T3:B1->[2,3] R1->[3,3] [OPAQUE_POCKET_WAKE]; T4:R1:turn(R) [STATUE_BOUNCE+EARLY_FREEZE_STATUE]; T5:R1:turn(D) [STATUE_BOUNCE+SHARED_GEL_STATUE]; T6:R1->[4,3]; T7:R1->[5,3]",
+      "asciiBoard": "0: .   .   .   .   .   .  \n1: .   .   .   .   .   .  \n2: .   .   .   O   .   .  \n3: .   .   B>' .   v   .  \n4: .   .   Bv  .   R<  .  \n5: .   .   .   O   .   .  ",
+      "verdict": "RUNNER_UP",
+      "criticNotes": "Strong Runner-Up: 0-wall 6x6 BlueP3+RedS2, 7t, depth=5, nm=57, wake=7, solo=[3,3], monoAll=0, 3 optical rules."
+    }
+  },
+  {
+    "id": "ch6-oculus-r1a",
+    "chapter": 6,
+    "title": "Oculus",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 6,
+    "blinks": 2,
+    "walls": [
+      [
+        2,
+        5
+      ]
+    ],
+    "targets": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        3,
+        1
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "B1",
+        "r": 1,
+        "c": 5,
+        "dir": "L",
+        "turn": "CW",
+        "color": "blue"
+      },
+      {
+        "id": "B2",
+        "r": 0,
+        "c": 1,
+        "dir": "D",
+        "turn": "CW",
+        "color": "blue"
+      },
+      {
+        "id": "B3",
+        "r": 2,
+        "c": 3,
+        "dir": "R",
+        "turn": "CCW",
+        "color": "blue"
+      },
+      {
+        "id": "R1",
+        "r": 2,
+        "c": 0,
+        "dir": "D",
+        "turn": "CW",
+        "color": "red"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "BlueP3",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      }
+    ],
+    "intent": "Move a single BlueP3 keyhole across two Blinks: on Blink 1 (BlueP3@[0,3]), B1 brakes inside lit pupil [1,4] as an early-freeze statue while CCW B3 bounces off wall [2,5] and B1 across to [2,2]; on Blink 2 (BlueP3@[0,0]), B2 brakes inside lit pupil [1,1] while B3 bounces off Red statue R1@[2,0] under the Blue rim (SHARED_GEL_STATUE) onto [3,1].",
+    "expectedTrap": "Trying to solve B2 on Blink 1 leaves B3 stranded on the right half; forgetting R1 stays frozen inside BlueP3’s rim hides the Blink 2 shared-gel rebound onto [3,1].",
+    "requiredEvents": [
+      "SHARED_GEL_STATUE",
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "WALL_BOUNCE",
+      "MULTI_BLINK_REQUIRED"
+    ],
+    "_swarm": {
+      "slot": "ch6-04-oculus",
+      "round": 1,
+      "builderPitch": "Dual-pupil cd=5 BlueP3 Oculus with dualBlinkCCW (b1CwSols=0 & b2CwSols=0) and 100% fresh near-misses! B1 brakes B1 inside pupil [1,4] as an EARLY_FREEZE_STATUE for CCW B3; B2 brakes B2 inside pupil [1,1] while B3 bounces off frozen Red R1@[2,0] (SHARED_GEL_STATUE) to [3,1]. Single-gel optical theorem: with one movable colored P3 and no contrasting gel, SHARED_GEL_STATUE (+ selective color wake/freeze) is the sole engine-possible optical rule (Slot 6.9 Darkroom adds the contrasting strip). 4/4 active, b1AsS3=0 & b2AsS3=0, 0 decWalls.",
+      "metrics": {
+        "rawSolutions": 1,
+        "uniqueEffectiveSolutions": 1,
+        "legalSpace": 144,
+        "totalPlacements": 144,
+        "solutionRatio": 0.006944444444444444,
+        "ticks": 8,
+        "minTicks": 8,
+        "maxTicks": 8,
+        "nearMissCount": 12,
+        "couplingDepth": 5,
+        "eventsHit": [
+          "WALL_BOUNCE",
+          "STATUE_BOUNCE",
+          "EARLY_FREEZE_STATUE",
+          "SHARED_GEL_STATUE",
+          "MULTI_BLINK_REQUIRED"
+        ],
+        "opticalRulesFired": [
+          "SHARED_GEL_STATUE"
+        ],
+        "oppositeGelBrakesCount": 0,
+        "keyholeAblation": {
+          "b1AsS3": 0,
+          "b2AsS3": 0,
+          "pass": true
+        },
+        "ccwAblation": {
+          "cwAllSols": 0,
+          "b1CwSols": 0,
+          "b2CwSols": 0,
+          "ccwTurnsPerBlink": [
+            2,
+            1
+          ],
+          "strictCCW": true,
+          "dualBlinkCCW": true
+        },
+        "decorativeWallsCount": 0,
+        "silentChainBlocksCount": 0,
+        "redundantPieces": [],
+        "movedArrowCount": 3,
+        "activeArrowCount": 4,
+        "totalArrowCount": 4,
+        "solveMs": 3.5,
+        "doubleBlinkMetrics": {
+          "singleBlinkPlacements": 12,
+          "uniqB1": 6,
+          "b1ExactWake": 2,
+          "nmTotal": 12,
+          "freshNearMiss": 12,
+          "freshNearMissRatio": 1,
+          "uniqNmStates": 6,
+          "uniqNmPos": 6,
+          "b1Ticks": 5,
+          "b2Ticks": 3,
+          "b1Events": [
+            "WALL_BOUNCE",
+            "STATUE_BOUNCE",
+            "EARLY_FREEZE_STATUE"
+          ],
+          "b2Events": [
+            "STATUE_BOUNCE",
+            "SHARED_GEL_STATUE"
+          ],
+          "b1Active": true,
+          "b2Active": true
+        }
+      },
+      "placementText": "B1(BlueP3@[0,3]) -> B2(BlueP3@[0,0])",
+      "traceText": "B1:T1:B1->[1,4] B3->[2,4]; B1:T2:B3:turn(U) [WALL_BOUNCE]; B1:T3:B3:turn(L) [STATUE_BOUNCE+EARLY_FREEZE_STATUE]; B1:T4:B3->[2,3]; B1:T5:B3->[2,2]; B2:T1:B2->[1,1] B3->[2,1]; B2:T2:B3:turn(D) [STATUE_BOUNCE+SHARED_GEL_STATUE]; B2:T3:B3->[3,1]",
+      "asciiBoard": "0: .   Bv  .   .   .   .  \n1: .   O   .   .   O   B< \n2: Rv  .   .   B>' .   #  \n3: .   O   .   .   .   .  \n4: .   .   .   .   .   .  ",
+      "verdict": "SELECTED",
+      "promotedId": "ch6-04-oculus",
+      "criticNotes": "SELECTED for Ch. 6.4 (Oculus): 1-wall 5x6 BlueP3, 8t (5+3), depth=5, nm=12 (100% fresh), uniqB1=6, b1Wake=2, b1S3=0 & b2S3=0, dualBlinkCCW (2,1), monoAll=0. Dual-pupil catches + EARLY_FREEZE_STATUE + Red SHARED_GEL_STATUE under the Blue rim."
+    }
+  },
+  {
+    "id": "ch6-oculus-r1b",
+    "chapter": 6,
+    "title": "Oculus",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 6,
+    "blinks": 2,
+    "walls": [],
+    "targets": [
+      [
+        3,
+        1
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "R1",
+        "r": 2,
+        "c": 2,
+        "dir": "R",
+        "turn": "CW",
+        "color": "red"
+      },
+      {
+        "id": "R2",
+        "r": 3,
+        "c": 4,
+        "dir": "U",
+        "turn": "CW",
+        "color": "red"
+      },
+      {
+        "id": "R3",
+        "r": 4,
+        "c": 0,
+        "dir": "R",
+        "turn": "CCW",
+        "color": "red"
+      },
+      {
+        "id": "B1",
+        "r": 4,
+        "c": 2,
+        "dir": "U",
+        "turn": "CW",
+        "color": "blue"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "RedP3",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      }
+    ],
+    "intent": "Zero-wall dual-pupil RedP3 Oculus: on Blink 1 (RedP3@[2,0]), R1 stages to [2,3] while CCW R3 bounces off Blue statue B1@[4,2] under the Red rim (SHARED_GEL_STATUE) straight up into lit pupil [3,1]; on Blink 2 (RedP3@[2,2]), R1 and R2 converge-clash at [2,4] so R1 drops directly into lit pupil [3,3].",
+    "expectedTrap": "Trying to wake R1 and R2 on Blink 1 without first staging R1 to [2,3] misses the convergence clash needed to turn R1 downward into [3,3].",
+    "requiredEvents": [
+      "SHARED_GEL_STATUE",
+      "CLASH_CONVERGE",
+      "STATUE_BOUNCE",
+      "MULTI_BLINK_REQUIRED"
+    ],
+    "_swarm": {
+      "slot": "ch6-04-oculus",
+      "round": 1,
+      "builderPitch": "0-wall 5-tick dual-pupil RedP3 Oculus (both targets sit dead-center inside the B1 & B2 lit pupils!): B1 uses Blue B1@[4,2] as a SHARED_GEL_STATUE to bounce CCW R3 into pupil [3,1]; B2 triggers a crisp CLASH_CONVERGE dropping R1 into pupil [3,3]. Single-gel optical theorem: with one colored P3 and no contrasting gel, SHARED_GEL_STATUE is the sole engine-possible optical rule. cd=4, nm=14, uniqB1=7, fresh=79%, strictCCW, 4/4 active, b1AsS3=0 & b2AsS3=0.",
+      "metrics": {
+        "rawSolutions": 1,
+        "uniqueEffectiveSolutions": 1,
+        "legalSpace": 144,
+        "totalPlacements": 144,
+        "solutionRatio": 0.006944444444444444,
+        "ticks": 5,
+        "minTicks": 5,
+        "maxTicks": 5,
+        "nearMissCount": 14,
+        "couplingDepth": 4,
+        "eventsHit": [
+          "STATUE_BOUNCE",
+          "SHARED_GEL_STATUE",
+          "CLASH_CONVERGE",
+          "MULTI_BLINK_REQUIRED"
+        ],
+        "opticalRulesFired": [
+          "SHARED_GEL_STATUE"
+        ],
+        "oppositeGelBrakesCount": 0,
+        "keyholeAblation": {
+          "b1AsS3": 0,
+          "b2AsS3": 0,
+          "pass": true
+        },
+        "ccwAblation": {
+          "cwAllSols": 0,
+          "b1CwSols": 0,
+          "b2CwSols": 1,
+          "ccwTurnsPerBlink": [
+            1,
+            0
+          ],
+          "strictCCW": true,
+          "dualBlinkCCW": false
+        },
+        "decorativeWallsCount": 0,
+        "silentChainBlocksCount": 0,
+        "redundantPieces": [],
+        "movedArrowCount": 3,
+        "activeArrowCount": 4,
+        "totalArrowCount": 4,
+        "solveMs": 2.3,
+        "doubleBlinkMetrics": {
+          "singleBlinkPlacements": 12,
+          "uniqB1": 7,
+          "b1ExactWake": 1,
+          "nmTotal": 14,
+          "freshNearMiss": 11,
+          "freshNearMissRatio": 0.7857142857142857,
+          "uniqNmStates": 8,
+          "uniqNmPos": 8,
+          "b1Ticks": 3,
+          "b2Ticks": 2,
+          "b1Events": [
+            "STATUE_BOUNCE",
+            "SHARED_GEL_STATUE"
+          ],
+          "b2Events": [
+            "CLASH_CONVERGE"
+          ],
+          "b1Active": true,
+          "b2Active": true
+        }
+      },
+      "placementText": "B1(RedP3@[2,0]) -> B2(RedP3@[2,2])",
+      "traceText": "B1:T1:R1->[2,3] R3->[4,1]; B1:T2:R3:turn(U) [STATUE_BOUNCE+SHARED_GEL_STATUE]; B1:T3:R3->[3,1]; B2:T1:R1:turn(D) R2:turn(R) [CLASH_CONVERGE]; B2:T2:R1->[3,3] R2->[3,5]",
+      "asciiBoard": "0: .   .   .   .   .   .  \n1: .   .   .   .   .   .  \n2: .   .   R>  .   .   .  \n3: .   O   .   O   R^  .  \n4: R>' .   B^  .   .   .  ",
+      "verdict": "RUNNER_UP",
+      "criticNotes": "Runner-Up: 0-wall 5x6 RedP3, 5t (3+2), depth=4, nm=14 (79% fresh), strictCCW only in B1 (b2Cw=1)."
+    }
+  },
+  {
+    "id": "ch6-oculus-r1c",
+    "chapter": 6,
+    "title": "Oculus",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 6,
+    "blinks": 2,
+    "walls": [],
+    "targets": [
+      [
+        2,
+        2
+      ],
+      [
+        4,
+        2
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "R1",
+        "r": 1,
+        "c": 2,
+        "dir": "R",
+        "turn": "CW",
+        "color": "red"
+      },
+      {
+        "id": "R2",
+        "r": 1,
+        "c": 4,
+        "dir": "L",
+        "turn": "CW",
+        "color": "red"
+      },
+      {
+        "id": "R3",
+        "r": 0,
+        "c": 2,
+        "dir": "R",
+        "turn": "CW",
+        "color": "red"
+      },
+      {
+        "id": "K1",
+        "r": 3,
+        "c": 3,
+        "dir": "U",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "RedP3",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      }
+    ],
+    "intent": "Pure-CW zero-wall RedP3 Oculus with Charcoal bumper K1: on Blink 1 (RedP3@[0,2]), R1 and R2 converge-clash at [1,3], then R2 and R3 converge-clash at [0,4], sending R1 down to [3,2] and parking R3 inside lit pupil [1,3]; on Blink 2 (RedP3@[1,1]), R1 finishes on [4,2] while R3 rebounds off Charcoal K1@[3,3] under the Red rim (SHARED_GEL_STATUE) into lit pupil [2,2].",
+    "expectedTrap": "Trying to turn R1 downward without the Blink 1 double convergence fails to position R3 inside [1,3] for the Blink 2 Charcoal-statue rebound.",
+    "requiredEvents": [
+      "SHARED_GEL_STATUE",
+      "CLASH_CONVERGE",
+      "STATUE_BOUNCE",
+      "MULTI_BLINK_REQUIRED"
+    ],
+    "_swarm": {
+      "slot": "ch6-04-oculus",
+      "round": 1,
+      "builderPitch": "0-wall pure-CW RedP3 Oculus with Charcoal K1 statue & double CLASH_CONVERGE in Blink 1! B1 (RedP3@[0,2]) chains two consecutive CLASH_CONVERGE turns to brake R3 inside lit pupil [1,3]; B2 (RedP3@[1,1]) sends R1 to [4,2] while R3 bounces off Charcoal K1@[3,3] under Red rim (SHARED_GEL_STATUE) into lit pupil [2,2]. Single-gel optical theorem: SHARED_GEL_STATUE is the sole engine-possible optical rule under a single colored gel. cd=4, ticks=6(3+3), uniqB1=7, nm=12, fresh=75%, 4/4 active, b1AsS3=0 & b2AsS3=0.",
+      "metrics": {
+        "rawSolutions": 1,
+        "uniqueEffectiveSolutions": 1,
+        "legalSpace": 144,
+        "totalPlacements": 144,
+        "solutionRatio": 0.006944444444444444,
+        "ticks": 6,
+        "minTicks": 6,
+        "maxTicks": 6,
+        "nearMissCount": 12,
+        "couplingDepth": 4,
+        "eventsHit": [
+          "CLASH_CONVERGE",
+          "STATUE_BOUNCE",
+          "SHARED_GEL_STATUE",
+          "MULTI_BLINK_REQUIRED"
+        ],
+        "opticalRulesFired": [
+          "SHARED_GEL_STATUE"
+        ],
+        "oppositeGelBrakesCount": 0,
+        "keyholeAblation": {
+          "b1AsS3": 0,
+          "b2AsS3": 0,
+          "pass": true
+        },
+        "ccwAblation": null,
+        "decorativeWallsCount": 0,
+        "silentChainBlocksCount": 0,
+        "redundantPieces": [],
+        "movedArrowCount": 3,
+        "activeArrowCount": 4,
+        "totalArrowCount": 4,
+        "solveMs": 2.9,
+        "doubleBlinkMetrics": {
+          "singleBlinkPlacements": 12,
+          "uniqB1": 7,
+          "b1ExactWake": 1,
+          "nmTotal": 12,
+          "freshNearMiss": 9,
+          "freshNearMissRatio": 0.75,
+          "uniqNmStates": 11,
+          "uniqNmPos": 11,
+          "b1Ticks": 3,
+          "b2Ticks": 3,
+          "b1Events": [
+            "CLASH_CONVERGE"
+          ],
+          "b2Events": [
+            "STATUE_BOUNCE",
+            "SHARED_GEL_STATUE"
+          ],
+          "b1Active": true,
+          "b2Active": true
+        }
+      },
+      "placementText": "B1(RedP3@[0,2]) -> B2(RedP3@[1,1])",
+      "traceText": "B1:T1:R1:turn(D) R2:turn(U) R3->[0,3] [CLASH_CONVERGE]; B1:T2:R1->[2,2] R2:turn(R) R3:turn(D) [CLASH_CONVERGE]; B1:T3:R1->[3,2] R2->[1,5] R3->[1,3]; B2:T1:R1->[4,2] R3->[2,3]; B2:T2:R3:turn(L) [STATUE_BOUNCE+SHARED_GEL_STATUE]; B2:T3:R3->[2,2]",
+      "asciiBoard": "0: .   .   R>  .   .   .  \n1: .   .   R>  .   R<  .  \n2: .   .   O   .   .   .  \n3: .   .   .   ^   .   .  \n4: .   .   O   .   .   .  ",
+      "verdict": "RUNNER_UP",
+      "criticNotes": "Runner-Up: 0-wall 5x6 pure CW RedP3, 6t (3+3), depth=4, nm=12 (75% fresh), double CLASH_CONVERGE + Charcoal SHARED_GEL_STATUE."
+    }
+  },
+  {
+    "id": "ch6-revolver-r1a",
+    "chapter": 6,
+    "title": "Revolver",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 6,
+    "blinks": 2,
+    "walls": [],
+    "targets": [
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        4,
+        2
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 2,
+        "c": 1,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 3,
+        "c": 2,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "C",
+        "r": 3,
+        "c": 3,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "D",
+        "r": 1,
+        "c": 4,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "P3",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      }
+    ],
+    "intent": "Zero-wall 4-arrow Revolver chamber rotation: on Blink 1 (P3@[1,2]), pre-filled B@[3,2] and C@[3,3] clash head-on—B vacates [3,2] down onto [4,2], C steps up into lit pupil [2,3], and D glides left to [1,1]; on Blink 2 (P3@[0,0]), D stays safely frozen inside lit pupil [1,1] while A rebounds off C@[2,3] straight down to reclaim vacated [3,2].",
+    "expectedTrap": "Leaving pre-filled B frozen on [3,2] blocks [4,2] with no other arrow able to reach column 2’s bottom target; forgetting D must park inside Blink 2’s pupil sends D crashing off-board.",
+    "requiredEvents": [
+      "CLASH_HEAD_ON",
+      "STATUE_BOUNCE",
+      "MULTI_BLINK_REQUIRED"
+    ],
+    "_swarm": {
+      "slot": "ch6-05-revolver",
+      "round": 1,
+      "builderPitch": "0-wall pure-CW 4/4-moving Revolver with true chamber rotation! Pre-filled B@[3,2] and C@[3,3] clash head-on in B1: B vacates [3,2] onto [4,2], C pops into lit pupil [2,3] (target), and D clears to [1,1]; in B2 P3@[0,0] pins D inside lit pupil [1,1] while A bounces off C@[2,3] to reclaim B’s vacated [3,2]. ticks=6(3+3), uniqB1=9, nm=13, fresh=85%, 4/4 moved, b1AsS3=0 & b2AsS3=0.",
+      "metrics": {
+        "rawSolutions": 1,
+        "uniqueEffectiveSolutions": 1,
+        "legalSpace": 144,
+        "totalPlacements": 144,
+        "solutionRatio": 0.006944444444444444,
+        "ticks": 6,
+        "minTicks": 6,
+        "maxTicks": 6,
+        "nearMissCount": 13,
+        "couplingDepth": 3,
+        "eventsHit": [
+          "CLASH_HEAD_ON",
+          "STATUE_BOUNCE",
+          "MULTI_BLINK_REQUIRED"
+        ],
+        "opticalRulesFired": [],
+        "oppositeGelBrakesCount": 0,
+        "keyholeAblation": {
+          "b1AsS3": 0,
+          "b2AsS3": 0,
+          "pass": true
+        },
+        "ccwAblation": null,
+        "decorativeWallsCount": 0,
+        "silentChainBlocksCount": 0,
+        "redundantPieces": [],
+        "movedArrowCount": 4,
+        "activeArrowCount": 4,
+        "totalArrowCount": 4,
+        "solveMs": 4.5,
+        "doubleBlinkMetrics": {
+          "singleBlinkPlacements": 12,
+          "uniqB1": 9,
+          "b1ExactWake": 1,
+          "nmTotal": 13,
+          "freshNearMiss": 11,
+          "freshNearMissRatio": 0.8461538461538461,
+          "uniqNmStates": 11,
+          "uniqNmPos": 11,
+          "b1Ticks": 3,
+          "b2Ticks": 3,
+          "b1Events": [
+            "CLASH_HEAD_ON"
+          ],
+          "b2Events": [
+            "STATUE_BOUNCE"
+          ],
+          "b1Active": true,
+          "b2Active": true
+        },
+        "preFilledTargetsCount": 1,
+        "vacatedTargetsCount": 1
+      },
+      "placementText": "B1(P3@[1,2]) -> B2(P3@[0,0])",
+      "traceText": "B1:T1:B:turn(D) C:turn(U) D->[1,3] [CLASH_HEAD_ON]; B1:T2:B->[4,2] C->[2,3] D->[1,2]; B1:T3:D->[1,1]; B2:T1:A->[2,2]; B2:T2:A:turn(D) [STATUE_BOUNCE]; B2:T3:A->[3,2]",
+      "asciiBoard": "0: .   .   .   .   .   .  \n1: .   .   .   .   <   .  \n2: .   >   .   O   .   .  \n3: .   .   >   <   .   .  \n4: .   .   O   .   .   .  ",
+      "verdict": "SELECTED",
+      "promotedId": "ch6-05-revolver",
+      "criticNotes": "SELECTED for Ch. 6.5 (Revolver): 0-wall 5x6 P3, 4A/3T (all 4 move), 6t (3+3), depth=3, uniqB1=9/12, nm=13 (85% fresh, 11 uniq), b1S3=0 & b2S3=0. True cylinder rotation: B1 head-on clash vacates pre-filled [3,2] while pupil catches C@[2,3]; B2 pupil shields excess D@[1,1] while A reclaims [3,2]."
+    }
+  },
+  {
+    "id": "ch6-revolver-r1b",
+    "chapter": 6,
+    "title": "Revolver",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 6,
+    "blinks": 2,
+    "walls": [
+      [
+        2,
+        0
+      ]
+    ],
+    "targets": [
+      [
+        0,
+        2
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        4,
+        3
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 4,
+        "c": 1,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 2,
+        "c": 2,
+        "dir": "U",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "C",
+        "r": 1,
+        "c": 3,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "D",
+        "r": 4,
+        "c": 0,
+        "dir": "U",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "P3",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      }
+    ],
+    "intent": "4/4-moving Revolver vacate-and-reclaim: on Blink 1 (P3@[2,0]), pre-filled B@[2,2] vacates up to [1,2], A glides onto [4,3], and D bounces off wall [2,0] into lit pupil [3,1]; on Blink 2 (P3@[1,1]), B finishes on [0,2] while C and D converge-clash at [3,3] so C turns left into lit pupil [2,2] to reclaim B’s vacated target.",
+    "expectedTrap": "Keeping pre-filled B pinned on [2,2] leaves [0,2] unreachable; waking C before D stages in pupil [3,1] misses the Blink 2 convergence clash needed to bend C onto [2,2].",
+    "requiredEvents": [
+      "CLASH_CONVERGE",
+      "WALL_BOUNCE",
+      "MULTI_BLINK_REQUIRED"
+    ],
+    "_swarm": {
+      "slot": "ch6-05-revolver",
+      "round": 1,
+      "builderPitch": "4/4-moving Revolver with high near-miss tension (nm=19, uniqB1=8, ticks=6(3+3))! Pre-filled B@[2,2] vacates upward in B1 while A finishes on [4,3] and D wall-bounces into lit pupil [3,1]; in B2 B finishes on [0,2] while C and D converge-clash to drop C straight into lit pupil [2,2], reclaiming B’s vacated target! 0 decWalls, 4/4 moved, b1AsS3=0 & b2AsS3=0.",
+      "metrics": {
+        "rawSolutions": 1,
+        "uniqueEffectiveSolutions": 1,
+        "legalSpace": 144,
+        "totalPlacements": 144,
+        "solutionRatio": 0.006944444444444444,
+        "ticks": 6,
+        "minTicks": 6,
+        "maxTicks": 6,
+        "nearMissCount": 19,
+        "couplingDepth": 3,
+        "eventsHit": [
+          "WALL_BOUNCE",
+          "CLASH_CONVERGE",
+          "MULTI_BLINK_REQUIRED"
+        ],
+        "opticalRulesFired": [],
+        "oppositeGelBrakesCount": 0,
+        "keyholeAblation": {
+          "b1AsS3": 0,
+          "b2AsS3": 0,
+          "pass": true
+        },
+        "ccwAblation": null,
+        "decorativeWallsCount": 0,
+        "silentChainBlocksCount": 0,
+        "redundantPieces": [],
+        "movedArrowCount": 4,
+        "activeArrowCount": 4,
+        "totalArrowCount": 4,
+        "solveMs": 4,
+        "doubleBlinkMetrics": {
+          "singleBlinkPlacements": 12,
+          "uniqB1": 8,
+          "b1ExactWake": 1,
+          "nmTotal": 19,
+          "freshNearMiss": 15,
+          "freshNearMissRatio": 0.7894736842105263,
+          "uniqNmStates": 6,
+          "uniqNmPos": 6,
+          "b1Ticks": 3,
+          "b2Ticks": 3,
+          "b1Events": [
+            "WALL_BOUNCE"
+          ],
+          "b2Events": [
+            "CLASH_CONVERGE"
+          ],
+          "b1Active": true,
+          "b2Active": true
+        },
+        "preFilledTargetsCount": 1,
+        "vacatedTargetsCount": 1
+      },
+      "placementText": "B1(P3@[2,0]) -> B2(P3@[1,1])",
+      "traceText": "B1:T1:A->[4,2] B->[1,2] D->[3,0]; B1:T2:A->[4,3] D:turn(R) [WALL_BOUNCE]; B1:T3:D->[3,1]; B2:T1:B->[0,2] C->[2,3] D->[3,2]; B2:T2:C:turn(L) D:turn(D) [CLASH_CONVERGE]; B2:T3:C->[2,2] D->[4,2]",
+      "asciiBoard": "0: .   .   O   .   .   .  \n1: .   .   .   v   .   .  \n2: #   .   ^   .   .   .  \n3: .   .   .   .   .   .  \n4: ^   >   .   O   .   .  ",
+      "verdict": "RUNNER_UP",
+      "criticNotes": "Strong Runner-Up: 1-wall 5x6 P3, 4A/3T, 6t (3+3), nm=19 (79% fresh), B2 CLASH_CONVERGE drops C into lit pupil [2,2]."
+    }
+  },
+  {
+    "id": "ch6-revolver-r1c",
+    "chapter": 6,
+    "title": "Revolver",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 6,
+    "blinks": 2,
+    "walls": [
+      [
+        2,
+        1
+      ]
+    ],
+    "targets": [
+      [
+        0,
+        2
+      ],
+      [
+        2,
+        3
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 2,
+        "c": 3,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 4,
+        "c": 4,
+        "dir": "U",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "C",
+        "r": 2,
+        "c": 5,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "D",
+        "r": 3,
+        "c": 4,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "P3",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      }
+    ],
+    "intent": "Sliding-pupil cd=4 Revolver: on Blink 1 (P3@[1,3]), pre-filled A@[2,3] vacates left to [2,2] while C and D converge-clash at [3,5]—C brakes inside lit pupil [2,4] while D rebounds off B@[4,4] to [3,2]; on Blink 2 (P3@[1,2]), A bounces off wall [2,1] up onto [0,2] while C steps left into lit pupil [2,3] to reclaim A’s vacated target.",
+    "expectedTrap": "Trying to keep A parked on [2,3] leaves no arrow aligned with wall [2,1] to climb column 2 to [0,2]; shifting P3 left too early misses C & D’s Blink 1 clash.",
+    "requiredEvents": [
+      "CLASH_CONVERGE",
+      "STATUE_BOUNCE",
+      "WALL_BOUNCE",
+      "MULTI_BLINK_REQUIRED"
+    ],
+    "_swarm": {
+      "slot": "ch6-05-revolver",
+      "round": 1,
+      "builderPitch": "cd=4, 100%-fresh-near-miss Revolver! Pre-filled A@[2,3] vacates left in B1 while C & D converge-clash (C brakes in lit pupil [2,4], D bounces off B@[4,4] to [3,2]); in B2 P3@[1,2] shifts 1 cell left so A wall-bounces up onto [0,2] while C steps directly into lit pupil [2,3] to reclaim A’s vacated target! 4/4 active, cd=4, fresh=100%, ticks=7(4+3), nm=13, 0 decWalls, b1AsS3=0 & b2AsS3=0.",
+      "metrics": {
+        "rawSolutions": 1,
+        "uniqueEffectiveSolutions": 1,
+        "legalSpace": 144,
+        "totalPlacements": 144,
+        "solutionRatio": 0.006944444444444444,
+        "ticks": 7,
+        "minTicks": 7,
+        "maxTicks": 7,
+        "nearMissCount": 13,
+        "couplingDepth": 4,
+        "eventsHit": [
+          "CLASH_CONVERGE",
+          "STATUE_BOUNCE",
+          "WALL_BOUNCE",
+          "MULTI_BLINK_REQUIRED"
+        ],
+        "opticalRulesFired": [],
+        "oppositeGelBrakesCount": 0,
+        "keyholeAblation": {
+          "b1AsS3": 0,
+          "b2AsS3": 0,
+          "pass": true
+        },
+        "ccwAblation": null,
+        "decorativeWallsCount": 0,
+        "silentChainBlocksCount": 0,
+        "redundantPieces": [],
+        "movedArrowCount": 3,
+        "activeArrowCount": 4,
+        "totalArrowCount": 4,
+        "solveMs": 2.5,
+        "doubleBlinkMetrics": {
+          "singleBlinkPlacements": 12,
+          "uniqB1": 6,
+          "b1ExactWake": 1,
+          "nmTotal": 13,
+          "freshNearMiss": 13,
+          "freshNearMissRatio": 1,
+          "uniqNmStates": 6,
+          "uniqNmPos": 6,
+          "b1Ticks": 4,
+          "b2Ticks": 3,
+          "b1Events": [
+            "CLASH_CONVERGE",
+            "STATUE_BOUNCE"
+          ],
+          "b2Events": [
+            "WALL_BOUNCE"
+          ],
+          "b1Active": true,
+          "b2Active": true
+        },
+        "preFilledTargetsCount": 1,
+        "vacatedTargetsCount": 1
+      },
+      "placementText": "B1(P3@[1,3]) -> B2(P3@[1,2])",
+      "traceText": "B1:T1:A->[2,2] C:turn(L) D:turn(D) [CLASH_CONVERGE]; B1:T2:C->[2,4] D:turn(L) [STATUE_BOUNCE]; B1:T3:D->[3,3]; B1:T4:D->[3,2]; B2:T1:A:turn(U) C->[2,3] D->[3,1] [WALL_BOUNCE]; B2:T2:A->[1,2]; B2:T3:A->[0,2]",
+      "asciiBoard": "0: .   .   O   .   .   .  \n1: .   .   .   .   .   .  \n2: .   #   .   <   .   v  \n3: .   .   .   .   >   .  \n4: .   .   .   .   ^   .  ",
+      "verdict": "RUNNER_UP",
+      "criticNotes": "Solid Runner-Up: 1-wall 5x6 P3, 4A/2T, 7t (4+3), depth=4, nm=13 (100% fresh)."
+    }
+  },
+  {
+    "id": "ch6-darkroom-r1a",
+    "chapter": 6,
+    "title": "Darkroom",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 2,
+    "walls": [],
+    "targets": [
+      [
+        2,
+        2
+      ],
+      [
+        3,
+        3
+      ],
+      [
+        4,
+        1
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "K1",
+        "r": 4,
+        "c": 2,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "R1",
+        "r": 3,
+        "c": 0,
+        "dir": "U",
+        "turn": "CW",
+        "color": "red"
+      },
+      {
+        "id": "B1",
+        "r": 2,
+        "c": 0,
+        "dir": "U",
+        "turn": "CW",
+        "color": "blue"
+      },
+      {
+        "id": "B2",
+        "r": 4,
+        "c": 3,
+        "dir": "L",
+        "turn": "CW",
+        "color": "blue"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "BlueP3",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "RedH3",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      }
+    ],
+    "intent": "Zero-wall 4-optical-rule Darkroom: on Blink 1 (BlueP3@[2,1], RedH3@[4,2]), K1 wakes in opaque pocket [4,2] and brakes on Blue-only [4,1] (SINGLE_GEL_BRAKE_BLACK) while B2 bounces off early-frozen K1 (SHARED_GEL_STATUE) into lit pupil [3,2]; on Blink 2 (BlueP3@[1,1], RedH3@[3,0]), B2 vacates [3,2] up into lit pupil [2,2] clearing the opaque corridor so R1 rebounds off B1@[2,0] and brakes on Blue-only [3,3] (OPPOSITE_GEL_BRAKE).",
+    "expectedTrap": "Waking R1 on Blink 1 before B2 reaches [3,2] leaves B2 unable to clear row 3; placing RedH3 without overlapping BlueP3 fails to wake K1 or carry R1 across [3,1]–[3,2].",
+    "requiredEvents": [
+      "OPAQUE_POCKET_WAKE",
+      "SINGLE_GEL_BRAKE_BLACK",
+      "SHARED_GEL_STATUE",
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "OVERLAP_REQUIRED",
+      "MULTI_BLINK_REQUIRED"
+    ],
+    "_swarm": {
+      "slot": "ch6-09-darkroom",
+      "round": 1,
+      "builderPitch": "0-wall 4-optical-rule cd=7 Darkroom magnum opus (space=18,225 <= 20,000, fresh=100%, nm=100, uniqB1=13)! Fires ALL 4 optical rules + EARLY_FREEZE_STATUE + vacate corridor: B1 wakes K1 in opaque pocket [4,2] to brake on Blue-only [4,1] while B2 bounces off early-frozen K1 into lit pupil [3,2]; B2 vacates B2 up into lit pupil [2,2] so R1 can bounce off B1@[2,0], cross the vacated opaque pocket [3,1]–[3,2], and brake on Blue-only [3,3] (OPPOSITE_GEL_BRAKE). 4/4 active, b1AsS3=0 & b2AsS3=0.",
+      "metrics": {
+        "rawSolutions": 1,
+        "uniqueEffectiveSolutions": 1,
+        "legalSpace": 18225,
+        "totalPlacements": 18225,
+        "solutionRatio": 0.00005486968449931413,
+        "ticks": 7,
+        "minTicks": 7,
+        "maxTicks": 7,
+        "nearMissCount": 100,
+        "couplingDepth": 7,
+        "eventsHit": [
+          "OPAQUE_POCKET_WAKE",
+          "SINGLE_GEL_BRAKE_BLACK",
+          "STATUE_BOUNCE",
+          "EARLY_FREEZE_STATUE",
+          "SHARED_GEL_STATUE",
+          "OVERLAP_REQUIRED",
+          "MULTI_BLINK_REQUIRED"
+        ],
+        "opticalRulesFired": [
+          "OPAQUE_POCKET_WAKE",
+          "SHARED_GEL_STATUE",
+          "SINGLE_GEL_BRAKE_BLACK",
+          "OPPOSITE_GEL_BRAKE"
+        ],
+        "oppositeGelBrakesCount": 1,
+        "keyholeAblation": {
+          "b1AsS3": 0,
+          "b2AsS3": 0,
+          "pass": true
+        },
+        "ccwAblation": null,
+        "decorativeWallsCount": 0,
+        "silentChainBlocksCount": 0,
+        "redundantPieces": [],
+        "movedArrowCount": 3,
+        "activeArrowCount": 4,
+        "totalArrowCount": 4,
+        "solveMs": 50.9,
+        "doubleBlinkMetrics": {
+          "singleBlinkPlacements": 135,
+          "uniqB1": 13,
+          "b1ExactWake": 6,
+          "nmTotal": 100,
+          "freshNearMiss": 100,
+          "freshNearMissRatio": 1,
+          "uniqNmStates": 9,
+          "uniqNmPos": 9,
+          "b1Ticks": 3,
+          "b2Ticks": 4,
+          "b1Events": [
+            "OPAQUE_POCKET_WAKE",
+            "SINGLE_GEL_BRAKE_BLACK",
+            "STATUE_BOUNCE",
+            "EARLY_FREEZE_STATUE",
+            "SHARED_GEL_STATUE"
+          ],
+          "b2Events": [
+            "STATUE_BOUNCE"
+          ],
+          "b1Active": true,
+          "b2Active": true
+        }
+      },
+      "placementText": "B1(BlueP3@[2,1], RedH3@[4,2]) -> B2(BlueP3@[1,1], RedH3@[3,0])",
+      "traceText": "B1:T1:K1->[4,1] B2->[4,2] [OPAQUE_POCKET_WAKE+SINGLE_GEL_BRAKE_BLACK]; B1:T2:B2:turn(U) [STATUE_BOUNCE+EARLY_FREEZE_STATUE+SHARED_GEL_STATUE]; B1:T3:B2->[3,2]; B2:T1:R1:turn(R) B2->[2,2] [STATUE_BOUNCE]; B2:T2:R1->[3,1]; B2:T3:R1->[3,2]; B2:T4:R1->[3,3]",
+      "asciiBoard": "0: .   .   .   .   .  \n1: .   .   .   .   .  \n2: B^  .   O   .   .  \n3: R^  .   .   O   .  \n4: .   O   <   B<  .  ",
+      "verdict": "SELECTED",
+      "promotedId": "ch6-09-darkroom",
+      "criticNotes": "SELECTED for Ch. 6.9 (Darkroom): 0-wall 5x5 BlueP3+RedH3, |S|=18,225 (52ms), 4A/3T, 7t (3+4), depth=7, ALL 4 optical rules, monoAll=0, b1S3=0 & b2S3=0, uniqB1=13, b1Wake=6, nm=100 (100% fresh). B1 pocket-wakes K1 to brake on Blue-only [4,1] bouncing B2 into lit pupil [3,2]; B2 shifts pupil onto [2,2] so B2 vacates [3,2] for R1 to opposite-gel brake on [3,3]."
+    }
+  },
+  {
+    "id": "ch6-darkroom-r1b",
+    "chapter": 6,
+    "title": "Darkroom",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 2,
+    "walls": [],
+    "targets": [
+      [
+        2,
+        2
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        4,
+        4
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "K1",
+        "r": 3,
+        "c": 0,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "R1",
+        "r": 3,
+        "c": 3,
+        "dir": "D",
+        "turn": "CW",
+        "color": "red"
+      },
+      {
+        "id": "B1",
+        "r": 4,
+        "c": 3,
+        "dir": "U",
+        "turn": "CW",
+        "color": "blue"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "RedP3",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "BlueH3",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      }
+    ],
+    "intent": "Pure tri-color dual-mode pupil Darkroom: on Blink 1 (RedP3@[2,0], BlueH3@[3,0]), BlueH3 spans RedP3’s cutout making pupil [3,1] Blue-only so K1 wakes in opaque [3,0] and immediately brakes on [3,1] (SINGLE_GEL_BRAKE_BLACK); on Blink 2 (RedP3@[1,1], BlueH3@[4,1]), R1 and B1 clash head-on so B1 sails to [4,4] while R1 bounces off K1@[3,1] (SHARED_GEL_STATUE) straight up into lit pupil [2,2].",
+    "expectedTrap": "Trying to clash R1 and B1 on Blink 1 misses K1@[3,1] as the Blink 2 turning statue; forgetting BlueH3 through RedP3’s cutout leaves [3,1] Blue-only (not opaque) hides how K1 brakes after 1 step.",
+    "requiredEvents": [
+      "OPAQUE_POCKET_WAKE",
+      "SINGLE_GEL_BRAKE_BLACK",
+      "SHARED_GEL_STATUE",
+      "CLASH_HEAD_ON",
+      "STATUE_BOUNCE",
+      "OVERLAP_REQUIRED",
+      "MULTI_BLINK_REQUIRED"
+    ],
+    "_swarm": {
+      "slot": "ch6-09-darkroom",
+      "round": 1,
+      "builderPitch": "0-wall minimalist tri-color (K1/R1/B1) 3/3-moving cd=7 Darkroom (space=18,225 <= 20,000, fresh=99%, nm=69) showcasing BOTH optical pupil modes! On B1 BlueH3 bridges across RedP3 turning pupil [3,1] Blue-only so K1 brakes inside the colored pupil (SINGLE_GEL_BRAKE_BLACK, b1AsS3=0); on B2 R1 & B1 CLASH_HEAD_ON so B1 glides to [4,4] while R1 bounces off K1@[3,1] (SHARED_GEL_STATUE) into lit pupil [2,2] (b2AsS3=0)!",
+      "metrics": {
+        "rawSolutions": 1,
+        "uniqueEffectiveSolutions": 1,
+        "legalSpace": 18225,
+        "totalPlacements": 18225,
+        "solutionRatio": 0.00005486968449931413,
+        "ticks": 5,
+        "minTicks": 5,
+        "maxTicks": 5,
+        "nearMissCount": 69,
+        "couplingDepth": 7,
+        "eventsHit": [
+          "OPAQUE_POCKET_WAKE",
+          "SINGLE_GEL_BRAKE_BLACK",
+          "CLASH_HEAD_ON",
+          "STATUE_BOUNCE",
+          "SHARED_GEL_STATUE",
+          "OVERLAP_REQUIRED",
+          "MULTI_BLINK_REQUIRED"
+        ],
+        "opticalRulesFired": [
+          "OPAQUE_POCKET_WAKE",
+          "SHARED_GEL_STATUE",
+          "SINGLE_GEL_BRAKE_BLACK"
+        ],
+        "oppositeGelBrakesCount": 0,
+        "keyholeAblation": {
+          "b1AsS3": 0,
+          "b2AsS3": 0,
+          "pass": true
+        },
+        "ccwAblation": null,
+        "decorativeWallsCount": 0,
+        "silentChainBlocksCount": 0,
+        "redundantPieces": [],
+        "movedArrowCount": 3,
+        "activeArrowCount": 3,
+        "totalArrowCount": 3,
+        "solveMs": 39.4,
+        "doubleBlinkMetrics": {
+          "singleBlinkPlacements": 135,
+          "uniqB1": 9,
+          "b1ExactWake": 2,
+          "nmTotal": 69,
+          "freshNearMiss": 68,
+          "freshNearMissRatio": 0.9855072463768116,
+          "uniqNmStates": 8,
+          "uniqNmPos": 8,
+          "b1Ticks": 1,
+          "b2Ticks": 4,
+          "b1Events": [
+            "OPAQUE_POCKET_WAKE",
+            "SINGLE_GEL_BRAKE_BLACK"
+          ],
+          "b2Events": [
+            "CLASH_HEAD_ON",
+            "STATUE_BOUNCE",
+            "SHARED_GEL_STATUE"
+          ],
+          "b1Active": true,
+          "b2Active": true
+        }
+      },
+      "placementText": "B1(RedP3@[2,0], BlueH3@[3,0]) -> B2(RedP3@[1,1], BlueH3@[4,1])",
+      "traceText": "B1:T1:K1->[3,1] [OPAQUE_POCKET_WAKE+SINGLE_GEL_BRAKE_BLACK]; B2:T1:R1:turn(L) B1:turn(R) [CLASH_HEAD_ON]; B2:T2:R1->[3,2] B1->[4,4]; B2:T3:R1:turn(U) [STATUE_BOUNCE+SHARED_GEL_STATUE]; B2:T4:R1->[2,2]",
+      "asciiBoard": "0: .   .   .   .   .  \n1: .   .   .   .   .  \n2: .   .   O   .   .  \n3: >   O   .   Rv  .  \n4: .   .   .   B^  O  ",
+      "verdict": "REJECTED_R2",
+      "criticNotes": "REJECTED IN R2: 1-tick Blink 1 (b1Ticks=1, scrapB1Free=[2,1]) feels too thin compared to r1a (3+4t)."
+    }
+  },
+  {
+    "id": "ch6-darkroom-r1c",
+    "chapter": 6,
+    "title": "Darkroom",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 2,
+    "walls": [],
+    "targets": [
+      [
+        0,
+        4
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        4,
+        2
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "K1",
+        "r": 2,
+        "c": 4,
+        "dir": "U",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "R1",
+        "r": 3,
+        "c": 3,
+        "dir": "R",
+        "turn": "CW",
+        "color": "red"
+      },
+      {
+        "id": "B1",
+        "r": 0,
+        "c": 3,
+        "dir": "D",
+        "turn": "CW",
+        "color": "blue"
+      },
+      {
+        "id": "R2",
+        "r": 3,
+        "c": 2,
+        "dir": "D",
+        "turn": "CW",
+        "color": "red"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "BlueP3",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "RedV3",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      }
+    ],
+    "intent": "Vertical-strip 4-optical-rule Darkroom: on Blink 1 (BlueP3@[0,2], RedV3@[1,4]), B1 stages inside lit pupil [1,3] while K1 climbs the vertical opaque seam [2,4]→[1,4] to brake on Blue-only [0,4] (SINGLE_GEL_BRAKE_BLACK); on Blink 2 (BlueP3@[1,1], RedV3@[1,2]), RedV3 bisects BlueP3 turning pupil [2,2] Red-only—R2 exits to [4,2] while B1 rebounds off R1@[3,3] (SHARED_GEL_STATUE) into Red-only pupil [2,2] (OPPOSITE_GEL_BRAKE).",
+    "expectedTrap": "Trying to leave [2,2] lit on Blink 2 prevents RedV3 from waking R2@[3,2]; placing BlueP3 without its center on [1,3] on Blink 1 overshoots B1 past R1@[3,3].",
+    "requiredEvents": [
+      "OPAQUE_POCKET_WAKE",
+      "SINGLE_GEL_BRAKE_BLACK",
+      "SHARED_GEL_STATUE",
+      "STATUE_BOUNCE",
+      "OVERLAP_REQUIRED",
+      "MULTI_BLINK_REQUIRED"
+    ],
+    "_swarm": {
+      "slot": "ch6-09-darkroom",
+      "round": 1,
+      "builderPitch": "0-wall vertical-strip (BlueP3 + RedV3) 4-optical-rule cd=6 Darkroom (space=18,225 <= 20,000, fresh=100%, nm=85, uniqB1=12, ticks=5(2+3))! Reversed dual-mode pupil vs r1b: B1 uses lit pupil [1,3] to stage B1 while K1 climbs the vertical opaque seam to Blue-only [0,4]; B2 slices RedV3 vertically through BlueP3’s center turning pupil [2,2] Red-only so B1 rebounds off R1@[3,3] (SHARED_GEL_STATUE) directly into the Red-only pupil (OPPOSITE_GEL_BRAKE)! 4/4 active, b1AsS3=0 & b2AsS3=0.",
+      "metrics": {
+        "rawSolutions": 1,
+        "uniqueEffectiveSolutions": 1,
+        "legalSpace": 18225,
+        "totalPlacements": 18225,
+        "solutionRatio": 0.00005486968449931413,
+        "ticks": 5,
+        "minTicks": 5,
+        "maxTicks": 5,
+        "nearMissCount": 85,
+        "couplingDepth": 6,
+        "eventsHit": [
+          "OPAQUE_POCKET_WAKE",
+          "SINGLE_GEL_BRAKE_BLACK",
+          "STATUE_BOUNCE",
+          "SHARED_GEL_STATUE",
+          "OVERLAP_REQUIRED",
+          "MULTI_BLINK_REQUIRED"
+        ],
+        "opticalRulesFired": [
+          "OPAQUE_POCKET_WAKE",
+          "SHARED_GEL_STATUE",
+          "SINGLE_GEL_BRAKE_BLACK",
+          "OPPOSITE_GEL_BRAKE"
+        ],
+        "oppositeGelBrakesCount": 1,
+        "keyholeAblation": {
+          "b1AsS3": 0,
+          "b2AsS3": 0,
+          "pass": true
+        },
+        "ccwAblation": null,
+        "decorativeWallsCount": 0,
+        "silentChainBlocksCount": 0,
+        "redundantPieces": [],
+        "movedArrowCount": 3,
+        "activeArrowCount": 4,
+        "totalArrowCount": 4,
+        "solveMs": 68.3,
+        "doubleBlinkMetrics": {
+          "singleBlinkPlacements": 135,
+          "uniqB1": 12,
+          "b1ExactWake": 3,
+          "nmTotal": 85,
+          "freshNearMiss": 85,
+          "freshNearMissRatio": 1,
+          "uniqNmStates": 7,
+          "uniqNmPos": 7,
+          "b1Ticks": 2,
+          "b2Ticks": 3,
+          "b1Events": [
+            "OPAQUE_POCKET_WAKE",
+            "SINGLE_GEL_BRAKE_BLACK"
+          ],
+          "b2Events": [
+            "STATUE_BOUNCE",
+            "SHARED_GEL_STATUE"
+          ],
+          "b1Active": true,
+          "b2Active": true
+        }
+      },
+      "placementText": "B1(BlueP3@[0,2], RedV3@[1,4]) -> B2(BlueP3@[1,1], RedV3@[1,2])",
+      "traceText": "B1:T1:K1->[1,4] B1->[1,3] [OPAQUE_POCKET_WAKE]; B1:T2:K1->[0,4] [OPAQUE_POCKET_WAKE+SINGLE_GEL_BRAKE_BLACK]; B2:T1:B1->[2,3] R2->[4,2]; B2:T2:B1:turn(L) [STATUE_BOUNCE+SHARED_GEL_STATUE]; B2:T3:B1->[2,2]",
+      "asciiBoard": "0: .   .   .   Bv  O  \n1: .   .   .   .   .  \n2: .   .   O   .   ^  \n3: .   .   Rv  R>  .  \n4: .   .   O   .   .  ",
+      "verdict": "RUNNER_UP",
+      "criticNotes": "A+ Runner-Up: 0-wall 5x5 BlueP3+RedV3, |S|=18,225 (29ms), 5t (2+3), depth=6, ALL 4 optical rules, monoAll=0, nm=85 (100% fresh)."
+    }
+  },
+  {
+    "id": "ch6-ricochet-r1a",
+    "chapter": 6,
+    "title": "Ricochet",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 6,
+    "cols": 5,
+    "blinks": 2,
+    "walls": [
+      [
+        2,
+        1
+      ]
+    ],
+    "targets": [
+      [
+        0,
+        3
+      ],
+      [
+        3,
+        2
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 4,
+        "c": 2,
+        "dir": "R",
+        "turn": "CCW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 1,
+        "c": 1,
+        "dir": "D",
+        "turn": "CCW",
+        "color": "black"
+      },
+      {
+        "id": "C",
+        "r": 3,
+        "c": 3,
+        "dir": "D",
+        "turn": "CCW",
+        "color": "black"
+      },
+      {
+        "id": "D",
+        "r": 1,
+        "c": 2,
+        "dir": "D",
+        "turn": "CCW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "T4_D",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "Double-excess CCW pinball ricochet: Blink 1 places T4_D@[3,1] to converge-clash A and C into [4,3], turning A CCW up to [2,2] below D; Blink 2 places T4_D@[1,1] so A and D head-on clash while B bounces off wall [2,1], sending A via wall [2,1] onto [3,2] and letting B bounce CCW off early-frozen D@[1,4] onto [0,3].",
+    "expectedTrap": "Waking B and D first without staging A at [2,2] drops D down column 2 with no head-on clash to launch the row-1 slipstream toward [0,3].",
+    "requiredEvents": [
+      "CLASH_CONVERGE",
+      "WALL_BOUNCE",
+      "CLASH_HEAD_ON",
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "MULTI_BLINK_REQUIRED"
+    ],
+    "_swarm": {
+      "slot": "ch6-06-ricochet",
+      "round": 1,
+      "builderPitch": "Pinball double-excess ricochet (6x5, T4_D, 1 load-bearing wall, 4 arrows / 2 targets, depth=6, 7 CCW turns across both Blinks): Blink 1 converge-clashes A and C to stage A below D; Blink 2 triggers simultaneous head-on clash (A+D) + wall bounce (B), bouncing A off wall [2,1] onto [3,2] while B drafts behind D and bounces off early-frozen D onto [0,3].",
+      "metrics": {
+        "rawSolutions": 1,
+        "uniqueEffectiveSolutions": 1,
+        "totalPlacements": 225,
+        "legalSpace": 225,
+        "singleBlinkPlacements": 15,
+        "solutionRatio": 0.004444,
+        "solveMs": 17.8,
+        "ticks": 8,
+        "b1Ticks": 3,
+        "b2Ticks": 5,
+        "uniqB1": 8,
+        "b1ExactWake": 1,
+        "nearMissCount": 19,
+        "freshNearMiss": 16,
+        "freshNearMissRatio": 0.8421,
+        "couplingDepth": 6,
+        "b1Events": [
+          "CLASH_CONVERGE"
+        ],
+        "b2Events": [
+          "WALL_BOUNCE",
+          "CLASH_HEAD_ON",
+          "STATUE_BOUNCE",
+          "EARLY_FREEZE_STATUE"
+        ],
+        "eventsHit": [
+          "CLASH_CONVERGE",
+          "WALL_BOUNCE",
+          "CLASH_HEAD_ON",
+          "STATUE_BOUNCE",
+          "EARLY_FREEZE_STATUE",
+          "MULTI_BLINK_REQUIRED"
+        ],
+        "opticalRulesFired": [],
+        "oppositeGelBrakeCount": 0,
+        "strictCCW": true,
+        "dualBlinkCCW": true,
+        "ccwTurnsPerBlink": [
+          2,
+          5
+        ],
+        "decorativeWalls": 0,
+        "silentChainBlocks": 0,
+        "redundantPieces": []
+      },
+      "placementText": "B1(T4_D@[3,1]) -> B2(T4_D@[1,1])",
+      "traceText": "B1:T1:A:turn(U) C:turn(R) [CLASH_CONVERGE]; B1:T2:A->[3,2] C->[3,4]; B1:T3:A->[2,2]; B2:T1:A:turn(L) B:turn(R) D:turn(R) [WALL_BOUNCE+CLASH_HEAD_ON]; B2:T2:A:turn(D) B->[1,2] D->[1,3] [WALL_BOUNCE]; B2:T3:A->[3,2] B->[1,3] D->[1,4]; B2:T4:B:turn(U) [STATUE_BOUNCE+EARLY_FREEZE_STATUE]; B2:T5:B->[0,3]",
+      "asciiBoard": "0: .   .   .   O   .  \n1: .   v'  v'  .   .  \n2: .   #   .   .   .  \n3: .   .   O   v'  .  \n4: .   .   >'  .   .  \n5: .   .   .   .   .  ",
+      "verdict": "SELECTED",
+      "promotedId": "ch6-06-ricochet",
+      "criticNotes": "SELECTED for Ch. 6.6 (Ricochet): 1-wall 6x5 T4_D, 4A/2T (all 4 CCW), 8t (3+5), depth=6, uniqB1=8, nm=19 (84% fresh, 11 uniq), dualBlinkCCW (2,5). B1 CLASH_CONVERGE -> B2 CLASH_HEAD_ON + WALL_BOUNCE 180-deg flip + slipstream EARLY_FREEZE_STATUE."
+    }
+  },
+  {
+    "id": "ch6-ricochet-r1b",
+    "chapter": 6,
+    "title": "Ricochet",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 6,
+    "cols": 5,
+    "blinks": 2,
+    "walls": [],
+    "targets": [
+      [
+        3,
+        0
+      ],
+      [
+        5,
+        1
+      ],
+      [
+        5,
+        3
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 3,
+        "c": 3,
+        "dir": "U",
+        "turn": "CCW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 4,
+        "c": 3,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "C",
+        "r": 2,
+        "c": 3,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "D",
+        "r": 3,
+        "c": 1,
+        "dir": "L",
+        "turn": "CCW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "T4_R",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      }
+    ],
+    "intent": "Wall-free dual-CCW relay with excess arrow C: Blink 1 places T4_R@[2,3] to drop B onto [5,3] while A (CCW) and C (CW) clash head-on parallel and march left to [3,2] and [2,2]; Blink 2 places T4_R@[2,1] so D freezes early on [3,0] as a statue, bouncing trailing A CCW down column 1 onto [5,1].",
+    "expectedTrap": "Moving D onto [3,0] on Blink 1 leaves no way to stage A into row 3 without waking C into column 1 or letting A overshoot.",
+    "requiredEvents": [
+      "CLASH_HEAD_ON",
+      "CLASH_PARALLEL",
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "MULTI_BLINK_REQUIRED"
+    ],
+    "_swarm": {
+      "slot": "ch6-06-ricochet",
+      "round": 1,
+      "builderPitch": "Wall-free parallel-clash relay (6x5, T4_R, 0 walls, 4 arrows / 3 targets, depth=5, 100% fresh near-misses, dual-essential CCW): Blink 1 stages a CW-vs-CCW parallel clash between A and C while B claims [5,3]; Blink 2 runs A in slipstream behind D, bouncing A CCW off early-frozen D@[3,0] down to [5,1].",
+      "metrics": {
+        "rawSolutions": 1,
+        "uniqueEffectiveSolutions": 1,
+        "totalPlacements": 256,
+        "legalSpace": 256,
+        "singleBlinkPlacements": 16,
+        "solutionRatio": 0.003906,
+        "solveMs": 3.4,
+        "ticks": 6,
+        "b1Ticks": 2,
+        "b2Ticks": 4,
+        "uniqB1": 7,
+        "b1ExactWake": 1,
+        "nearMissCount": 12,
+        "freshNearMiss": 12,
+        "freshNearMissRatio": 1,
+        "couplingDepth": 5,
+        "b1Events": [
+          "CLASH_HEAD_ON",
+          "CLASH_PARALLEL"
+        ],
+        "b2Events": [
+          "STATUE_BOUNCE",
+          "EARLY_FREEZE_STATUE"
+        ],
+        "eventsHit": [
+          "CLASH_HEAD_ON",
+          "CLASH_PARALLEL",
+          "STATUE_BOUNCE",
+          "EARLY_FREEZE_STATUE",
+          "MULTI_BLINK_REQUIRED"
+        ],
+        "opticalRulesFired": [],
+        "oppositeGelBrakeCount": 0,
+        "strictCCW": true,
+        "dualBlinkCCW": true,
+        "ccwTurnsPerBlink": [
+          1,
+          1
+        ],
+        "decorativeWalls": 0,
+        "silentChainBlocks": 0,
+        "redundantPieces": []
+      },
+      "placementText": "B1(T4_R@[2,3]) -> B2(T4_R@[2,1])",
+      "traceText": "B1:T1:A:turn(L) B->[5,3] C:turn(L) [CLASH_HEAD_ON+CLASH_PARALLEL]; B1:T2:A->[3,2] C->[2,2]; B2:T1:A->[3,1] D->[3,0]; B2:T2:A:turn(D) [STATUE_BOUNCE+EARLY_FREEZE_STATUE]; B2:T3:A->[4,1]; B2:T4:A->[5,1]",
+      "asciiBoard": "0: .   .   .   .   .  \n1: .   .   .   .   .  \n2: .   .   .   v   .  \n3: O   <'  .   ^'  .  \n4: .   .   .   v   .  \n5: .   O   .   O   .  ",
+      "verdict": "RUNNER_UP",
+      "criticNotes": "Strong Runner-Up: 0-wall 6x5 T4_R, 4A/3T, 6t (2+4), depth=5, nm=12 (100% fresh), B1 CLASH_PARALLEL -> B2 EARLY_FREEZE_STATUE."
+    }
+  },
+  {
+    "id": "ch6-ricochet-r1c",
+    "chapter": 6,
+    "title": "Ricochet",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 6,
+    "cols": 5,
+    "blinks": 2,
+    "walls": [],
+    "targets": [
+      [
+        0,
+        2
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 3,
+        "c": 1,
+        "dir": "R",
+        "turn": "CCW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 1,
+        "c": 2,
+        "dir": "U",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "C",
+        "r": 1,
+        "c": 3,
+        "dir": "L",
+        "turn": "CCW",
+        "color": "black"
+      },
+      {
+        "id": "D",
+        "r": 3,
+        "c": 2,
+        "dir": "R",
+        "turn": "CCW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "L3_TL",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
+    ],
+    "intent": "Wall-free 5-tick slipstream-to-converge ricochet: Blink 1 places L3_TL@[3,1] so D freezes early on [3,3] and bounces A CCW up to [2,2]; Blink 2 places L3_TL@[1,2] so B vacates [1,2] onto [0,2] while A and excess arrow C converge-clash into vacated [1,2], deflecting A CCW onto [2,1].",
+    "expectedTrap": "Moving B and C first sends C straight across row 1 with no A staged at [2,2] to create the Blink 2 converge-clash.",
+    "requiredEvents": [
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "CLASH_CONVERGE",
+      "MULTI_BLINK_REQUIRED"
+    ],
+    "_swarm": {
+      "slot": "ch6-06-ricochet",
+      "round": 1,
+      "builderPitch": "Wall-free L3 slipstream-to-converge (6x5, L3_TL, 0 walls, 4 arrows / 3 targets, depth=4, uniqB1=9, nm=19, 100% fresh near-misses, dual-essential CCW): Blink 1 slipstreams A behind D so A bounces CCW off early-frozen D@[3,3] up to [2,2]; Blink 2 vacates B onto [0,2] at the exact tick A and C converge-clash into vacated [1,2], turning A CCW onto [2,1].",
+      "metrics": {
+        "rawSolutions": 1,
+        "uniqueEffectiveSolutions": 1,
+        "totalPlacements": 400,
+        "legalSpace": 400,
+        "singleBlinkPlacements": 20,
+        "solutionRatio": 0.0025,
+        "solveMs": 4.9,
+        "ticks": 5,
+        "b1Ticks": 3,
+        "b2Ticks": 2,
+        "uniqB1": 9,
+        "b1ExactWake": 1,
+        "nearMissCount": 19,
+        "freshNearMiss": 19,
+        "freshNearMissRatio": 1,
+        "couplingDepth": 4,
+        "b1Events": [
+          "STATUE_BOUNCE",
+          "EARLY_FREEZE_STATUE"
+        ],
+        "b2Events": [
+          "CLASH_CONVERGE"
+        ],
+        "eventsHit": [
+          "STATUE_BOUNCE",
+          "EARLY_FREEZE_STATUE",
+          "CLASH_CONVERGE",
+          "MULTI_BLINK_REQUIRED"
+        ],
+        "opticalRulesFired": [],
+        "oppositeGelBrakeCount": 0,
+        "strictCCW": true,
+        "dualBlinkCCW": true,
+        "ccwTurnsPerBlink": [
+          1,
+          2
+        ],
+        "decorativeWalls": 0,
+        "silentChainBlocks": 0,
+        "redundantPieces": []
+      },
+      "placementText": "B1(L3_TL@[3,1]) -> B2(L3_TL@[1,2])",
+      "traceText": "B1:T1:A->[3,2] D->[3,3]; B1:T2:A:turn(U) [STATUE_BOUNCE+EARLY_FREEZE_STATUE]; B1:T3:A->[2,2]; B2:T1:A:turn(L) B->[0,2] C:turn(D) [CLASH_CONVERGE]; B2:T2:A->[2,1] C->[2,3]",
+      "asciiBoard": "0: .   .   O   .   .  \n1: .   .   ^   <'  .  \n2: .   O   .   .   .  \n3: .   >'  >'  O   .  \n4: .   .   .   .   .  \n5: .   .   .   .   .  ",
+      "verdict": "RUNNER_UP",
+      "criticNotes": "A+ Runner-Up: 0-wall 6x5 L3_TL, 4A/3T, 5t (3+2), depth=4, uniqB1=9, nm=19 (100% fresh, 12 uniq), dualBlinkCCW (1,2). B1 slipstream EARLY_FREEZE_STATUE -> B2 vacate-into-CLASH_CONVERGE."
+    }
+  },
+  {
+    "id": "ch6-chroma-r1a",
+    "chapter": 6,
+    "title": "Chroma",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 2,
+    "walls": [
+      [
+        3,
+        2
+      ]
+    ],
+    "targets": [
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        4
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "K1",
+        "r": 2,
+        "c": 2,
+        "dir": "D",
+        "turn": "CCW",
+        "color": "black"
+      },
+      {
+        "id": "R1",
+        "r": 1,
+        "c": 3,
+        "dir": "U",
+        "turn": "CW",
+        "color": "red"
+      },
+      {
+        "id": "B1",
+        "r": 2,
+        "c": 3,
+        "dir": "U",
+        "turn": "CW",
+        "color": "blue"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "RedT4_D",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "BlueT4_L",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "Four-optical-rule dual-CCW crucible: Blink 1 overlaps RedT4_D@[2,0] + BlueT4_L@[1,2] so K1 wakes in opaque pocket [2,2], turns CCW off wall [3,2], and single-gel-brakes on Blue-only [2,3] just vacated by B1 (which shared-gel-bounces off R1 onto [2,4]); Blink 2 shifts to RedT4_D@[1,2] + BlueT4_L@[0,2] so R1 opposite-gel-brakes on Blue-only [0,3] while K1 double-bounces CCW off B1 and early-frozen R1 to [1,1].",
+    "expectedTrap": "Moving R1 onto [0,3] on Blink 1 removes the shared-gel statue B1 needs to reach [2,4], leaving row 2 unsolvable.",
+    "requiredEvents": [
+      "OPAQUE_POCKET_WAKE",
+      "SINGLE_GEL_BRAKE_BLACK",
+      "SHARED_GEL_STATUE",
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "WALL_BOUNCE",
+      "OVERLAP_REQUIRED",
+      "MULTI_BLINK_REQUIRED"
+    ],
+    "_swarm": {
+      "slot": "ch6-07-chroma",
+      "round": 1,
+      "builderPitch": "All-4-optical-rules showcase (5x5, RedT4_D + BlueT4_L, 1 wall, 3 arrows / 3 targets, depth=8, nm=534, 100% fresh, dual-essential CCW from single CCW arrow K1): Blink 1 wakes K1 in opaque pocket [2,2] (CCW wall bounce + single-gel brake on Blue-only [2,3] vacated by B1 after B1 shared-gel-bounces off R1 onto [2,4]); Blink 2 opposite-gel-brakes R1 on Blue-only [0,3] while K1 weaves CCW around B1 and early-frozen R1 to [1,1].",
+      "metrics": {
+        "rawSolutions": 1,
+        "uniqueEffectiveSolutions": 1,
+        "totalPlacements": 20736,
+        "legalSpace": 20736,
+        "singleBlinkPlacements": 144,
+        "solutionRatio": 0.000048,
+        "solveMs": 55.1,
+        "ticks": 7,
+        "b1Ticks": 2,
+        "b2Ticks": 5,
+        "uniqB1": 10,
+        "b1ExactWake": 3,
+        "nearMissCount": 534,
+        "freshNearMiss": 534,
+        "freshNearMissRatio": 1,
+        "couplingDepth": 8,
+        "b1Events": [
+          "OPAQUE_POCKET_WAKE",
+          "WALL_BOUNCE",
+          "STATUE_BOUNCE",
+          "SHARED_GEL_STATUE",
+          "SINGLE_GEL_BRAKE_BLACK"
+        ],
+        "b2Events": [
+          "OPAQUE_POCKET_WAKE",
+          "STATUE_BOUNCE",
+          "EARLY_FREEZE_STATUE"
+        ],
+        "eventsHit": [
+          "OPAQUE_POCKET_WAKE",
+          "WALL_BOUNCE",
+          "STATUE_BOUNCE",
+          "SHARED_GEL_STATUE",
+          "SINGLE_GEL_BRAKE_BLACK",
+          "EARLY_FREEZE_STATUE",
+          "OVERLAP_REQUIRED",
+          "MULTI_BLINK_REQUIRED"
+        ],
+        "opticalRulesFired": [
+          "OPAQUE_POCKET_WAKE",
+          "SHARED_GEL_STATUE",
+          "SINGLE_GEL_BRAKE_BLACK",
+          "OPPOSITE_GEL_BRAKE"
+        ],
+        "oppositeGelBrakeCount": 1,
+        "strictCCW": true,
+        "dualBlinkCCW": true,
+        "ccwTurnsPerBlink": [
+          1,
+          2
+        ],
+        "decorativeWalls": 0,
+        "silentChainBlocks": 0,
+        "redundantPieces": []
+      },
+      "placementText": "B1(RedT4_D@[2,0], BlueT4_L@[1,2]) -> B2(RedT4_D@[1,2], BlueT4_L@[0,2])",
+      "traceText": "B1:T1:K1:turn(R) B1:turn(R) [OPAQUE_POCKET_WAKE+WALL_BOUNCE+STATUE_BOUNCE+SHARED_GEL_STATUE]; B1:T2:K1->[2,3] B1->[2,4] [OPAQUE_POCKET_WAKE+SINGLE_GEL_BRAKE_BLACK]; B2:T1:K1:turn(U) R1->[0,3] [OPAQUE_POCKET_WAKE+STATUE_BOUNCE]; B2:T2:K1->[1,3] [OPAQUE_POCKET_WAKE]; B2:T3:K1:turn(L) [OPAQUE_POCKET_WAKE+STATUE_BOUNCE+EARLY_FREEZE_STATUE]; B2:T4:K1->[1,2] [OPAQUE_POCKET_WAKE]; B2:T5:K1->[1,1] [OPAQUE_POCKET_WAKE]",
+      "asciiBoard": "0: .   .   .   O   .  \n1: .   O   .   R^  .  \n2: .   .   v'  B^  O  \n3: .   .   #   .   .  \n4: .   .   .   .   .  ",
+      "verdict": "RUNNER_UP",
+      "criticNotes": "Strong Runner-Up: 1-wall 5x5 RedT4_D+BlueT4_L, 7t (2+5), depth=8, nm=534 (100% fresh), ALL 4 optical rules, dualBlinkCCW; runner-up due to scrapB1Free=[3,1] and 2t B1."
+    }
+  },
+  {
+    "id": "ch6-chroma-r1b",
+    "chapter": 6,
+    "title": "Chroma",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 2,
+    "walls": [],
+    "targets": [
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        4
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "K1",
+        "r": 1,
+        "c": 1,
+        "dir": "D",
+        "turn": "CCW",
+        "color": "black"
+      },
+      {
+        "id": "R1",
+        "r": 3,
+        "c": 1,
+        "dir": "R",
+        "turn": "CCW",
+        "color": "red"
+      },
+      {
+        "id": "B1",
+        "r": 3,
+        "c": 3,
+        "dir": "U",
+        "turn": "CW",
+        "color": "blue"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "RedT4",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "BlueT4_D",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "Wall-free 3-optical-rule converge puzzle: Blink 1 overlaps RedT4@[1,0] + BlueT4_D@[1,0] so K1 bounces CCW off frozen R1@[3,1] and single-gel-brakes on [2,2]; Blink 2 shifts to RedT4@[2,1] + BlueT4_D@[2,2] to converge-clash K1 and B1 (launching K1 to [1,2] and B1 to [3,4]) so R1 bounces CCW off early-frozen B1 and opposite-gel-brakes under Blue-only [2,3].",
+    "expectedTrap": "Trying to route R1 straight to [2,3] on Blink 1 fails because B1 is not yet parked at [3,4] to turn R1 upward.",
+    "requiredEvents": [
+      "OPAQUE_POCKET_WAKE",
+      "SINGLE_GEL_BRAKE_BLACK",
+      "CLASH_CONVERGE",
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "OVERLAP_REQUIRED",
+      "MULTI_BLINK_REQUIRED"
+    ],
+    "_swarm": {
+      "slot": "ch6-07-chroma",
+      "round": 1,
+      "builderPitch": "Wall-free dual-CCW chromatic converge (5x5, RedT4 + BlueT4_D, 0 walls, 3 arrows / 3 targets, depth=7, b1Wake=9, nm=474, 96% fresh, 3 optical rules): Blink 1 bounces K1 CCW off R1 inside the opaque pocket to single-gel-brake on [2,2]; Blink 2 stages a K1+B1 converge-clash sending K1 to [1,2] and B1 to [3,4], where early-frozen B1 bounces R1 CCW up onto Blue-only [2,3] for an opposite-gel brake.",
+      "metrics": {
+        "rawSolutions": 1,
+        "uniqueEffectiveSolutions": 1,
+        "totalPlacements": 20736,
+        "legalSpace": 20736,
+        "singleBlinkPlacements": 144,
+        "solutionRatio": 0.000048,
+        "solveMs": 59.8,
+        "ticks": 7,
+        "b1Ticks": 3,
+        "b2Ticks": 4,
+        "uniqB1": 13,
+        "b1ExactWake": 9,
+        "nearMissCount": 474,
+        "freshNearMiss": 456,
+        "freshNearMissRatio": 0.962,
+        "couplingDepth": 7,
+        "b1Events": [
+          "OPAQUE_POCKET_WAKE",
+          "STATUE_BOUNCE",
+          "SINGLE_GEL_BRAKE_BLACK"
+        ],
+        "b2Events": [
+          "OPAQUE_POCKET_WAKE",
+          "CLASH_CONVERGE",
+          "STATUE_BOUNCE",
+          "EARLY_FREEZE_STATUE"
+        ],
+        "eventsHit": [
+          "OPAQUE_POCKET_WAKE",
+          "STATUE_BOUNCE",
+          "SINGLE_GEL_BRAKE_BLACK",
+          "CLASH_CONVERGE",
+          "EARLY_FREEZE_STATUE",
+          "OVERLAP_REQUIRED",
+          "MULTI_BLINK_REQUIRED"
+        ],
+        "opticalRulesFired": [
+          "OPAQUE_POCKET_WAKE",
+          "SINGLE_GEL_BRAKE_BLACK",
+          "OPPOSITE_GEL_BRAKE"
+        ],
+        "oppositeGelBrakeCount": 1,
+        "strictCCW": true,
+        "dualBlinkCCW": true,
+        "ccwTurnsPerBlink": [
+          1,
+          2
+        ],
+        "decorativeWalls": 0,
+        "silentChainBlocks": 0,
+        "redundantPieces": []
+      },
+      "placementText": "B1(RedT4@[1,0], BlueT4_D@[1,0]) -> B2(RedT4@[2,1], BlueT4_D@[2,2])",
+      "traceText": "B1:T1:K1->[2,1] [OPAQUE_POCKET_WAKE]; B1:T2:K1:turn(R) [OPAQUE_POCKET_WAKE+STATUE_BOUNCE]; B1:T3:K1->[2,2] [OPAQUE_POCKET_WAKE+SINGLE_GEL_BRAKE_BLACK]; B2:T1:K1:turn(U) R1->[3,2] B1:turn(R) [OPAQUE_POCKET_WAKE+CLASH_CONVERGE]; B2:T2:K1->[1,2] R1->[3,3] B1->[3,4] [OPAQUE_POCKET_WAKE]; B2:T3:R1:turn(U) [STATUE_BOUNCE+EARLY_FREEZE_STATUE]; B2:T4:R1->[2,3]",
+      "asciiBoard": "0: .   .   .   .   .  \n1: .   v'  O   .   .  \n2: .   .   .   O   .  \n3: .   R>' .   B^  O  \n4: .   .   .   .   .  ",
+      "verdict": "SELECTED",
+      "promotedId": "ch6-07-chroma",
+      "criticNotes": "SELECTED for Ch. 6.7 (Chroma): 0-wall 5x5 RedT4+BlueT4_D, 3A/3T, 7t (3+4), depth=7, uniqB1=13, b1Wake=9, scrapB1Free=[3,3], nm=474 (96% fresh), dualBlinkCCW (1,2), 3 optical rules. B1 pocket bounce + SINGLE_GEL_BRAKE_BLACK -> B2 K1+B1 converge-clash ON target [2,3] while R1 bounces off early-frozen B1 into Blue-only [2,3] (OPPOSITE_GEL_BRAKE)."
+    }
+  },
+  {
+    "id": "ch6-chroma-r1c",
+    "chapter": 6,
+    "title": "Chroma",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 2,
+    "walls": [
+      [
+        2,
+        0
+      ]
+    ],
+    "targets": [
+      [
+        1,
+        2
+      ],
+      [
+        4,
+        3
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "K1",
+        "r": 2,
+        "c": 1,
+        "dir": "L",
+        "turn": "CCW",
+        "color": "black"
+      },
+      {
+        "id": "R1",
+        "r": 3,
+        "c": 3,
+        "dir": "L",
+        "turn": "CCW",
+        "color": "red"
+      },
+      {
+        "id": "B1",
+        "r": 4,
+        "c": 1,
+        "dir": "R",
+        "turn": "CW",
+        "color": "blue"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "RedZ4_H",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "BlueL3_TR",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "Excess-arrow Z+L gel optical staging: Blink 1 overlaps RedZ4_H@[2,0] + BlueL3_TR@[2,0] so K1 wakes in the opaque pocket, double-bounces CCW off wall [2,0] and frozen statue B1@[4,1], and single-gel-brakes on Red-only [3,2] facing R1; Blink 2 shifts both gels right to [2,1] so K1 and R1 clash head-on (both CCW) and split anti-parallel to [1,2] and [4,3].",
+    "expectedTrap": "Waking R1 on Blink 1 walks R1 straight left past column 3 with no staged K1 at [3,2] to deflect it down to [4,3].",
+    "requiredEvents": [
+      "OPAQUE_POCKET_WAKE",
+      "SINGLE_GEL_BRAKE_BLACK",
+      "CLASH_HEAD_ON",
+      "STATUE_BOUNCE",
+      "WALL_BOUNCE",
+      "OVERLAP_REQUIRED",
+      "MULTI_BLINK_REQUIRED"
+    ],
+    "_swarm": {
+      "slot": "ch6-07-chroma",
+      "round": 1,
+      "builderPitch": "Excess-arrow CCW-vs-CCW head-on split (5x5, RedZ4_H + BlueL3_TR, 1 wall, 3 arrows / 2 targets, depth=7, b1Wake=6, nm=173, 100% fresh, dual-essential CCW [2,2]): Blink 1 double-bounces K1 CCW off wall [2,0] and static statue B1@[4,1], single-gel-braking on Red-only [3,2] facing R1; Blink 2 overlaps gels over [3,2] so K1 (CCW) and R1 (CCW) head-on clash anti-parallel onto [1,2] and [4,3].",
+      "metrics": {
+        "rawSolutions": 1,
+        "uniqueEffectiveSolutions": 1,
+        "totalPlacements": 36864,
+        "legalSpace": 36864,
+        "singleBlinkPlacements": 192,
+        "solutionRatio": 0.000027,
+        "solveMs": 47.8,
+        "ticks": 7,
+        "b1Ticks": 4,
+        "b2Ticks": 3,
+        "uniqB1": 9,
+        "b1ExactWake": 6,
+        "nearMissCount": 173,
+        "freshNearMiss": 173,
+        "freshNearMissRatio": 1,
+        "couplingDepth": 7,
+        "b1Events": [
+          "OPAQUE_POCKET_WAKE",
+          "WALL_BOUNCE",
+          "STATUE_BOUNCE",
+          "SINGLE_GEL_BRAKE_BLACK"
+        ],
+        "b2Events": [
+          "OPAQUE_POCKET_WAKE",
+          "CLASH_HEAD_ON"
+        ],
+        "eventsHit": [
+          "OPAQUE_POCKET_WAKE",
+          "WALL_BOUNCE",
+          "STATUE_BOUNCE",
+          "SINGLE_GEL_BRAKE_BLACK",
+          "CLASH_HEAD_ON",
+          "OVERLAP_REQUIRED",
+          "MULTI_BLINK_REQUIRED"
+        ],
+        "opticalRulesFired": [
+          "OPAQUE_POCKET_WAKE",
+          "SINGLE_GEL_BRAKE_BLACK"
+        ],
+        "oppositeGelBrakeCount": 0,
+        "strictCCW": true,
+        "dualBlinkCCW": true,
+        "ccwTurnsPerBlink": [
+          2,
+          2
+        ],
+        "decorativeWalls": 0,
+        "silentChainBlocks": 0,
+        "redundantPieces": []
+      },
+      "placementText": "B1(RedZ4_H@[2,0], BlueL3_TR@[2,0]) -> B2(RedZ4_H@[2,1], BlueL3_TR@[2,1])",
+      "traceText": "B1:T1:K1:turn(D) [OPAQUE_POCKET_WAKE+WALL_BOUNCE]; B1:T2:K1->[3,1] [OPAQUE_POCKET_WAKE]; B1:T3:K1:turn(R) [OPAQUE_POCKET_WAKE+STATUE_BOUNCE]; B1:T4:K1->[3,2] [OPAQUE_POCKET_WAKE+SINGLE_GEL_BRAKE_BLACK]; B2:T1:K1:turn(U) R1:turn(D) [OPAQUE_POCKET_WAKE+CLASH_HEAD_ON]; B2:T2:K1->[2,2] R1->[4,3] [OPAQUE_POCKET_WAKE]; B2:T3:K1->[1,2] [OPAQUE_POCKET_WAKE]",
+      "asciiBoard": "0: .   .   .   .   .  \n1: .   .   O   .   .  \n2: #   <'  .   .   .  \n3: .   .   .   R<' .  \n4: .   B>  .   O   .  ",
+      "verdict": "RUNNER_UP",
+      "criticNotes": "Runner-Up: 1-wall 5x5 RedZ4_H+BlueL3_TR, 3A/2T, 7t (4+3), depth=7, b1Wake=6, nm=173 (100% fresh), 2 optical rules."
+    }
+  },
+  {
+    "id": "ch6-parallax-r1a",
+    "chapter": 6,
+    "title": "Parallax",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 2,
+    "walls": [],
+    "targets": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        4
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "R1",
+        "r": 3,
+        "c": 3,
+        "dir": "R",
+        "turn": "CCW",
+        "color": "red"
+      },
+      {
+        "id": "B1",
+        "r": 3,
+        "c": 4,
+        "dir": "L",
+        "turn": "CW",
+        "color": "blue"
+      },
+      {
+        "id": "K1",
+        "r": 0,
+        "c": 3,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "RedT4",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "BlueT4_D",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "Wall-free Pocket-to-Split Parallax with excess statue K1: Blink 1 overlaps RedT4@[2,2] + BlueT4_D@[3,2] to enclose R1 (CCW) and B1 (CW) inside an opaque pocket for a parallel head-on clash turning both upward; Blink 2 splits the gels cleanly (RedT4@[0,2], BlueT4_D@[2,2]) so R1 shared-gel-bounces CCW off K1@[0,3] to [1,1] while Red-only [1,4] opposite-gel-brakes B1 directly onto [1,4].",
+    "expectedTrap": "Leaving the gels overlapped in Blink 2 wakes K1 or sends B1 off the top edge; forgetting Red-only [1,4] brakes B1 hides the pure split-gel finish.",
+    "requiredEvents": [
+      "OPAQUE_POCKET_WAKE",
+      "CLASH_PARALLEL",
+      "CLASH_HEAD_ON",
+      "SHARED_GEL_STATUE",
+      "STATUE_BOUNCE",
+      "OVERLAP_REQUIRED",
+      "MULTI_BLINK_REQUIRED"
+    ],
+    "_swarm": {
+      "slot": "ch6-08-parallax",
+      "round": 1,
+      "builderPitch": "Platonic Pocket-to-Pure-Split Parallax (5x5, RedT4 + BlueT4_D, 0 walls, 3 arrows / 2 targets, depth=7, nm=277, 100% fresh, dual-essential CCW [1,1], 3 optical rules): Blink 1 stacks gels into a 3-cell opaque pocket for a Red(CCW)-vs-Blue(CW) parallel clash turning both UP; Blink 2 completely separates the gels so Red-only simultaneously bounces R1 CCW off shared-gel statue K1 onto [1,1] AND opposite-gel-brakes B1 on [1,4].",
+      "metrics": {
+        "rawSolutions": 1,
+        "uniqueEffectiveSolutions": 1,
+        "totalPlacements": 20736,
+        "legalSpace": 20736,
+        "singleBlinkPlacements": 144,
+        "solutionRatio": 0.000048,
+        "solveMs": 33,
+        "ticks": 6,
+        "b1Ticks": 3,
+        "b2Ticks": 3,
+        "uniqB1": 7,
+        "b1ExactWake": 3,
+        "nearMissCount": 277,
+        "freshNearMiss": 277,
+        "freshNearMissRatio": 1,
+        "couplingDepth": 7,
+        "b1Events": [
+          "OPAQUE_POCKET_WAKE",
+          "CLASH_HEAD_ON",
+          "CLASH_PARALLEL"
+        ],
+        "b2Events": [
+          "STATUE_BOUNCE",
+          "SHARED_GEL_STATUE"
+        ],
+        "eventsHit": [
+          "OPAQUE_POCKET_WAKE",
+          "CLASH_HEAD_ON",
+          "CLASH_PARALLEL",
+          "STATUE_BOUNCE",
+          "SHARED_GEL_STATUE",
+          "OVERLAP_REQUIRED",
+          "MULTI_BLINK_REQUIRED"
+        ],
+        "opticalRulesFired": [
+          "OPAQUE_POCKET_WAKE",
+          "SHARED_GEL_STATUE",
+          "OPPOSITE_GEL_BRAKE"
+        ],
+        "oppositeGelBrakeCount": 1,
+        "strictCCW": true,
+        "dualBlinkCCW": true,
+        "ccwTurnsPerBlink": [
+          1,
+          1
+        ],
+        "decorativeWalls": 0,
+        "silentChainBlocks": 0,
+        "redundantPieces": []
+      },
+      "placementText": "B1(RedT4@[2,2], BlueT4_D@[3,2]) -> B2(RedT4@[0,2], BlueT4_D@[2,2])",
+      "traceText": "B1:T1:R1:turn(U) B1:turn(U) [OPAQUE_POCKET_WAKE+CLASH_HEAD_ON+CLASH_PARALLEL]; B1:T2:R1->[2,3] B1->[2,4] [OPAQUE_POCKET_WAKE]; B1:T3:R1->[1,3]; B2:T1:R1:turn(L) B1->[1,4] [STATUE_BOUNCE+SHARED_GEL_STATUE]; B2:T2:R1->[1,2]; B2:T3:R1->[1,1]",
+      "asciiBoard": "0: .   .   .   v   .  \n1: .   O   .   .   O  \n2: .   .   .   .   .  \n3: .   .   .   R>' B< \n4: .   .   .   .   .  ",
+      "verdict": "RUNNER_UP",
+      "criticNotes": "Strong Runner-Up: 0-wall 5x5 RedT4+BlueT4_D, 6t (3+3), depth=7, nm=277 (100% fresh), 3 optical rules; runner-up due to scrapB1Free=[1,1] and sharing RedT4+BlueT4_D with Chroma."
+    }
+  },
+  {
+    "id": "ch6-parallax-r1b",
+    "chapter": 6,
+    "title": "Parallax",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 2,
+    "walls": [
+      [
+        1,
+        3
+      ]
+    ],
+    "targets": [
+      [
+        3,
+        0
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        4,
+        1
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "K1",
+        "r": 2,
+        "c": 0,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "R1",
+        "r": 2,
+        "c": 1,
+        "dir": "L",
+        "turn": "CCW",
+        "color": "red"
+      },
+      {
+        "id": "B1",
+        "r": 2,
+        "c": 3,
+        "dir": "U",
+        "turn": "CCW",
+        "color": "blue"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "RedT4",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "Blue1x3",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      }
+    ],
+    "intent": "Split-to-Pocket Parallax: Blink 1 separates RedT4@[2,0] and Blue1x3@[2,2] (zero overlap) so R1 bounces CCW off frozen K1@[2,0] down to [4,1] while B1 bounces CCW off wall [1,3] and opposite-gel-brakes on Red-only [2,1] right in front of K1; Blink 2 stacks RedT4@[1,0] + Blue1x3@[2,0] to stage a K1(CW)+B1(CCW) inside-pocket parallel clash turning both down onto [3,0] and [3,1].",
+    "expectedTrap": "Trying to wake K1 on Blink 1 collides with R1 or misses the Red-only [2,1] opposite-gel brake needed to park B1 face-to-face with K1.",
+    "requiredEvents": [
+      "OPAQUE_POCKET_WAKE",
+      "CLASH_PARALLEL",
+      "CLASH_HEAD_ON",
+      "STATUE_BOUNCE",
+      "WALL_BOUNCE",
+      "OVERLAP_REQUIRED",
+      "MULTI_BLINK_REQUIRED"
+    ],
+    "_swarm": {
+      "slot": "ch6-08-parallax",
+      "round": 1,
+      "builderPitch": "Reversed-order Pure-Split-to-Pocket Parallax (5x5, RedT4 + Blue1x3, 1 wall, 3 arrows / 3 targets, depth=7, b1Wake=6, nm=275, 83% fresh, dual-essential CCW [2,1], 25.9ms): Blink 1 completely separates the gels so R1 bounces CCW off K1 onto [4,1] while B1 wall-bounces CCW off [1,3] and opposite-gel-brakes on Red-only [2,1] face-to-face with K1; Blink 2 stacks gels into a 3-cell pocket for K1+B1 parallel clash onto [3,0] and [3,1].",
+      "metrics": {
+        "rawSolutions": 1,
+        "uniqueEffectiveSolutions": 1,
+        "totalPlacements": 32400,
+        "legalSpace": 32400,
+        "singleBlinkPlacements": 180,
+        "solutionRatio": 0.000031,
+        "solveMs": 44.9,
+        "ticks": 5,
+        "b1Ticks": 3,
+        "b2Ticks": 2,
+        "uniqB1": 8,
+        "b1ExactWake": 6,
+        "nearMissCount": 275,
+        "freshNearMiss": 227,
+        "freshNearMissRatio": 0.8255,
+        "couplingDepth": 7,
+        "b1Events": [
+          "STATUE_BOUNCE",
+          "WALL_BOUNCE"
+        ],
+        "b2Events": [
+          "OPAQUE_POCKET_WAKE",
+          "CLASH_HEAD_ON",
+          "CLASH_PARALLEL"
+        ],
+        "eventsHit": [
+          "STATUE_BOUNCE",
+          "WALL_BOUNCE",
+          "OPAQUE_POCKET_WAKE",
+          "CLASH_HEAD_ON",
+          "CLASH_PARALLEL",
+          "OVERLAP_REQUIRED",
+          "MULTI_BLINK_REQUIRED"
+        ],
+        "opticalRulesFired": [
+          "OPAQUE_POCKET_WAKE",
+          "OPPOSITE_GEL_BRAKE"
+        ],
+        "oppositeGelBrakeCount": 1,
+        "strictCCW": true,
+        "dualBlinkCCW": true,
+        "ccwTurnsPerBlink": [
+          2,
+          1
+        ],
+        "decorativeWalls": 0,
+        "silentChainBlocks": 0,
+        "redundantPieces": []
+      },
+      "placementText": "B1(RedT4@[2,0], Blue1x3@[2,2]) -> B2(RedT4@[1,0], Blue1x3@[2,0])",
+      "traceText": "B1:T1:R1:turn(D) B1:turn(L) [STATUE_BOUNCE+WALL_BOUNCE]; B1:T2:R1->[3,1] B1->[2,2]; B1:T3:R1->[4,1] B1->[2,1]; B2:T1:K1:turn(D) B1:turn(D) [OPAQUE_POCKET_WAKE+CLASH_HEAD_ON+CLASH_PARALLEL]; B2:T2:K1->[3,0] B1->[3,1] [OPAQUE_POCKET_WAKE]",
+      "asciiBoard": "0: .   .   .   .   .  \n1: .   .   .   #   .  \n2: >   R<' .   B^' .  \n3: O   O   .   .   .  \n4: .   O   .   .   .  ",
+      "verdict": "SELECTED",
+      "promotedId": "ch6-08-parallax",
+      "criticNotes": "SELECTED for Ch. 6.8 (Parallax): 1-wall 5x5 RedT4+Blue1x3 (distinct from Chroma), 3A/3T, 5t (3+2), depth=7, b1Wake=6, scrapB1Free=[3,2], nm=275 (83% fresh), monoAll=0, dualBlinkCCW (2,1). B1 zero-overlap split gels use Red-only [2,1] as an opposite-gel brake to park B1 nose-to-nose with K1; B2 stacks gels into an opaque pocket for side-by-side CLASH_PARALLEL!"
+    }
+  },
+  {
+    "id": "ch6-parallax-r1c",
+    "chapter": 6,
+    "title": "Parallax",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 2,
+    "walls": [],
+    "targets": [
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        2
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "K1",
+        "r": 1,
+        "c": 1,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "K2",
+        "r": 1,
+        "c": 2,
+        "dir": "L",
+        "turn": "CCW",
+        "color": "black"
+      },
+      {
+        "id": "B1",
+        "r": 3,
+        "c": 2,
+        "dir": "D",
+        "turn": "CW",
+        "color": "blue"
+      },
+      {
+        "id": "R1",
+        "r": 3,
+        "c": 3,
+        "dir": "D",
+        "turn": "CCW",
+        "color": "red"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "RedT4_R",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      },
+      {
+        "id": "Blue2x2",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "Wall-free 4-arrow Parallax with excess arrow R1: Blink 1 stacks RedT4_R@[0,1] + Blue2x2@[0,1] so K1 (CW) and K2 (CCW) clash parallel inside the opaque pocket, turning both down so K1 single-gel-brakes on Red-only [2,1] and K2 parks at [2,2]; Blink 2 shifts both gels to [2,2] so B1 opposite-gel-brakes on Red-only [4,2] while R1 vacates [3,3], letting K2 bounce CCW off early-frozen B1 across row 3 onto [3,4].",
+    "expectedTrap": "Failing to vacate R1 from [3,3] in Blink 2 blocks K2 after its early-freeze bounce off B1@[4,2].",
+    "requiredEvents": [
+      "OPAQUE_POCKET_WAKE",
+      "SINGLE_GEL_BRAKE_BLACK",
+      "CLASH_PARALLEL",
+      "CLASH_HEAD_ON",
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "OVERLAP_REQUIRED",
+      "MULTI_BLINK_REQUIRED"
+    ],
+    "_swarm": {
+      "slot": "ch6-08-parallax",
+      "round": 1,
+      "builderPitch": "Wall-free 8-depth Dual-CCW Pocket-to-Split-Brake Parallax (5x5, RedT4_R + Blue2x2, 0 walls, 4 arrows / 3 targets, depth=8, nm=326, 100% fresh, dual-essential CCW [1,1], 3 optical rules): Blink 1 stages K1(CW)+K2(CCW) inside-pocket parallel clash, single-gel-braking K1 onto [2,1]; Blink 2 opposite-gel-brakes B1 on Red-only [4,2] so trailing K2 bounces CCW off early-frozen B1 onto [3,4].",
+      "metrics": {
+        "rawSolutions": 1,
+        "uniqueEffectiveSolutions": 1,
+        "totalPlacements": 36864,
+        "legalSpace": 36864,
+        "singleBlinkPlacements": 192,
+        "solutionRatio": 0.000027,
+        "solveMs": 51.1,
+        "ticks": 6,
+        "b1Ticks": 2,
+        "b2Ticks": 4,
+        "uniqB1": 10,
+        "b1ExactWake": 2,
+        "nearMissCount": 326,
+        "freshNearMiss": 326,
+        "freshNearMissRatio": 1,
+        "couplingDepth": 8,
+        "b1Events": [
+          "OPAQUE_POCKET_WAKE",
+          "CLASH_HEAD_ON",
+          "CLASH_PARALLEL",
+          "SINGLE_GEL_BRAKE_BLACK"
+        ],
+        "b2Events": [
+          "OPAQUE_POCKET_WAKE",
+          "STATUE_BOUNCE",
+          "EARLY_FREEZE_STATUE"
+        ],
+        "eventsHit": [
+          "OPAQUE_POCKET_WAKE",
+          "CLASH_HEAD_ON",
+          "CLASH_PARALLEL",
+          "SINGLE_GEL_BRAKE_BLACK",
+          "STATUE_BOUNCE",
+          "EARLY_FREEZE_STATUE",
+          "OVERLAP_REQUIRED",
+          "MULTI_BLINK_REQUIRED"
+        ],
+        "opticalRulesFired": [
+          "OPAQUE_POCKET_WAKE",
+          "SINGLE_GEL_BRAKE_BLACK",
+          "OPPOSITE_GEL_BRAKE"
+        ],
+        "oppositeGelBrakeCount": 1,
+        "strictCCW": true,
+        "dualBlinkCCW": true,
+        "ccwTurnsPerBlink": [
+          1,
+          1
+        ],
+        "decorativeWalls": 0,
+        "silentChainBlocks": 0,
+        "redundantPieces": []
+      },
+      "placementText": "B1(RedT4_R@[0,1], Blue2x2@[0,1]) -> B2(RedT4_R@[2,2], Blue2x2@[2,2])",
+      "traceText": "B1:T1:K1:turn(D) K2:turn(D) [OPAQUE_POCKET_WAKE+CLASH_HEAD_ON+CLASH_PARALLEL]; B1:T2:K1->[2,1] K2->[2,2] [OPAQUE_POCKET_WAKE+SINGLE_GEL_BRAKE_BLACK]; B2:T1:K2->[3,2] B1->[4,2] R1->[4,3] [OPAQUE_POCKET_WAKE]; B2:T2:K2:turn(R) [OPAQUE_POCKET_WAKE+STATUE_BOUNCE+EARLY_FREEZE_STATUE]; B2:T3:K2->[3,3] [OPAQUE_POCKET_WAKE]; B2:T4:K2->[3,4] [OPAQUE_POCKET_WAKE]",
+      "asciiBoard": "0: .   .   .   .   .  \n1: .   >   <'  .   .  \n2: .   O   .   .   .  \n3: .   .   Bv  Rv' O  \n4: .   .   O   .   .  ",
+      "verdict": "RUNNER_UP",
+      "criticNotes": "Runner-Up: 0-wall 5x5 RedT4_R+Blue2x2, 4A/3T, 6t (2+4), depth=8, nm=326 (100% fresh), b1Wake=2."
+    }
+  },
+  {
+    "id": "ch6-totality-r1a",
+    "chapter": 6,
+    "title": "Totality",
+    "role": "exam",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 2,
+    "walls": [],
+    "targets": [
+      [
+        1,
+        3
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        3
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "R1",
+        "r": 3,
+        "c": 1,
+        "dir": "D",
+        "turn": "CCW",
+        "color": "red"
+      },
+      {
+        "id": "B1",
+        "r": 4,
+        "c": 1,
+        "dir": "U",
+        "turn": "CW",
+        "color": "blue"
+      },
+      {
+        "id": "K1",
+        "r": 3,
+        "c": 3,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "RedPlus",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "BlueT4",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      }
+    ],
+    "intent": "Grand Crucible Exam (0 walls, 1 arrow per color, 9 causal events): Blink 1 places RedPlus@[1,0] + BlueT4@[3,0] to parallel-clash R1 (CCW) and B1 (CW) rightward, staging R1 at [3,2] and delivering B1 to [4,3]; Blink 2 overlaps RedPlus@[2,2] + BlueT4@[2,1] (safely covering Blue B1@[4,3] under Red-only!) so K1 wakes in the opaque pocket and single-gel-brakes early on Red-only [3,4], turning trailing R1 CCW via early-freeze shared-gel statue bounce up to [1,3].",
+    "expectedTrap": "Trying to avoid touching solved B1@[4,3] in Blink 2 misses that Red-only gel leaves Blue frozen; moving K1 on Blink 1 prevents the Blink 2 vacate train into [3,3].",
+    "requiredEvents": [
+      "OPAQUE_POCKET_WAKE",
+      "SINGLE_GEL_BRAKE_BLACK",
+      "SHARED_GEL_STATUE",
+      "CLASH_PARALLEL",
+      "CLASH_HEAD_ON",
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "OVERLAP_REQUIRED",
+      "MULTI_BLINK_REQUIRED"
+    ],
+    "_swarm": {
+      "slot": "ch6-10-totality",
+      "round": 1,
+      "builderPitch": "Zero-wall 9-depth crown jewel (5x5, RedPlus + BlueT4, 0 walls, 3 arrows K1/R1/B1 for 3 targets, |S|=11.6k, 23ms, ticks=7, depth=9, b1Wake=6, nm=179, 100% fresh, dual-essential CCW [1,1] from single CCW arrow R1, 3 optical rules): Blink 1 clashes R1(CCW)+B1(CW) parallel to park B1 on [4,3] and stage R1 at [3,2]; Blink 2 covers solved B1 safely under Red-only [4,3], wakes K1 in opaque pocket [3,3] to single-gel-brake early on Red-only [3,4], and bounces R1 CCW off early-frozen shared-gel statue K1 up to [1,3].",
+      "metrics": {
+        "rawSolutions": 1,
+        "uniqueEffectiveSolutions": 1,
+        "totalPlacements": 11664,
+        "legalSpace": 11664,
+        "singleBlinkPlacements": 108,
+        "solutionRatio": 0.000086,
+        "solveMs": 39.7,
+        "ticks": 7,
+        "b1Ticks": 3,
+        "b2Ticks": 4,
+        "uniqB1": 13,
+        "b1ExactWake": 6,
+        "nearMissCount": 179,
+        "freshNearMiss": 179,
+        "freshNearMissRatio": 1,
+        "couplingDepth": 9,
+        "b1Events": [
+          "CLASH_HEAD_ON",
+          "CLASH_PARALLEL"
+        ],
+        "b2Events": [
+          "OPAQUE_POCKET_WAKE",
+          "SINGLE_GEL_BRAKE_BLACK",
+          "STATUE_BOUNCE",
+          "EARLY_FREEZE_STATUE",
+          "SHARED_GEL_STATUE"
+        ],
+        "eventsHit": [
+          "CLASH_HEAD_ON",
+          "CLASH_PARALLEL",
+          "OPAQUE_POCKET_WAKE",
+          "SINGLE_GEL_BRAKE_BLACK",
+          "STATUE_BOUNCE",
+          "EARLY_FREEZE_STATUE",
+          "SHARED_GEL_STATUE",
+          "OVERLAP_REQUIRED",
+          "MULTI_BLINK_REQUIRED"
+        ],
+        "opticalRulesFired": [
+          "OPAQUE_POCKET_WAKE",
+          "SHARED_GEL_STATUE",
+          "SINGLE_GEL_BRAKE_BLACK"
+        ],
+        "oppositeGelBrakeCount": 0,
+        "strictCCW": true,
+        "dualBlinkCCW": true,
+        "ccwTurnsPerBlink": [
+          1,
+          1
+        ],
+        "decorativeWalls": 0,
+        "silentChainBlocks": 0,
+        "redundantPieces": []
+      },
+      "placementText": "B1(RedPlus@[1,0], BlueT4@[3,0]) -> B2(RedPlus@[2,2], BlueT4@[2,1])",
+      "traceText": "B1:T1:R1:turn(R) B1:turn(R) [CLASH_HEAD_ON+CLASH_PARALLEL]; B1:T2:R1->[3,2] B1->[4,2]; B1:T3:B1->[4,3]; B2:T1:R1->[3,3] K1->[3,4] [OPAQUE_POCKET_WAKE+SINGLE_GEL_BRAKE_BLACK]; B2:T2:R1:turn(U) [STATUE_BOUNCE+EARLY_FREEZE_STATUE+SHARED_GEL_STATUE]; B2:T3:R1->[2,3]; B2:T4:R1->[1,3]",
+      "asciiBoard": "0: .   .   .   .   .  \n1: .   .   .   O   .  \n2: .   .   .   .   .  \n3: .   Rv' .   >   O  \n4: .   B^  .   O   .  ",
+      "verdict": "RUNNER_UP",
+      "criticNotes": "Hall-of-Fame Runner-Up: 0-wall 5x5 RedPlus+BlueT4, 3A/3T, |S|=11,664 (26ms), 7t (3+4), DEPTH=9, nm=179 (100% fresh), dualBlinkCCW (1,1); runner-up solely because r1b hits ALL 4 optical rules + WALL_BOUNCE + CLASH_CONVERGE + monoAll=0 + uniqB1=23."
+    }
+  },
+  {
+    "id": "ch6-totality-r1b",
+    "chapter": 6,
+    "title": "Totality",
+    "role": "exam",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 2,
+    "walls": [
+      [
+        2,
+        1
+      ]
+    ],
+    "targets": [
+      [
+        0,
+        1
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        4,
+        2
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "K1",
+        "r": 2,
+        "c": 2,
+        "dir": "D",
+        "turn": "CCW",
+        "color": "black"
+      },
+      {
+        "id": "R1",
+        "r": 3,
+        "c": 2,
+        "dir": "U",
+        "turn": "CW",
+        "color": "red"
+      },
+      {
+        "id": "B1",
+        "r": 1,
+        "c": 1,
+        "dir": "D",
+        "turn": "CCW",
+        "color": "blue"
+      },
+      {
+        "id": "B2",
+        "r": 1,
+        "c": 3,
+        "dir": "D",
+        "turn": "CCW",
+        "color": "blue"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "RedPlus",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "BlueT4",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      }
+    ],
+    "intent": "Four-optical-rule Grand Crucible Exam: Blink 1 overlaps RedPlus@[1,2] + BlueT4@[1,1] so K1 bounces CCW off R1@[3,2] and single-gel-brakes on Red-only [2,4]; Blink 2 shifts to RedPlus@[1,1] + BlueT4@[0,1] so B1 bounces CCW off wall [2,1] into a converge-clash with R1 (firing B1 to [0,1]), while excess arrow B2 opposite-gel-brakes early on Red-only [2,3] to serve as the shared-gel statue bouncing R1 down to [4,2].",
+    "expectedTrap": "Forgetting that excess arrow B2 opposite-gel-brakes on Red-only [2,3] hides the only turning post that redirects R1 downward after its converge-clash with B1.",
+    "requiredEvents": [
+      "OPAQUE_POCKET_WAKE",
+      "SINGLE_GEL_BRAKE_BLACK",
+      "SHARED_GEL_STATUE",
+      "CLASH_CONVERGE",
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "WALL_BOUNCE",
+      "OVERLAP_REQUIRED",
+      "MULTI_BLINK_REQUIRED"
+    ],
+    "_swarm": {
+      "slot": "ch6-10-totality",
+      "round": 1,
+      "builderPitch": "All-4-optical-rules 9-depth Crucible Exam (5x5, RedPlus + BlueT4, 1 load-bearing wall, 4 arrows / 3 targets, |S|=11.6k, ticks=8, depth=9, uniqB1=23, b1Wake=6, nm=43, 100% fresh, dual-essential CCW [1,2]): Blink 1 wakes K1 in opaque pocket [2,2] to bounce CCW off R1 and single-gel-brake on Red-only [2,4]; Blink 2 bounces B1 CCW off wall [2,1], opposite-gel-brakes excess arrow B2 on Red-only [2,3], converge-clashes R1+B1 (sending B1 to [0,1]), and bounces R1 off early-frozen shared-gel statue B2@[2,3] down to [4,2].",
+      "metrics": {
+        "rawSolutions": 1,
+        "uniqueEffectiveSolutions": 1,
+        "totalPlacements": 11664,
+        "legalSpace": 11664,
+        "singleBlinkPlacements": 108,
+        "solutionRatio": 0.000086,
+        "solveMs": 71.9,
+        "ticks": 8,
+        "b1Ticks": 3,
+        "b2Ticks": 5,
+        "uniqB1": 23,
+        "b1ExactWake": 6,
+        "nearMissCount": 43,
+        "freshNearMiss": 43,
+        "freshNearMissRatio": 1,
+        "couplingDepth": 9,
+        "b1Events": [
+          "OPAQUE_POCKET_WAKE",
+          "STATUE_BOUNCE",
+          "SINGLE_GEL_BRAKE_BLACK"
+        ],
+        "b2Events": [
+          "WALL_BOUNCE",
+          "CLASH_CONVERGE",
+          "STATUE_BOUNCE",
+          "EARLY_FREEZE_STATUE",
+          "SHARED_GEL_STATUE"
+        ],
+        "eventsHit": [
+          "OPAQUE_POCKET_WAKE",
+          "STATUE_BOUNCE",
+          "SINGLE_GEL_BRAKE_BLACK",
+          "WALL_BOUNCE",
+          "CLASH_CONVERGE",
+          "EARLY_FREEZE_STATUE",
+          "SHARED_GEL_STATUE",
+          "OVERLAP_REQUIRED",
+          "MULTI_BLINK_REQUIRED"
+        ],
+        "opticalRulesFired": [
+          "OPAQUE_POCKET_WAKE",
+          "SHARED_GEL_STATUE",
+          "SINGLE_GEL_BRAKE_BLACK",
+          "OPPOSITE_GEL_BRAKE"
+        ],
+        "oppositeGelBrakeCount": 1,
+        "strictCCW": true,
+        "dualBlinkCCW": true,
+        "ccwTurnsPerBlink": [
+          1,
+          2
+        ],
+        "decorativeWalls": 0,
+        "silentChainBlocks": 0,
+        "redundantPieces": []
+      },
+      "placementText": "B1(RedPlus@[1,2], BlueT4@[1,1]) -> B2(RedPlus@[1,1], BlueT4@[0,1])",
+      "traceText": "B1:T1:K1:turn(R) [OPAQUE_POCKET_WAKE+STATUE_BOUNCE]; B1:T2:K1->[2,3] [OPAQUE_POCKET_WAKE]; B1:T3:K1->[2,4] [OPAQUE_POCKET_WAKE+SINGLE_GEL_BRAKE_BLACK]; B2:T1:R1->[2,2] B1:turn(R) B2->[2,3] [WALL_BOUNCE]; B2:T2:R1:turn(R) B1:turn(U) [CLASH_CONVERGE]; B2:T3:R1:turn(D) B1->[0,1] [STATUE_BOUNCE+EARLY_FREEZE_STATUE+SHARED_GEL_STATUE]; B2:T4:R1->[3,2]; B2:T5:R1->[4,2]",
+      "asciiBoard": "0: .   O   .   .   .  \n1: .   Bv' .   Bv' .  \n2: .   #   v'  .   O  \n3: .   .   R^  .   .  \n4: .   .   O   .   .  ",
+      "verdict": "SELECTED",
+      "promotedId": "ch6-10-totality",
+      "criticNotes": "SELECTED for Ch. 6.10 Grand Crucible Exam (Totality): 1-wall 5x5 RedPlus+BlueT4, 4A/3T, |S|=11,664 (53ms), 8t (3+5), DEPTH=9, ALL 4 optical rules, monoAll=0, dualBlinkCCW (1,2), uniqB1=23, b1Wake=6, nm=43 (100% fresh). Synthesizes every BLINK skill cleanly: B1 pocket CCW statue-bounce + SINGLE_GEL_BRAKE_BLACK -> B2 WALL_BOUNCE + CLASH_CONVERGE + excess B2 opposite-gel brakes into an EARLY_FREEZE+SHARED_GEL_STATUE for R1."
+    }
+  },
+  {
+    "id": "ch6-totality-r1c",
+    "chapter": 6,
+    "title": "Totality",
+    "role": "exam",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 2,
+    "walls": [],
+    "targets": [
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        3,
+        1
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "R1",
+        "r": 3,
+        "c": 2,
+        "dir": "R",
+        "turn": "CCW",
+        "color": "red"
+      },
+      {
+        "id": "B1",
+        "r": 3,
+        "c": 3,
+        "dir": "L",
+        "turn": "CW",
+        "color": "blue"
+      },
+      {
+        "id": "K1",
+        "r": 1,
+        "c": 2,
+        "dir": "U",
+        "turn": "CCW",
+        "color": "black"
+      },
+      {
+        "id": "R2",
+        "r": 1,
+        "c": 0,
+        "dir": "D",
+        "turn": "CCW",
+        "color": "red"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "RedPlus",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "BlueL3",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "Wall-free dual-clash Crucible Exam (b1Wake=12, zero packing): Blink 1 places RedPlus@[2,1] + BlueL3@[2,3] so R1 (CCW) and B1 (CW) parallel-clash upward, lifting B1 to [1,3] while R1 bounces CCW off K1@[1,2] to [2,1]; Blink 2 overlaps RedPlus@[0,0] + BlueL3@[0,2] over K1@[1,2] so K1 single-gel-brakes on Blue-only [0,2] and B1 finishes on [0,3], while staged R1 and excess arrow R2 converge-clash into [2,0], turning R1 CCW onto [3,1] and braking R2 under Blue-only [1,3].",
+    "expectedTrap": "Sending K1 straight up on Blink 1 removes the statue R1 needs to turn left to [2,1], making the Blink 2 R1+R2 converge-clash impossible.",
+    "requiredEvents": [
+      "OPAQUE_POCKET_WAKE",
+      "SINGLE_GEL_BRAKE_BLACK",
+      "CLASH_PARALLEL",
+      "CLASH_HEAD_ON",
+      "CLASH_CONVERGE",
+      "STATUE_BOUNCE",
+      "OVERLAP_REQUIRED",
+      "MULTI_BLINK_REQUIRED"
+    ],
+    "_swarm": {
+      "slot": "ch6-10-totality",
+      "round": 1,
+      "builderPitch": "Dual-clash (Parallel + Converge) wall-free Crucible Exam (5x5, RedPlus + BlueL3, 0 walls, 4 arrows / 3 targets, |S|=20.7k, ticks=8, depth=8, uniqB1=17, b1Wake=12, nm=93, 100% fresh, dual-essential CCW [2,2], 3 optical rules): Blink 1 parallel-clashes R1(CCW)+B1(CW) upward and bounces R1 CCW off K1 to [2,1]; Blink 2 wakes K1 in opaque pocket [1,2] to single-gel-brake on Blue-only [0,2] while B1 takes [0,3], and converge-clashes staged R1 with excess arrow R2 (directing R1 to [3,1] while R2 opposite-gel-brakes on Blue-only [1,3]).",
+      "metrics": {
+        "rawSolutions": 1,
+        "uniqueEffectiveSolutions": 1,
+        "totalPlacements": 20736,
+        "legalSpace": 20736,
+        "singleBlinkPlacements": 144,
+        "solutionRatio": 0.000048,
+        "solveMs": 78.2,
+        "ticks": 8,
+        "b1Ticks": 4,
+        "b2Ticks": 4,
+        "uniqB1": 17,
+        "b1ExactWake": 12,
+        "nearMissCount": 93,
+        "freshNearMiss": 93,
+        "freshNearMissRatio": 1,
+        "couplingDepth": 8,
+        "b1Events": [
+          "CLASH_HEAD_ON",
+          "CLASH_PARALLEL",
+          "STATUE_BOUNCE"
+        ],
+        "b2Events": [
+          "OPAQUE_POCKET_WAKE",
+          "CLASH_CONVERGE",
+          "SINGLE_GEL_BRAKE_BLACK"
+        ],
+        "eventsHit": [
+          "CLASH_HEAD_ON",
+          "CLASH_PARALLEL",
+          "STATUE_BOUNCE",
+          "OPAQUE_POCKET_WAKE",
+          "CLASH_CONVERGE",
+          "SINGLE_GEL_BRAKE_BLACK",
+          "OVERLAP_REQUIRED",
+          "MULTI_BLINK_REQUIRED"
+        ],
+        "opticalRulesFired": [
+          "OPAQUE_POCKET_WAKE",
+          "SINGLE_GEL_BRAKE_BLACK",
+          "OPPOSITE_GEL_BRAKE"
+        ],
+        "oppositeGelBrakeCount": 1,
+        "strictCCW": true,
+        "dualBlinkCCW": true,
+        "ccwTurnsPerBlink": [
+          2,
+          2
+        ],
+        "decorativeWalls": 0,
+        "silentChainBlocks": 0,
+        "redundantPieces": []
+      },
+      "placementText": "B1(RedPlus@[2,1], BlueL3@[2,3]) -> B2(RedPlus@[0,0], BlueL3@[0,2])",
+      "traceText": "B1:T1:R1:turn(U) B1:turn(U) [CLASH_HEAD_ON+CLASH_PARALLEL]; B1:T2:R1->[2,2] B1->[2,3]; B1:T3:R1:turn(L) B1->[1,3] [STATUE_BOUNCE]; B1:T4:R1->[2,1]; B2:T1:R1:turn(D) B1->[0,3] K1->[0,2] R2:turn(R) [OPAQUE_POCKET_WAKE+CLASH_CONVERGE+SINGLE_GEL_BRAKE_BLACK]; B2:T2:R1->[3,1] R2->[1,1]; B2:T3:R2->[1,2]; B2:T4:R2->[1,3]",
+      "asciiBoard": "0: .   .   O   O   .  \n1: Rv' .   ^'  .   .  \n2: .   .   .   .   .  \n3: .   O   R>' B<  .  \n4: .   .   .   .   .  ",
+      "verdict": "RUNNER_UP",
+      "criticNotes": "Hall-of-Fame Runner-Up: 0-wall 5x5 RedPlus+BlueL3, 4A/3T, |S|=20,736 (66ms), 8t (4+4), depth=8, b1Wake=12, uniqB1=17, nm=93 (100% fresh), dualBlinkCCW (2,2)."
+    }
+  },
+  {
+    "id": "ch6-diopter-r3a",
+    "chapter": 6,
+    "title": "Diopter",
+    "role": "exercise",
+    "mode": "switcheroo",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [
+      [
+        1,
+        4
+      ]
+    ],
+    "targets": [
+      [
+        2,
+        3
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "scraps": [
+      {
+        "id": "RedPlus",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          0,
+          1
+        ]
+      },
+      {
+        "id": "BlueT4_L",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          0,
+          2
+        ]
+      }
+    ],
+    "trayArrows": [
+      {
+        "id": "R1",
+        "dir": "L",
+        "turn": "CCW",
+        "color": "red"
+      },
+      {
+        "id": "R2",
+        "dir": "L",
+        "turn": "CCW",
+        "color": "red"
+      },
+      {
+        "id": "R3",
+        "dir": "L",
+        "turn": "CCW",
+        "color": "red"
+      },
+      {
+        "id": "B1",
+        "dir": "R",
+        "turn": "CW",
+        "color": "blue"
+      }
+    ],
+    "intent": "Open 5x5 1-wall Switcheroo Optics × CCW (3+1 identical-arrow ambiguity, maxConsec=1): R1@[0,1], R2@[0,2], R3@[1,3], B1@[1,2] -> pure frozen statue R3 + OPAQUE_POCKET_WAKE + SHARED_GEL_STATUE + OPPOSITE_GEL_BRAKE.",
+    "expectedTrap": "170 near-miss placements trap misassigned identical arrows or miss the pure frozen statue / optical brake.",
+    "requiredEvents": [
+      "CLASH_HEAD_ON",
+      "CLASH_PARALLEL",
+      "EARLY_FREEZE_STATUE",
+      "OPAQUE_POCKET_WAKE",
+      "SHARED_GEL_STATUE",
+      "STATUE_BOUNCE",
+      "WALL_BOUNCE"
+    ],
+    "_swarm": {
+      "slot": "ch6-02-diopter",
+      "round": 3,
+      "builderPitch": "R3 open zero-spin rebuild: 5x5, 1w, 3+1, maxConsec=1, |S|=23940 (471.4ms), depth=7, nm=170, opt=OPAQUE_POCKET_WAKE+SHARED_GEL_STATUE+OPPOSITE_GEL_BRAKE, pureStatue=R3.",
+      "metrics": {
+        "rawSolutions": 1,
+        "uniqueEffectiveSolutions": 1,
+        "totalPlacements": 23940,
+        "solutionRatio": 0.00004177109440267335,
+        "nearMissCount": 170,
+        "couplingDepth": 7,
+        "ticks": 6,
+        "eventsHit": [
+          "OPAQUE_POCKET_WAKE",
+          "STATUE_BOUNCE",
+          "CLASH_HEAD_ON",
+          "CLASH_PARALLEL",
+          "EARLY_FREEZE_STATUE",
+          "SHARED_GEL_STATUE",
+          "WALL_BOUNCE"
+        ],
+        "opticalRulesFired": [
+          "OPAQUE_POCKET_WAKE",
+          "SHARED_GEL_STATUE",
+          "OPPOSITE_GEL_BRAKE"
+        ],
+        "strictCCW": true,
+        "pureFrozenStatues": [
+          "R3"
+        ],
+        "maxConsecTurns": 1,
+        "solveMs": 471.4
+      },
+      "placementText": "R1@[0,1], R2@[0,2], R3@[1,3], B1@[1,2]",
+      "traceText": "T1:R2:turn(D) R3:turn(D) B1:turn(D) [OPAQUE_POCKET_WAKE+STATUE_BOUNCE+CLASH_HEAD_ON+CLASH_PARALLEL]; T2:R2->[1,2] R3->[2,3] B1->[2,2] [OPAQUE_POCKET_WAKE]; T3:R2:turn(R) [STATUE_BOUNCE+EARLY_FREEZE_STATUE+SHARED_GEL_STATUE]; T4:R2->[1,3]; T5:R2:turn(U) [WALL_BOUNCE]; T6:R2->[0,3]",
+      "asciiBoard": "0: .   .   r   B   .  \n1: .   r   X   X   #  \n2: .   .   R   B   .  \n3: .   .   .   .   .  \n4: .   .   .   .   .  ",
+      "verdict": "SELECTED",
+      "promotedId": "ch6-02-diopter",
+      "criticNotes": "SELECTED for Ch. 6.2 (Diopter, R3 breakthrough): Open 1-wall 5x5 RedPlus+BlueT4_L, 3xRed(CCW)+1xBlue(CW), |S|=23,940 (471ms), 6t, depth=7, nm=170, maxConsec=1 (0 spin), monoAll=0. Clockwork meets Aperture: 3 identical Red arrows play 3 distinct roles (lit statue / pocket parallel-clasher / triple-bounce runner) with all 3 targets opposite-gel braked + SHARED_GEL_STATUE!"
+    }
+  },
+  {
+    "id": "ch6-diopter-r3b",
+    "chapter": 6,
+    "title": "Diopter",
+    "role": "exercise",
+    "mode": "switcheroo",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        3,
+        0
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "scraps": [
+      {
+        "id": "Red2x3",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "pinnedAt": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": "Blue3x3",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        "pinnedAt": [
+          0,
+          0
+        ]
+      }
+    ],
+    "trayArrows": [
+      {
+        "id": "K1",
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "K2",
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "R1",
+        "dir": "L",
+        "turn": "CCW",
+        "color": "red"
+      },
+      {
+        "id": "R2",
+        "dir": "L",
+        "turn": "CCW",
+        "color": "red"
+      }
+    ],
+    "intent": "Open 5x5 0-wall Switcheroo Optics × CCW (2+2 identical-arrow ambiguity, maxConsec=1): K1@[2,0], K2@[2,2], R1@[2,1], R2@[4,1] -> pure frozen statue R1 + OPAQUE_POCKET_WAKE + SINGLE_GEL_BRAKE_BLACK.",
+    "expectedTrap": "125 near-miss placements trap misassigned identical arrows or miss the pure frozen statue / optical brake.",
+    "requiredEvents": [
+      "CLASH_HEAD_ON",
+      "CLASH_PARALLEL",
+      "OPAQUE_POCKET_WAKE",
+      "SINGLE_GEL_BRAKE_BLACK",
+      "STATUE_BOUNCE"
+    ],
+    "_swarm": {
+      "slot": "ch6-02-diopter",
+      "round": 3,
+      "builderPitch": "R3 open zero-spin rebuild: 5x5, 0w, 2+2, maxConsec=1, |S|=43890 (801.3ms), depth=5, nm=125, opt=OPAQUE_POCKET_WAKE+SINGLE_GEL_BRAKE_BLACK, pureStatue=R1.",
+      "metrics": {
+        "rawSolutions": 1,
+        "uniqueEffectiveSolutions": 1,
+        "totalPlacements": 43890,
+        "solutionRatio": 0.0000227842333105491,
+        "nearMissCount": 125,
+        "couplingDepth": 5,
+        "ticks": 5,
+        "eventsHit": [
+          "OPAQUE_POCKET_WAKE",
+          "CLASH_HEAD_ON",
+          "CLASH_PARALLEL",
+          "SINGLE_GEL_BRAKE_BLACK",
+          "STATUE_BOUNCE"
+        ],
+        "opticalRulesFired": [
+          "OPAQUE_POCKET_WAKE",
+          "SINGLE_GEL_BRAKE_BLACK"
+        ],
+        "strictCCW": true,
+        "pureFrozenStatues": [
+          "R1"
+        ],
+        "maxConsecTurns": 1,
+        "solveMs": 801.3
+      },
+      "placementText": "K1@[2,0], K2@[2,2], R1@[2,1], R2@[4,1]",
+      "traceText": "T1:K1:turn(D) K2->[2,3] R1:turn(D) [OPAQUE_POCKET_WAKE+CLASH_HEAD_ON+CLASH_PARALLEL]; T2:K1->[3,0] R1->[3,1] [OPAQUE_POCKET_WAKE+SINGLE_GEL_BRAKE_BLACK]; T3:R1:turn(R) [STATUE_BOUNCE]; T4:R1->[3,2]; T5:R1->[3,3]",
+      "asciiBoard": "0: b   b   b   .   .  \n1: b   b   b   .   .  \n2: X   X   X   O   .  \n3: R   r   r   O   .  \n4: .   .   .   .   .  ",
+      "verdict": "RUNNER_UP",
+      "criticNotes": "Strong R3 Runner-Up: 0-wall 5x5 2+2 (2xBlack CW + 2xRed CCW) Red2x3+Blue3x3, 5t, depth=5, nm=125, maxConsec=1, monoAll=0."
+    }
+  },
+  {
+    "id": "ch6-diopter-r3c",
+    "chapter": 6,
+    "title": "Diopter",
+    "role": "exercise",
+    "mode": "switcheroo",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        3,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "scraps": [
+      {
+        "id": "RedT4_L",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          1,
+          3
+        ]
+      },
+      {
+        "id": "BlueT4",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "pinnedAt": [
+          1,
+          2
+        ]
+      }
+    ],
+    "trayArrows": [
+      {
+        "id": "R1",
+        "dir": "U",
+        "turn": "CCW",
+        "color": "red"
+      },
+      {
+        "id": "R2",
+        "dir": "U",
+        "turn": "CCW",
+        "color": "red"
+      },
+      {
+        "id": "B1",
+        "dir": "D",
+        "turn": "CW",
+        "color": "blue"
+      },
+      {
+        "id": "B2",
+        "dir": "D",
+        "turn": "CW",
+        "color": "blue"
+      }
+    ],
+    "intent": "Open 5x5 0-wall Switcheroo Optics × CCW (2+2 identical-arrow ambiguity, maxConsec=1): R1@[2,3], R2@[3,4], B1@[2,1], B2@[2,4] -> pure frozen statue B1 + OPAQUE_POCKET_WAKE + OPPOSITE_GEL_BRAKE.",
+    "expectedTrap": "220 near-miss placements trap misassigned identical arrows or miss the pure frozen statue / optical brake.",
+    "requiredEvents": [
+      "CLASH_HEAD_ON",
+      "CLASH_PARALLEL",
+      "OPAQUE_POCKET_WAKE",
+      "STATUE_BOUNCE"
+    ],
+    "_swarm": {
+      "slot": "ch6-02-diopter",
+      "round": 3,
+      "builderPitch": "R3 open zero-spin rebuild: 5x5, 0w, 2+2, maxConsec=1, |S|=43890 (736.9ms), depth=4, nm=220, opt=OPAQUE_POCKET_WAKE+OPPOSITE_GEL_BRAKE, pureStatue=B1.",
+      "metrics": {
+        "rawSolutions": 1,
+        "uniqueEffectiveSolutions": 1,
+        "totalPlacements": 43890,
+        "solutionRatio": 0.0000227842333105491,
+        "nearMissCount": 220,
+        "couplingDepth": 4,
+        "ticks": 5,
+        "eventsHit": [
+          "OPAQUE_POCKET_WAKE",
+          "CLASH_HEAD_ON",
+          "CLASH_PARALLEL",
+          "STATUE_BOUNCE"
+        ],
+        "opticalRulesFired": [
+          "OPAQUE_POCKET_WAKE",
+          "OPPOSITE_GEL_BRAKE"
+        ],
+        "strictCCW": true,
+        "pureFrozenStatues": [
+          "B1"
+        ],
+        "maxConsecTurns": 1,
+        "solveMs": 736.9
+      },
+      "placementText": "R1@[2,3], R2@[3,4], B1@[2,1], B2@[2,4]",
+      "traceText": "T1:R1->[1,3] R2:turn(L) B2:turn(L) [OPAQUE_POCKET_WAKE+CLASH_HEAD_ON+CLASH_PARALLEL]; T2:R2->[3,3] B2->[2,3]; T3:B2->[2,2]; T4:B2:turn(U) [STATUE_BOUNCE]; T5:B2->[1,2]",
+      "asciiBoard": "0: .   .   .   .   .  \n1: .   .   O   B   r  \n2: .   .   b   X   X  \n3: .   .   .   O   r  \n4: .   .   .   .   .  ",
+      "verdict": "RUNNER_UP",
+      "criticNotes": "Solid R3 Runner-Up: 0-wall 5x5 2+2 RedT4_L+BlueT4, 5t, depth=4, nm=220, maxConsec=1, monoAll=0."
+    }
+  },
+  {
+    "id": "ch6-diopter-r3d",
+    "chapter": 6,
+    "title": "Diopter",
+    "role": "exercise",
+    "mode": "switcheroo",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        3,
+        0
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        2,
+        0
+      ]
+    ],
+    "scraps": [
+      {
+        "id": "RedT4_R",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            0
+          ]
+        ],
+        "pinnedAt": [
+          1,
+          1
+        ]
+      },
+      {
+        "id": "BlueT4_R",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            0
+          ]
+        ],
+        "pinnedAt": [
+          2,
+          1
+        ]
+      }
+    ],
+    "trayArrows": [
+      {
+        "id": "R1",
+        "dir": "U",
+        "turn": "CCW",
+        "color": "red"
+      },
+      {
+        "id": "R2",
+        "dir": "U",
+        "turn": "CCW",
+        "color": "red"
+      },
+      {
+        "id": "B1",
+        "dir": "D",
+        "turn": "CW",
+        "color": "blue"
+      },
+      {
+        "id": "B2",
+        "dir": "D",
+        "turn": "CW",
+        "color": "blue"
+      }
+    ],
+    "intent": "Open 5x5 0-wall Switcheroo Optics × CCW (2+2 identical-arrow ambiguity, maxConsec=1): R1@[2,2], R2@[3,1], B1@[1,2], B2@[2,1] -> pure frozen statue B1 + OPAQUE_POCKET_WAKE + OPPOSITE_GEL_BRAKE.",
+    "expectedTrap": "406 near-miss placements trap misassigned identical arrows or miss the pure frozen statue / optical brake.",
+    "requiredEvents": [
+      "CLASH_HEAD_ON",
+      "CLASH_PARALLEL",
+      "EARLY_FREEZE_STATUE",
+      "OPAQUE_POCKET_WAKE",
+      "STATUE_BOUNCE"
+    ],
+    "_swarm": {
+      "slot": "ch6-02-diopter",
+      "round": 3,
+      "builderPitch": "R3 open zero-spin rebuild: 5x5, 0w, 2+2, maxConsec=1, |S|=43890 (744.8ms), depth=5, nm=406, opt=OPAQUE_POCKET_WAKE+OPPOSITE_GEL_BRAKE, pureStatue=B1.",
+      "metrics": {
+        "rawSolutions": 1,
+        "uniqueEffectiveSolutions": 1,
+        "totalPlacements": 43890,
+        "solutionRatio": 0.0000227842333105491,
+        "nearMissCount": 406,
+        "couplingDepth": 5,
+        "ticks": 5,
+        "eventsHit": [
+          "OPAQUE_POCKET_WAKE",
+          "STATUE_BOUNCE",
+          "CLASH_HEAD_ON",
+          "CLASH_PARALLEL",
+          "EARLY_FREEZE_STATUE"
+        ],
+        "opticalRulesFired": [
+          "OPAQUE_POCKET_WAKE",
+          "OPPOSITE_GEL_BRAKE"
+        ],
+        "strictCCW": true,
+        "pureFrozenStatues": [
+          "B1"
+        ],
+        "maxConsecTurns": 1,
+        "solveMs": 744.8
+      },
+      "placementText": "R1@[2,2], R2@[3,1], B1@[1,2], B2@[2,1]",
+      "traceText": "T1:R1:turn(L) R2:turn(L) B2:turn(L) [OPAQUE_POCKET_WAKE+STATUE_BOUNCE+CLASH_HEAD_ON+CLASH_PARALLEL]; T2:R1->[2,1] R2->[3,0] B2->[2,0] [OPAQUE_POCKET_WAKE]; T3:R1:turn(D) [STATUE_BOUNCE+EARLY_FREEZE_STATUE]; T4:R1->[3,1]; T5:R1->[4,1]",
+      "asciiBoard": "0: .   .   .   .   .  \n1: .   r   .   .   .  \n2: O   X   r   .   .  \n3: O   X   b   .   .  \n4: .   B   .   .   .  ",
+      "verdict": "RUNNER_UP",
+      "criticNotes": "A+ R3 Runner-Up: 0-wall 5x5 2+2 (2xRed CCW + 2xBlue CW) RedT4_R+BlueT4_R, 5t, depth=5, nm=406, maxConsec=1, monoAll=0."
+    }
+  }
+]
