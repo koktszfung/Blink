@@ -1171,6 +1171,114 @@
     ]
   },
   {
+    "id": "ch2-06-offset",
+    "chapter": 2,
+    "title": "Offset",
+    "role": "exercise",
+    "mode": "switcheroo",
+    "rows": 5,
+    "cols": 6,
+    "blinks": 1,
+    "walls": [
+      [
+        4,
+        3
+      ]
+    ],
+    "targets": [
+      [
+        3,
+        2
+      ],
+      [
+        4,
+        5
+      ]
+    ],
+    "scraps": [
+      {
+        "id": "T4",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "pinnedAt": [
+          1,
+          1
+        ]
+      },
+      {
+        "id": "R3x2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          2,
+          3
+        ]
+      }
+    ],
+    "trayArrows": [
+      {
+        "id": "A1",
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "A2",
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "intent": "5x6 head-on swap decoy exercise (wall-turned offset head-on clash on tick 2): place A1@[2,4], A2@[4,4] to trigger WALL_BOUNCE + CLASH_HEAD_ON and claim both targets while resisting 141 1-of-2 decoy placements.",
+    "expectedTrap": "Shifting either arrow by 1 cell turns the head-on swap into a convergence clash or strands one arrow off-target (141 1-of-2 near misses).",
+    "requiredEvents": [
+      "CLASH_HEAD_ON",
+      "WALL_BOUNCE"
+    ]
+  },
+  {
     "id": "ch2-07-bumper",
     "chapter": 2,
     "title": "Bumper",
@@ -2178,6 +2286,110 @@
     ]
   },
   {
+    "id": "ch3-07-hairpin",
+    "chapter": 3,
+    "title": "Hairpin",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 6,
+    "cols": 6,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        2
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 1,
+        "c": 3,
+        "dir": "L",
+        "turn": "CCW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 1,
+        "c": 1,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "C",
+        "r": 2,
+        "c": 2,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "Plus",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "S2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "Zero-wall 6x6 CCW hairpin (Plus@[0,2] overlapped with S2@[2,2]): A(CCW) glides left to bounce off lit B@[1,1] downward while C early-freezes on [4,2], turning A CCW rightward into [3,4].",
+    "expectedTrap": "Non-overlapping placements or shifting Plus off [0,2] miss the double bounce (45 near-misses claim 1 of 2 targets).",
+    "requiredEvents": [
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "OVERLAP_REQUIRED"
+    ]
+  },
+  {
     "id": "ch3-04-double-bounce",
     "chapter": 3,
     "title": "U-Turn",
@@ -2441,25 +2653,21 @@
     "walls": [
       [
         3,
-        3
+        5
       ],
       [
         4,
-        2
+        3
       ]
     ],
     "targets": [
       [
-        0,
-        2
-      ],
-      [
-        0,
+        1,
         4
       ],
       [
         3,
-        1
+        0
       ]
     ],
     "arrows": [
@@ -2481,48 +2689,14 @@
       },
       {
         "id": "C",
-        "r": 2,
-        "c": 5,
+        "r": 4,
+        "c": 2,
         "dir": "U",
         "turn": "CCW",
-        "color": "black"
-      },
-      {
-        "id": "D",
-        "r": 3,
-        "c": 2,
-        "dir": "L",
-        "turn": "CW",
         "color": "black"
       }
     ],
     "scraps": [
-      {
-        "id": "Plus",
-        "kind": "opaque",
-        "shape": [
-          [
-            0,
-            1
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            1,
-            1
-          ],
-          [
-            1,
-            2
-          ],
-          [
-            2,
-            1
-          ]
-        ]
-      },
       {
         "id": "S2",
         "kind": "opaque",
@@ -2544,16 +2718,37 @@
             1
           ]
         ]
+      },
+      {
+        "id": "T4",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
       }
     ],
-    "intent": "Chapter 3 Exam (Plus+S2 symmetric counter-pivots, 0 untaught twists): overlap Plus@[1,1] and S2@[1,3] at [2,3] leaving bystander C@[2,5] lit; CW A@[2,2] and CCW B@[2,3] parallel-clash downward while D@[3,2] early-freezes on [3,1]—then A pivots CW off wall [4,2] and D@[3,1] up to [0,2] while B pivots CCW off wall [3,3] and C@[2,5] up to [0,4].",
-    "expectedTrap": "Covering C@[2,5] breaks B’s upward pivot; placing S2@[2,2] solves A and D (2 of 3) while stranding B at [2,4] (24 near-misses).",
+    "intent": "Compact 2-scrap (S2+T4) 6x6 Ch. 3 Mastery Exam immune to coverage packing (naive=16, wake=54, solo=[3,4]): overlap T4@[2,1] and S2@[2,3] on [3,3] leaving bystander C@[4,2] lit; A(CW) and B(CCW) parallel-clash downward, then A pivots CW left off lit C onto [3,0] while B double-pivots CCW off walls [4,3] and [3,5] up onto [1,4].",
+    "expectedTrap": "16 naive covers and 79 near-misses defeat coverage-packing; waking bystander C@[4,2] breaks A's pivot.",
     "requiredEvents": [
       "CLASH_HEAD_ON",
       "CLASH_PARALLEL",
       "WALL_BOUNCE",
       "STATUE_BOUNCE",
-      "EARLY_FREEZE_STATUE",
       "OVERLAP_REQUIRED"
     ]
   },
@@ -4017,6 +4212,88 @@
     ]
   },
   {
+    "id": "ch5-11-turnstile",
+    "chapter": 5,
+    "title": "Turnstile",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 6,
+    "blinks": 2,
+    "walls": [],
+    "targets": [
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 2,
+        "c": 2,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 3,
+        "c": 1,
+        "dir": "U",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "C",
+        "r": 1,
+        "c": 3,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "S2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "3-arrow musical chairs with Blink 1 converge clash (0 walls, 1 square): on Blink 1, S2@[2,1] converge-clashes pre-solved A with B, sending A up to [1,2] and B right to [3,3]; on Blink 2, S2@[1,3] drops C to bounce off B@[3,3] into A's vacated [2,2].",
+    "expectedTrap": "Moving C first drops C straight past row 2 with no statue at [3,3]; leaving A on [2,2] leaves [1,2] unreachable.",
+    "requiredEvents": [
+      "CLASH_CONVERGE",
+      "STATUE_BOUNCE",
+      "MULTI_BLINK_REQUIRED"
+    ]
+  },
+  {
     "id": "ch5-09-carousel",
     "chapter": 5,
     "title": "Carousel",
@@ -4312,6 +4589,1164 @@
       "OPAQUE_POCKET_WAKE",
       "CLASH_CONVERGE",
       "CLASH_HEAD_ON",
+      "WALL_BOUNCE",
+      "OVERLAP_REQUIRED",
+      "MULTI_BLINK_REQUIRED"
+    ]
+  },
+  {
+    "id": "ch6-01-refract",
+    "chapter": 6,
+    "title": "Refract",
+    "role": "exercise",
+    "mode": "switcheroo",
+    "rows": 5,
+    "cols": 6,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        4,
+        3
+      ]
+    ],
+    "scraps": [
+      {
+        "id": "Red3x2",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          1,
+          2
+        ]
+      },
+      {
+        "id": "BluePlus",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          0,
+          2
+        ]
+      }
+    ],
+    "trayArrows": [
+      {
+        "id": "K1",
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "K2",
+        "dir": "L",
+        "turn": "CCW",
+        "color": "black"
+      },
+      {
+        "id": "R1",
+        "dir": "U",
+        "turn": "CCW",
+        "color": "red"
+      }
+    ],
+    "intent": "0-wall 5x6 Switcheroo Optics x CCW (Red3x2 + BluePlus): K1@[1,2] and K2@[1,3] parallel-clash down in the opaque pocket while R1@[3,3] climbs into [2,3]; on T2 K1 brakes on Red-only [2,2] as K2 and R1 clash head-on again; on T3 K2 brakes on Blue-only [1,4] while R1 bounces CCW off early-frozen K1 (SHARED_GEL_STATUE) back down to [4,3].",
+    "expectedTrap": "50 near-misses trap single-clash placements or miss the double SINGLE_GEL_BRAKE_BLACK.",
+    "requiredEvents": [
+      "OPAQUE_POCKET_WAKE",
+      "CLASH_HEAD_ON",
+      "CLASH_PARALLEL",
+      "SINGLE_GEL_BRAKE_BLACK",
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "SHARED_GEL_STATUE"
+    ]
+  },
+  {
+    "id": "ch6-02-diopter",
+    "chapter": 6,
+    "title": "Diopter",
+    "role": "exercise",
+    "mode": "switcheroo",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [
+      [
+        1,
+        4
+      ]
+    ],
+    "targets": [
+      [
+        2,
+        3
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "scraps": [
+      {
+        "id": "RedPlus",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          0,
+          1
+        ]
+      },
+      {
+        "id": "BlueT4_L",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          0,
+          2
+        ]
+      }
+    ],
+    "trayArrows": [
+      {
+        "id": "R1",
+        "dir": "L",
+        "turn": "CCW",
+        "color": "red"
+      },
+      {
+        "id": "R2",
+        "dir": "L",
+        "turn": "CCW",
+        "color": "red"
+      },
+      {
+        "id": "R3",
+        "dir": "L",
+        "turn": "CCW",
+        "color": "red"
+      },
+      {
+        "id": "B1",
+        "dir": "R",
+        "turn": "CW",
+        "color": "blue"
+      }
+    ],
+    "intent": "Open 1-wall 5x5 Switcheroo Optics x CCW (3 identical Red CCW + 1 Blue CW): R1@[0,1] serves as a pure lit statue deflecting R2@[0,2] down while R3@[1,3] and B1@[1,2] parallel-clash in the opaque pocket onto opposite-gel targets [2,3] and [2,2]; R2 then weaves through [1,2]->[1,3] off early-frozen B1 (SHARED_GEL_STATUE) and wall [1,4] into Blue-only target [0,3].",
+    "expectedTrap": "170 near-misses punish misassigned roles among the three identical Red CCW arrows.",
+    "requiredEvents": [
+      "CLASH_HEAD_ON",
+      "CLASH_PARALLEL",
+      "EARLY_FREEZE_STATUE",
+      "OPAQUE_POCKET_WAKE",
+      "SHARED_GEL_STATUE",
+      "STATUE_BOUNCE",
+      "WALL_BOUNCE"
+    ]
+  },
+  {
+    "id": "ch6-03-bifocal",
+    "chapter": 6,
+    "title": "Bifocal",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 6,
+    "cols": 6,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        1,
+        4
+      ],
+      [
+        3,
+        4
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "K1",
+        "r": 2,
+        "c": 3,
+        "dir": "R",
+        "turn": "CCW",
+        "color": "black"
+      },
+      {
+        "id": "K2",
+        "r": 1,
+        "c": 3,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "R1",
+        "r": 3,
+        "c": 3,
+        "dir": "U",
+        "turn": "CW",
+        "color": "red"
+      },
+      {
+        "id": "B1",
+        "r": 2,
+        "c": 5,
+        "dir": "D",
+        "turn": "CW",
+        "color": "blue"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "RedP3",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "BlueT4_L",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "0-wall 6x6 Chromatic Lens Pupil (RedP3@[2,3] + BlueT4_L@[1,3], ALL 4 optical rules): BlueT4_L pokes through Red Keyhole's center pupil [3,4] turning it Blue-only while creating an opaque pocket at [2,3]-[2,4]; K1(CCW) wakes in the pocket, bounces off frozen Blue statue B1@[2,5] onto Blue-only [1,4] (SINGLE_GEL_BRAKE_BLACK), while R1 drafts behind K1, bounces off lit K2@[1,3] and Red-rim B1@[2,5] (SHARED_GEL_STATUE), and brakes inside the Blue-only pupil [3,4].",
+    "expectedTrap": "72 near-misses and 10 exact-wake placements reward simulating the chromatic pupil brake rather than covering arrows.",
+    "requiredEvents": [
+      "OPAQUE_POCKET_WAKE",
+      "SINGLE_GEL_BRAKE_BLACK",
+      "SHARED_GEL_STATUE",
+      "STATUE_BOUNCE",
+      "OVERLAP_REQUIRED"
+    ]
+  },
+  {
+    "id": "ch6-04-oculus",
+    "chapter": 6,
+    "title": "Oculus",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 6,
+    "blinks": 2,
+    "walls": [
+      [
+        2,
+        5
+      ]
+    ],
+    "targets": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        3,
+        1
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "B1",
+        "r": 1,
+        "c": 5,
+        "dir": "L",
+        "turn": "CW",
+        "color": "blue"
+      },
+      {
+        "id": "B2",
+        "r": 0,
+        "c": 1,
+        "dir": "D",
+        "turn": "CW",
+        "color": "blue"
+      },
+      {
+        "id": "B3",
+        "r": 2,
+        "c": 3,
+        "dir": "R",
+        "turn": "CCW",
+        "color": "blue"
+      },
+      {
+        "id": "R1",
+        "r": 2,
+        "c": 0,
+        "dir": "D",
+        "turn": "CW",
+        "color": "red"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "BlueP3",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      }
+    ],
+    "intent": "1-wall 5x6 Single Colored Keyhole x Double Blink x Dual-CCW (BlueP3@[0,3] -> [0,0]): Blink 1 catches B1 inside pupil target [1,4] while B3(CCW) bounces off wall [2,5] and early-frozen B1 to stage at [2,2]; Blink 2 catches B2 inside pupil target [1,1] while B3 bounces CCW off frozen Red statue R1@[2,0] under the Blue rim (SHARED_GEL_STATUE) onto [3,1].",
+    "expectedTrap": "12 fresh near-misses trap misordered blinks or opaque-style thinking that forgets Red R1 stays frozen under the Blue rim.",
+    "requiredEvents": [
+      "SHARED_GEL_STATUE",
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "WALL_BOUNCE",
+      "MULTI_BLINK_REQUIRED"
+    ]
+  },
+  {
+    "id": "ch6-05-revolver",
+    "chapter": 6,
+    "title": "Revolver",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 6,
+    "blinks": 2,
+    "walls": [],
+    "targets": [
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        4,
+        2
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 2,
+        "c": 1,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 3,
+        "c": 2,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "C",
+        "r": 3,
+        "c": 3,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "D",
+        "r": 1,
+        "c": 4,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "P3",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      }
+    ],
+    "intent": "0-wall 5x6 Keyhole Cylinder Rotation (P3@[1,2] -> [0,0], all 4 arrows move): Blink 1 head-on clashes pre-solved B@[3,2] with C@[3,3] so B vacates [3,2] to [4,2] while C enters pupil target [2,3] and excess D walks to [1,1]; Blink 2 wraps P3 around A@[2,1] while shielding D@[1,1] in the pupil so A bounces off C@[2,3] to reclaim [3,2].",
+    "expectedTrap": "9 distinct Blink 1 end states and 13 near-misses punish failing to vacate [3,2] or leaving excess D uncovered to walk off-board.",
+    "requiredEvents": [
+      "CLASH_HEAD_ON",
+      "STATUE_BOUNCE",
+      "MULTI_BLINK_REQUIRED"
+    ]
+  },
+  {
+    "id": "ch6-06-ricochet",
+    "chapter": 6,
+    "title": "Ricochet",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 6,
+    "cols": 5,
+    "blinks": 2,
+    "walls": [
+      [
+        2,
+        1
+      ]
+    ],
+    "targets": [
+      [
+        0,
+        3
+      ],
+      [
+        3,
+        2
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 4,
+        "c": 2,
+        "dir": "R",
+        "turn": "CCW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 1,
+        "c": 1,
+        "dir": "D",
+        "turn": "CCW",
+        "color": "black"
+      },
+      {
+        "id": "C",
+        "r": 3,
+        "c": 3,
+        "dir": "D",
+        "turn": "CCW",
+        "color": "black"
+      },
+      {
+        "id": "D",
+        "r": 1,
+        "c": 2,
+        "dir": "D",
+        "turn": "CCW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "T4_D",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "1-wall 6x5 Dual-CCW Excess-Arrow Clash (T4_D@[3,1] -> [1,1], 4 CCW arrows for 2 targets): Blink 1 converge-clashes A and C so A stages at [2,2] and C clears to [3,4]; Blink 2 triggers a simultaneous head-on clash (A vs B) and wall bounce (D off [2,1]), flipping A 180 deg back onto [3,2] while B slipstreams behind D to hook CCW off early-frozen D@[1,4] onto [0,3].",
+    "expectedTrap": "19 near-misses (11 distinct end states) penalize skipping the Blink 1 staging or misaligning the Blink 2 slipstream bounce.",
+    "requiredEvents": [
+      "CLASH_CONVERGE",
+      "WALL_BOUNCE",
+      "CLASH_HEAD_ON",
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "MULTI_BLINK_REQUIRED"
+    ]
+  },
+  {
+    "id": "ch6-07-chroma",
+    "chapter": 6,
+    "title": "Chroma",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 2,
+    "walls": [],
+    "targets": [
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        4
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "K1",
+        "r": 1,
+        "c": 1,
+        "dir": "D",
+        "turn": "CCW",
+        "color": "black"
+      },
+      {
+        "id": "R1",
+        "r": 3,
+        "c": 1,
+        "dir": "R",
+        "turn": "CCW",
+        "color": "red"
+      },
+      {
+        "id": "B1",
+        "r": 3,
+        "c": 3,
+        "dir": "U",
+        "turn": "CW",
+        "color": "blue"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "RedT4",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "BlueT4_D",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "0-wall 5x5 Chromatic Converge (RedT4+BlueT4_D, dual-CCW): Blink 1 pocket-wakes K1(CCW) to bounce off lit R1 and brake on Red-only [2,2]; Blink 2 pocket-wakes K1 and B1 into a converge clash right on target [2,3] sending K1 to [1,2] and B1 to [3,4], while R1 glides along the Red apron, bounces CCW off early-frozen B1, and opposite-gel brakes onto Blue-only target [2,3].",
+    "expectedTrap": "474 near-misses (96% fresh) and 9 exact-wake B1 placements make Blink 1 deduction impossible without planning Blink 2's target-cell converge.",
+    "requiredEvents": [
+      "OPAQUE_POCKET_WAKE",
+      "SINGLE_GEL_BRAKE_BLACK",
+      "CLASH_CONVERGE",
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "OVERLAP_REQUIRED",
+      "MULTI_BLINK_REQUIRED"
+    ]
+  },
+  {
+    "id": "ch6-08-parallax",
+    "chapter": 6,
+    "title": "Parallax",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 2,
+    "walls": [
+      [
+        1,
+        3
+      ]
+    ],
+    "targets": [
+      [
+        3,
+        0
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        4,
+        1
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "K1",
+        "r": 2,
+        "c": 0,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "R1",
+        "r": 2,
+        "c": 1,
+        "dir": "L",
+        "turn": "CCW",
+        "color": "red"
+      },
+      {
+        "id": "B1",
+        "r": 2,
+        "c": 3,
+        "dir": "U",
+        "turn": "CCW",
+        "color": "blue"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "RedT4",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "Blue1x3",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      }
+    ],
+    "intent": "1-wall 5x5 Split-Brake -> Pocket Parallel Clash (RedT4+Blue1x3, dual-CCW): Blink 1 uses zero-overlap split gels so R1 bounces off lit K1 to target [4,1] while B1 bounces CCW off wall [1,3] and opposite-gel brakes on Red-only [2,1] nose-to-nose with K1@[2,0]; Blink 2 stacks Blue1x3 onto RedT4 to pocket-wake K1 and B1 into a downward CLASH_PARALLEL onto [3,0] and [3,1].",
+    "expectedTrap": "275 near-misses punish trying to stack the opaque pocket in Blink 1 before B1 has been laser-braked into [2,1].",
+    "requiredEvents": [
+      "OPAQUE_POCKET_WAKE",
+      "CLASH_PARALLEL",
+      "CLASH_HEAD_ON",
+      "STATUE_BOUNCE",
+      "WALL_BOUNCE",
+      "OVERLAP_REQUIRED",
+      "MULTI_BLINK_REQUIRED"
+    ]
+  },
+  {
+    "id": "ch6-09-darkroom",
+    "chapter": 6,
+    "title": "Darkroom",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 2,
+    "walls": [],
+    "targets": [
+      [
+        2,
+        2
+      ],
+      [
+        3,
+        3
+      ],
+      [
+        4,
+        1
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "K1",
+        "r": 4,
+        "c": 2,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "R1",
+        "r": 3,
+        "c": 0,
+        "dir": "U",
+        "turn": "CW",
+        "color": "red"
+      },
+      {
+        "id": "B1",
+        "r": 2,
+        "c": 0,
+        "dir": "U",
+        "turn": "CW",
+        "color": "blue"
+      },
+      {
+        "id": "B2",
+        "r": 4,
+        "c": 3,
+        "dir": "L",
+        "turn": "CW",
+        "color": "blue"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "BlueP3",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "RedH3",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      }
+    ],
+    "intent": "0-wall 5x5 Movable Optical Aperture (BlueP3+RedH3, ALL 4 optical rules): Blink 1 overlaps RedH3 onto BlueP3's bottom rim so K1 pocket-wakes onto Blue-only target [4,1], bouncing B2 (SHARED_GEL_STATUE) up into lit center pupil [3,2]; Blink 2 shifts BlueP3 up onto pupil target [2,2] while RedH3 bridges row 3 so B2 vacates [3,2] into [2,2] and R1 bounces off lit B1 across [3,2] to opposite-gel brake on Blue-only [3,3].",
+    "expectedTrap": "100/100 fresh near-misses and 13 Blink 1 states punish misplacing the pupil or failing to vacate [3,2] in Blink 2.",
+    "requiredEvents": [
+      "OPAQUE_POCKET_WAKE",
+      "SINGLE_GEL_BRAKE_BLACK",
+      "SHARED_GEL_STATUE",
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "OVERLAP_REQUIRED",
+      "MULTI_BLINK_REQUIRED"
+    ]
+  },
+  {
+    "id": "ch6-10-totality",
+    "chapter": 6,
+    "title": "Totality",
+    "role": "exam",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 2,
+    "walls": [
+      [
+        2,
+        1
+      ]
+    ],
+    "targets": [
+      [
+        0,
+        1
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        4,
+        2
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "K1",
+        "r": 2,
+        "c": 2,
+        "dir": "D",
+        "turn": "CCW",
+        "color": "black"
+      },
+      {
+        "id": "R1",
+        "r": 3,
+        "c": 2,
+        "dir": "U",
+        "turn": "CW",
+        "color": "red"
+      },
+      {
+        "id": "B1",
+        "r": 1,
+        "c": 1,
+        "dir": "D",
+        "turn": "CCW",
+        "color": "blue"
+      },
+      {
+        "id": "B2",
+        "r": 1,
+        "c": 3,
+        "dir": "D",
+        "turn": "CCW",
+        "color": "blue"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "RedPlus",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "BlueT4",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      }
+    ],
+    "intent": "Grand Crucible Exam (1-wall 5x5 RedPlus+BlueT4, Depth 9, ALL 4 optical rules + Dual-CCW): Blink 1 pocket-wakes K1(CCW) to bounce off lit R1 onto Red-only target [2,4] (SINGLE_GEL_BRAKE_BLACK); Blink 2 wakes R1 and twin Blue CCW arrows B1/B2 so B1 wall-bounces into a converge clash with R1 (sending B1 up to [0,1]) while excess B2 opposite-gel brakes on Red-only [2,3], forming an EARLY_FREEZE+SHARED_GEL_STATUE that deflects R1 down to [4,2].",
+    "expectedTrap": "23 distinct Blink 1 states and 43/43 fresh near-misses demand synthesizing every optical, clash, and dual-CCW rule in BLINK.",
+    "requiredEvents": [
+      "OPAQUE_POCKET_WAKE",
+      "SINGLE_GEL_BRAKE_BLACK",
+      "SHARED_GEL_STATUE",
+      "CLASH_CONVERGE",
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
       "WALL_BOUNCE",
       "OVERLAP_REQUIRED",
       "MULTI_BLINK_REQUIRED"
