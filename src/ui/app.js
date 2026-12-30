@@ -709,13 +709,12 @@ function renderPlacedScraps() {
     const { rows: hCells, cols: wCells } = scrapBounds(s.def.shape);
     const el = document.createElement('div');
     const isGel = s.def.kind === 'red' || s.def.kind === 'blue';
-    const draggableOnBoard = !s.pinned && !editorMode && (phase === 'SETUP' || phase === 'AFTER');
+    const draggableOnBoard = !s.pinned && !editorMode && phase === 'SETUP';
     el.className =
       'placed-scrap ' +
       (isGel ? 'gel-scrap' : 'opaque-scrap') +
       (s.pinned ? ' pinned' : '') +
       (vellum ? ' vellum' : '') +
-      (vellum && draggableOnBoard ? ' review-draggable' : '') +
       (dragState && dragState.kind === 'scrap' && dragState.idx === s.idx ? ' dragging-source' : '');
 
     // Exact percentage box inside zero-border #boardInner — zero overhang drift possible
@@ -762,8 +761,8 @@ function renderPlacedPills() {
       s.def.kind === 'red' ? '#D13B2E' : s.def.kind === 'blue' ? '#1D63A8' : '#FCF8F0';
     btn.innerHTML = `<span class="pill-swatch" style="background:${swatch};"></span><span>${humanScrapLabel(s.def)}</span>`;
     btn.addEventListener('click', () => {
+      if (phase !== 'SETUP') return;
       clearTrayFeedback();
-      if (phase !== 'SETUP') rewindToSetup(true, false);
       clearPendingBlinkTransition();
       s.z = ++zCounter;
       renderPlacedScraps();
@@ -788,7 +787,7 @@ function buildArrowsDOM() {
 
     if (a.draggable && !editorMode) {
       node.addEventListener('pointerdown', (e) => {
-        if (phase !== 'SETUP' && phase !== 'AFTER') return;
+        if (phase !== 'SETUP') return;
         startArrowDrag(e, a.idx, true);
       });
     }
@@ -1610,12 +1609,10 @@ function setGhostTransform(x, y) {
 }
 
 function handleBoardScrapPointerDown(e, fallbackIdx) {
-  if (!isPrimaryPointerEvent(e)) return;
+  if (!isPrimaryPointerEvent(e) || phase !== 'SETUP') return;
   e.preventDefault();
-  // Capture on persistent #boardFrame BEFORE rewindToSetup destroys child nodes
   const hasCapture = tryCapturePointer(dom.boardFrame, e.pointerId);
   clearTrayFeedback();
-  if (phase !== 'SETUP') rewindToSetup(true, false);
   clearPendingBlinkTransition();
   const lvl = getLevel();
   const rect = dom.boardInner.getBoundingClientRect();
@@ -1635,13 +1632,13 @@ function handleBoardScrapPointerDown(e, fallbackIdx) {
 }
 
 function startScrapDrag(e, scrapIdx, fromBoard = false, alreadyCaptured = false, cachedRect = null) {
+  if (phase !== 'SETUP') return;
   if (!alreadyCaptured) {
     if (!isPrimaryPointerEvent(e)) return;
     e.preventDefault();
   }
   const hasCapture = alreadyCaptured || tryCapturePointer(dom.boardFrame, e.pointerId);
   clearTrayFeedback();
-  if (phase !== 'SETUP') rewindToSetup(true, false);
   clearPendingBlinkTransition();
 
   const lvl = getLevel();
@@ -1720,13 +1717,10 @@ function startScrapDrag(e, scrapIdx, fromBoard = false, alreadyCaptured = false,
 }
 
 function startArrowDrag(e, arrowIdx, fromBoard = false) {
-  if (!isPrimaryPointerEvent(e)) return;
+  if (!isPrimaryPointerEvent(e) || phase !== 'SETUP') return;
   e.preventDefault();
-  // Capture on persistent #boardFrame BEFORE rewindToSetup destroys child nodes
   const hasCapture = tryCapturePointer(dom.boardFrame, e.pointerId);
   clearTrayFeedback();
-  const rewoundFromAfter = phase !== 'SETUP';
-  if (rewoundFromAfter) rewindToSetup(true, false);
 
   const lvl = getLevel();
   const beforeSnap = capturePlacementSnapshot();
@@ -1738,7 +1732,7 @@ function startArrowDrag(e, arrowIdx, fromBoard = false) {
 
   let grabOffsetX = cellPx / 2;
   let grabOffsetY = cellPx / 2;
-  const anchorFromBoard = fromBoard && a.placed && !rewoundFromAfter;
+  const anchorFromBoard = fromBoard && a.placed;
   if (anchorFromBoard) {
     const originX = rect.left + a.c * cellPx;
     const originY = rect.top + a.r * cellPx;
