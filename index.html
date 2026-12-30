@@ -6,17 +6,11 @@
   <meta name="theme-color" content="#F5EFE4" />
   <title>BLINK—</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23F5EFE4' stroke='%2324211E' stroke-width='2'/%3E%3Cpath d='M6 7 L27 16 L6 25 L10 16 Z' fill='%2324211E'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="./src/ui/styles.css?v=13" />
+  <link rel="stylesheet" href="./src/ui/styles.css?v=14" />
 </head>
 <body>
-  <!-- Archival cotton drafting paper grain overlay -->
-  <svg class="paper-grain" aria-hidden="true">
-    <filter id="paperNoise">
-      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch" />
-      <feColorMatrix type="saturate" values="0" />
-    </filter>
-    <rect width="100%" height="100%" filter="url(#paperNoise)" />
-  </svg>
+  <!-- Archival cotton drafting paper grain overlay (cached static tile, zero live SVG filter) -->
+  <div class="paper-grain" aria-hidden="true"></div>
 
   <main class="app">
     <!-- Clean Two-Row Top Masthead (Zero Subtitles, Zero Pill Borders) -->
@@ -83,10 +77,22 @@
       </div>
     </section>
 
-    <!-- De-Bordered Tonal Tray Band + Inline Undo / Off-Board Archival Solve Strip -->
+    <!-- De-Bordered Tonal Tray Band + Contact-Sheet Tick Scrubber + Inline Undo / Off-Board Solve Strip -->
     <section class="tray-section">
+      <!-- Post-Blink Tick Scrubber (hidden during planning, dismissed on grab) -->
+      <div class="tick-scrubber" id="tickScrubber" hidden aria-label="Tick scrubber">
+        <button type="button" class="scrub-step-btn" id="btnScrubPrev" aria-label="Previous tick">‹</button>
+        <div class="scrub-track" id="scrubTrack" role="slider" aria-label="Blink tick" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" tabindex="0"></div>
+        <span class="scrub-readout" id="scrubReadout">0/0</span>
+        <button type="button" class="scrub-step-btn" id="btnScrubNext" aria-label="Next tick">›</button>
+      </div>
+
       <div class="tray-band" id="trayBand">
         <div class="tray-top-bar" id="trayTopBar">
+          <div class="blink-tabs" id="blinkTabs" hidden>
+            <button type="button" class="blink-tab" id="btnTabB1" aria-label="Blink 1">B1</button>
+            <button type="button" class="blink-tab" id="btnTabB2" aria-label="Blink 2">B2</button>
+          </div>
           <div class="placed-tabs" id="placedPills"></div>
           <button type="button" class="btn-undo-inline" id="btnUndo" aria-label="Undo last placement" title="Undo (Ctrl/Cmd+Z)" disabled>
             <span aria-hidden="true">↩</span>
@@ -151,6 +157,6 @@
     </div>
   </div>
 
-  <script type="module" src="./src/ui/app.js?v=13"></script>
+  <script type="module" src="./src/ui/app.js?v=14"></script>
 </body>
 </html>
