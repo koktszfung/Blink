@@ -26,6 +26,7 @@ import { SoundEngine } from './sound.js?v=12';
 const STORAGE_KEY = 'blink_solved_ids_v1';
 const HIGHEST_KEY = 'blink_highest_reached_v1';
 const TOUCH_DRAG_OFFSET_Y = 48;
+const DRAG_MOVE_THRESHOLD_PX = 6;
 
 const SPEED_MODES = [
   { label: '1×', ms: 230 },
@@ -700,11 +701,13 @@ function renderPlacedScraps() {
     const { rows: hCells, cols: wCells } = scrapBounds(s.def.shape);
     const el = document.createElement('div');
     const isGel = s.def.kind === 'red' || s.def.kind === 'blue';
+    const draggableOnBoard = !s.pinned && !editorMode && (phase === 'SETUP' || phase === 'AFTER');
     el.className =
       'placed-scrap ' +
       (isGel ? 'gel-scrap' : 'opaque-scrap') +
       (s.pinned ? ' pinned' : '') +
       (vellum ? ' vellum' : '') +
+      (vellum && draggableOnBoard ? ' review-draggable' : '') +
       (dragState && dragState.kind === 'scrap' && dragState.idx === s.idx ? ' dragging-source' : '');
 
     // Exact percentage box inside zero-border #boardInner — zero overhang drift possible
@@ -721,7 +724,7 @@ function renderPlacedScraps() {
     });
     el.appendChild(svg);
 
-    if (!s.pinned && !vellum && !editorMode) {
+    if (draggableOnBoard) {
       el.addEventListener('pointerdown', (e) => handleBoardScrapPointerDown(e, s.idx));
     }
 
@@ -777,8 +780,8 @@ function buildArrowsDOM() {
 
     if (a.draggable && !editorMode) {
       node.addEventListener('pointerdown', (e) => {
-        if (phase !== 'SETUP') return;
-        startArrowDrag(e, a.idx);
+        if (phase !== 'SETUP' && phase !== 'AFTER') return;
+        startArrowDrag(e, a.idx, true);
       });
     }
 
@@ -847,7 +850,7 @@ function renderTray() {
       if (glyph) glyph.style.transform = `rotate(${DIR_DEG[a.dir]}deg)`;
       item.appendChild(tile);
 
-      item.addEventListener('pointerdown', (e) => startArrowDrag(e, a.idx));
+      item.addEventListener('pointerdown', (e) => startArrowDrag(e, a.idx, false));
       dom.scrapTray.appendChild(item);
     }
     return;
@@ -878,7 +881,7 @@ function renderTray() {
     lbl.textContent = humanScrapLabel(s.def);
     item.appendChild(lbl);
 
-    item.addEventListener('pointerdown', (e) => startScrapDrag(e, s.idx));
+    item.addEventListener('pointerdown', (e) => startScrapDrag(e, s.idx, false));
     dom.scrapTray.appendChild(item);
   }
 }
@@ -929,13 +932,19 @@ function updateActionBar() {
       dom.btnSolvedChapters.hidden = true;
       dom.btnSolvedNext.textContent = 'Back to Edit';
     } else {
+      const activeSolvedCount = LEVELS.filter((l) => solvedIds.has(l.id)).length;
+      const isPortfolioComplete = LEVELS.length > 0 && activeSolvedCount === LEVELS.length;
       const isFinalLevel = levelIdx === LEVELS.length - 1;
-      if (isFinalLevel) {
-        const activeSolvedCount = LEVELS.filter((l) => solvedIds.has(l.id)).length;
+      if (isPortfolioComplete) {
         dom.solvedEyebrow.textContent = 'PORTFOLIO SEALED';
         dom.solvedTitle.textContent = `${activeSolvedCount} / ${LEVELS.length}`;
         dom.btnSolvedChapters.hidden = false;
         dom.btnSolvedNext.textContent = 'Replay';
+      } else if (isFinalLevel) {
+        dom.solvedEyebrow.textContent = 'SEALED';
+        dom.solvedTitle.textContent = `${activeSolvedCount} / ${LEVELS.length}`;
+        dom.btnSolvedChapters.hidden = false;
+        dom.btnSolvedNext.textContent = 'Next Unsealed →';
       } else {
         dom.solvedEyebrow.textContent = 'SEALED';
         dom.solvedTitle.textContent = lvl.title;
@@ -944,6 +953,15 @@ function updateActionBar() {
       }
     }
   }
+}
+
+function findNextUnsolvedIdx(fromIdx) {
+  if (LEVELS.length === 0) return -1;
+  for (let offset = 1; offset < LEVELS.length; offset++) {
+    const idx = (fromIdx + offset) % LEVELS.length;
+    if (!solvedIds.has(LEVELS[idx].id)) return idx;
+  }
+  return -1;
 }
 
 // =====================================================================
@@ -1289,12 +1307,14 @@ function startBlink() {
     activePlayback = null;
     if (sim.status === 'OFF_BOARD') {
       phase = 'AFTER';
+      renderPlacedScraps();
       setTrayFeedback('Arrow walked off the edge.', 'err');
       updateActionBar();
       return;
     }
     if (sim.status === 'LOOP') {
       phase = 'AFTER';
+      renderPlacedScraps();
       setTrayFeedback('The ink loops — rewind and rearrange.', 'err');
       updateActionBar();
       return;
@@ -1325,6 +1345,7 @@ function startBlink() {
       sound.solveChord();
     } else {
       phase = 'AFTER';
+      renderPlacedScraps();
       setTrayFeedback(`${sim.filledTargets} of ${sim.totalTargets} sealed`, 'err');
     }
     updateActionBar();
@@ -1437,7 +1458,63 @@ function renderArrowFootprint(r, c, valid) {
   }
 }
 
+function clamp(val, min, max) {
+  return Math.max(min, Math.min(max, val));
+}
+
+function tryCapturePointer(el, pointerId) {
+  if (!el || typeof el.setPointerCapture !== 'function') return false;
+  try {
+    el.setPointerCapture(pointerId);
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+function tryReleasePointer(el, pointerId) {
+  if (!el || typeof el.releasePointerCapture !== 'function') return;
+  try {
+    if (!el.hasPointerCapture || el.hasPointerCapture(pointerId)) {
+      el.releasePointerCapture(pointerId);
+    }
+  } catch (_) {}
+}
+
+function computeScrapOverlapRatio(rows, cols, shape, floatR, floatC) {
+  if (!shape || shape.length === 0) return 0;
+  let overlapArea = 0;
+  for (let i = 0; i < shape.length; i++) {
+    const cr = floatR + shape[i][0];
+    const cc = floatC + shape[i][1];
+    const oy = Math.max(0, Math.min(rows, cr + 1) - Math.max(0, cr));
+    const ox = Math.max(0, Math.min(cols, cc + 1) - Math.max(0, cc));
+    overlapArea += ox * oy;
+  }
+  return overlapArea / shape.length;
+}
+
+function isPointInTrayReturnZone(clientX, ghostCenterY) {
+  if (dom.trayBand.hidden) return false;
+  const trayRect = dom.trayBand.getBoundingClientRect();
+  return (
+    clientX >= trayRect.left &&
+    clientX <= trayRect.right &&
+    ghostCenterY >= trayRect.top
+  );
+}
+
+function isPrimaryPointerEvent(e) {
+  if (dragState) return false;
+  if (e.pointerType === 'mouse' && e.button !== 0) return false;
+  return true;
+}
+
 function handleBoardScrapPointerDown(e, fallbackIdx) {
+  if (!isPrimaryPointerEvent(e)) return;
+  e.preventDefault();
+  // Capture on persistent #boardFrame BEFORE rewindToSetup destroys child nodes
+  const hasCapture = tryCapturePointer(dom.boardFrame, e.pointerId);
   clearTrayFeedback();
   if (phase !== 'SETUP') rewindToSetup(true, false);
   clearPendingBlinkTransition();
@@ -1455,38 +1532,64 @@ function handleBoardScrapPointerDown(e, fallbackIdx) {
       break;
     }
   }
-  startScrapDrag(e, targetIdx);
+  startScrapDrag(e, targetIdx, true, hasCapture);
 }
 
-function startScrapDrag(e, scrapIdx) {
+function startScrapDrag(e, scrapIdx, fromBoard = false, alreadyCaptured = false) {
+  if (!alreadyCaptured) {
+    if (!isPrimaryPointerEvent(e)) return;
+    e.preventDefault();
+  }
+  const hasCapture = alreadyCaptured || tryCapturePointer(dom.boardFrame, e.pointerId);
   clearTrayFeedback();
   if (phase !== 'SETUP') rewindToSetup(true, false);
   clearPendingBlinkTransition();
-  e.preventDefault();
+
   const lvl = getLevel();
   const beforeSnap = capturePlacementSnapshot();
   const s = scraps[scrapIdx];
+  const wasPlaced = s.placed;
   s.z = ++zCounter;
 
   const rect = dom.boardInner.getBoundingClientRect();
   const cellPx = rect.width / lvl.cols;
   const { rows: hCells, cols: wCells } = scrapBounds(s.def.shape);
+  const ghostW = wCells * cellPx;
+  const ghostH = hCells * cellPx;
   const offsetY = e.pointerType === 'touch' ? TOUCH_DRAG_OFFSET_Y : 0;
+
+  let grabOffsetX = ghostW / 2;
+  let grabOffsetY = ghostH / 2;
+  if (fromBoard && wasPlaced) {
+    const originX = rect.left + s.c * cellPx;
+    const originY = rect.top + s.r * cellPx;
+    grabOffsetX = clamp(e.clientX - originX, 0, ghostW);
+    grabOffsetY = clamp(e.clientY - originY, 0, ghostH);
+  }
 
   dragState = {
     kind: 'scrap',
     idx: scrapIdx,
     pointerId: e.pointerId,
+    captureEl: dom.boardFrame,
+    hasCapture,
+    fromBoard: fromBoard && wasPlaced,
+    startX: e.clientX,
+    startY: e.clientY,
+    hasMoved: !(fromBoard && wasPlaced),
     cellPx,
     wCells,
     hCells,
+    grabOffsetX,
+    grabOffsetY,
     offsetY,
-    snapR: null,
-    snapC: null,
-    valid: false,
+    snapR: wasPlaced && fromBoard ? s.r : null,
+    snapC: wasPlaced && fromBoard ? s.c : null,
+    valid: wasPlaced && fromBoard,
     beforeSnap,
   };
 
+  document.body.classList.add('is-dragging');
   dom.dragGhost.innerHTML = '';
   dom.dragGhost.appendChild(createScrapSVG(s.def, cellPx, `ghost_${scrapIdx}`));
   dom.dragGhost.style.display = 'block';
@@ -1497,13 +1600,19 @@ function startScrapDrag(e, scrapIdx) {
 
   window.addEventListener('pointermove', onPointerMove);
   window.addEventListener('pointerup', onPointerUp);
-  window.addEventListener('pointercancel', onPointerUp);
+  window.addEventListener('pointercancel', onPointerCancel);
+  dom.boardFrame.addEventListener('lostpointercapture', onLostPointerCapture);
 }
 
-function startArrowDrag(e, arrowIdx) {
-  clearTrayFeedback();
-  if (phase !== 'SETUP') rewindToSetup(true, false);
+function startArrowDrag(e, arrowIdx, fromBoard = false) {
+  if (!isPrimaryPointerEvent(e)) return;
   e.preventDefault();
+  // Capture on persistent #boardFrame BEFORE rewindToSetup destroys child nodes
+  const hasCapture = tryCapturePointer(dom.boardFrame, e.pointerId);
+  clearTrayFeedback();
+  const rewoundFromAfter = phase !== 'SETUP';
+  if (rewoundFromAfter) rewindToSetup(true, false);
+
   const lvl = getLevel();
   const beforeSnap = capturePlacementSnapshot();
   const a = arrows[arrowIdx];
@@ -1511,18 +1620,37 @@ function startArrowDrag(e, arrowIdx) {
   const cellPx = rect.width / lvl.cols;
   const offsetY = e.pointerType === 'touch' ? TOUCH_DRAG_OFFSET_Y : 0;
 
+  let grabOffsetX = cellPx / 2;
+  let grabOffsetY = cellPx / 2;
+  const anchorFromBoard = fromBoard && a.placed && !rewoundFromAfter;
+  if (anchorFromBoard) {
+    const originX = rect.left + a.c * cellPx;
+    const originY = rect.top + a.r * cellPx;
+    grabOffsetX = clamp(e.clientX - originX, 0, cellPx);
+    grabOffsetY = clamp(e.clientY - originY, 0, cellPx);
+  }
+
   dragState = {
     kind: 'arrow',
     idx: arrowIdx,
     pointerId: e.pointerId,
+    captureEl: dom.boardFrame,
+    hasCapture,
+    fromBoard: anchorFromBoard,
+    startX: e.clientX,
+    startY: e.clientY,
+    hasMoved: !anchorFromBoard,
     cellPx,
+    grabOffsetX,
+    grabOffsetY,
     offsetY,
-    snapR: null,
-    snapC: null,
-    valid: false,
+    snapR: anchorFromBoard ? a.r : null,
+    snapC: anchorFromBoard ? a.c : null,
+    valid: anchorFromBoard,
     beforeSnap,
   };
 
+  document.body.classList.add('is-dragging');
   dom.dragGhost.innerHTML = '';
   const box = document.createElement('div');
   box.style.width = `${cellPx}px`;
@@ -1542,7 +1670,8 @@ function startArrowDrag(e, arrowIdx) {
 
   window.addEventListener('pointermove', onPointerMove);
   window.addEventListener('pointerup', onPointerUp);
-  window.addEventListener('pointercancel', onPointerUp);
+  window.addEventListener('pointercancel', onPointerCancel);
+  dom.boardFrame.addEventListener('lostpointercapture', onLostPointerCapture);
 }
 
 function updateDragPosition(clientX, clientY) {
@@ -1550,66 +1679,149 @@ function updateDragPosition(clientX, clientY) {
   const lvl = getLevel();
   const rect = dom.boardInner.getBoundingClientRect();
   const cellPx = rect.width / lvl.cols;
-  const adjY = clientY - dragState.offsetY;
+
+  if (!dragState.hasMoved) {
+    const dist = Math.hypot(clientX - dragState.startX, clientY - dragState.startY);
+    if (dist >= DRAG_MOVE_THRESHOLD_PX) {
+      dragState.hasMoved = true;
+    }
+  }
+
+  const effectiveOffsetY = dragState.hasMoved ? dragState.offsetY : 0;
+  const adjY = clientY - effectiveOffsetY;
 
   if (dragState.kind === 'scrap') {
     const s = scraps[dragState.idx];
-    const ghostW = dragState.wCells * cellPx;
     const ghostH = dragState.hCells * cellPx;
-    const topLeftX = clientX - ghostW / 2;
-    const topLeftY = adjY - ghostH / 2;
+    const topLeftX = clientX - dragState.grabOffsetX;
+    const topLeftY = adjY - dragState.grabOffsetY;
 
     dom.dragGhost.style.left = `${topLeftX}px`;
     dom.dragGhost.style.top = `${topLeftY}px`;
 
-    const overBoard =
-      clientX >= rect.left - cellPx * 0.4 &&
-      clientX <= rect.right + cellPx * 0.4 &&
-      adjY >= rect.top - cellPx * 0.4 &&
-      adjY <= rect.bottom + cellPx * 0.4;
-
-    if (overBoard) {
-      const sr = Math.round((topLeftY - rect.top) / cellPx);
-      const sc = Math.round((topLeftX - rect.left) / cellPx);
-      const valid = isValidScrapPlacement(lvl.rows, lvl.cols, s.def, [sr, sc]);
-      dragState.snapR = sr;
-      dragState.snapC = sc;
-      dragState.valid = valid;
-      renderScrapFootprint(s.def, sr, sc, valid);
+    if (!dragState.hasMoved && dragState.fromBoard && s.placed) {
+      dragState.snapR = s.r;
+      dragState.snapC = s.c;
+      dragState.valid = true;
+      renderScrapFootprint(s.def, s.r, s.c, true);
     } else {
-      dragState.snapR = null;
-      dragState.snapC = null;
-      dragState.valid = false;
-      dom.svgFootprint.innerHTML = '';
+      const floatR = (topLeftY - rect.top) / cellPx;
+      const floatC = (topLeftX - rect.left) / cellPx;
+      const overlapRatio = computeScrapOverlapRatio(lvl.rows, lvl.cols, s.def.shape, floatR, floatC);
+      const ghostCenterY = topLeftY + ghostH / 2;
+      const inTrayZone = dragState.hasMoved && isPointInTrayReturnZone(clientX, ghostCenterY);
+
+      if (!inTrayZone && overlapRatio >= 0.5) {
+        const maxR = Math.max(0, lvl.rows - dragState.hCells);
+        const maxC = Math.max(0, lvl.cols - dragState.wCells);
+        const sr = clamp(Math.round(floatR), 0, maxR);
+        const sc = clamp(Math.round(floatC), 0, maxC);
+        const valid = isValidScrapPlacement(lvl.rows, lvl.cols, s.def, [sr, sc]);
+        dragState.snapR = sr;
+        dragState.snapC = sc;
+        dragState.valid = valid;
+        renderScrapFootprint(s.def, sr, sc, valid);
+      } else {
+        dragState.snapR = null;
+        dragState.snapC = null;
+        dragState.valid = false;
+        dom.svgFootprint.innerHTML = '';
+      }
     }
+
+    dom.trayBand.classList.toggle('drop-return', dragState.hasMoved && dragState.snapR === null);
 
     const previewGrid = getCurrentOpticsGrid(dragState);
     renderOverlapLayer(previewGrid);
     updateArrowsDOM(false, previewGrid);
   } else {
-    dom.dragGhost.style.left = `${clientX - cellPx / 2}px`;
-    dom.dragGhost.style.top = `${adjY - cellPx / 2}px`;
+    const a = arrows[dragState.idx];
+    const topLeftX = clientX - dragState.grabOffsetX;
+    const topLeftY = adjY - dragState.grabOffsetY;
+    const ghostCenterX = topLeftX + cellPx / 2;
+    const ghostCenterY = topLeftY + cellPx / 2;
 
-    const r = Math.floor((adjY - rect.top) / cellPx);
-    const c = Math.floor((clientX - rect.left) / cellPx);
-    if (r >= 0 && r < lvl.rows && c >= 0 && c < lvl.cols) {
-      const occupied = new Set(
-        arrows
-          .filter((other) => other.placed && other.idx !== dragState.idx)
-          .map((other) => `${other.r},${other.c}`)
-      );
-      const valid = isValidArrowPlacement(lvl, r, c, occupied);
-      dragState.snapR = r;
-      dragState.snapC = c;
-      dragState.valid = valid;
-      renderArrowFootprint(r, c, valid);
+    dom.dragGhost.style.left = `${topLeftX}px`;
+    dom.dragGhost.style.top = `${topLeftY}px`;
+
+    if (!dragState.hasMoved && dragState.fromBoard && a.placed) {
+      dragState.snapR = a.r;
+      dragState.snapC = a.c;
+      dragState.valid = true;
+      renderArrowFootprint(a.r, a.c, true);
     } else {
-      dragState.snapR = null;
-      dragState.snapC = null;
-      dragState.valid = false;
-      dom.svgFootprint.innerHTML = '';
+      const inTrayZone = dragState.hasMoved && isPointInTrayReturnZone(clientX, ghostCenterY);
+      const nearBoard =
+        ghostCenterX >= rect.left - cellPx * 0.4 &&
+        ghostCenterX <= rect.right + cellPx * 0.4 &&
+        ghostCenterY >= rect.top - cellPx * 0.4 &&
+        ghostCenterY <= rect.bottom + cellPx * 0.4;
+
+      if (!inTrayZone && nearBoard) {
+        const r = clamp(Math.floor((ghostCenterY - rect.top) / cellPx), 0, lvl.rows - 1);
+        const c = clamp(Math.floor((ghostCenterX - rect.left) / cellPx), 0, lvl.cols - 1);
+        const occupied = new Set(
+          arrows
+            .filter((other) => other.placed && other.idx !== dragState.idx)
+            .map((other) => `${other.r},${other.c}`)
+        );
+        const valid = isValidArrowPlacement(lvl, r, c, occupied);
+        dragState.snapR = r;
+        dragState.snapC = c;
+        dragState.valid = valid;
+        renderArrowFootprint(r, c, valid);
+      } else {
+        dragState.snapR = null;
+        dragState.snapC = null;
+        dragState.valid = false;
+        dom.svgFootprint.innerHTML = '';
+      }
     }
+
+    dom.trayBand.classList.toggle('drop-return', dragState.hasMoved && dragState.snapR === null);
   }
+}
+
+function cleanupDrag(finished) {
+  window.removeEventListener('pointermove', onPointerMove);
+  window.removeEventListener('pointerup', onPointerUp);
+  window.removeEventListener('pointercancel', onPointerCancel);
+  dom.boardFrame.removeEventListener('lostpointercapture', onLostPointerCapture);
+
+  if (finished.hasCapture) {
+    tryReleasePointer(finished.captureEl, finished.pointerId);
+  }
+
+  document.body.classList.remove('is-dragging');
+  dom.trayBand.classList.remove('drop-return');
+  dom.dragGhost.style.display = 'none';
+  dom.svgFootprint.innerHTML = '';
+}
+
+function restoreSnapshot(snap) {
+  if (!snap) return;
+  if (snap.mode === 'switcheroo') {
+    for (const item of snap.items) {
+      const a = arrows[item.idx];
+      if (!a) continue;
+      a.placed = item.placed;
+      a.r = item.r;
+      a.c = item.c;
+    }
+    buildArrowsDOM();
+  } else {
+    for (const item of snap.items) {
+      const s = scraps[item.idx];
+      if (!s || s.pinned) continue;
+      s.placed = item.placed;
+      s.r = item.r;
+      s.c = item.c;
+      s.z = item.z;
+    }
+    renderPlacedScraps();
+  }
+  renderTray();
+  updateActionBar();
 }
 
 function onPointerMove(e) {
@@ -1617,17 +1829,29 @@ function onPointerMove(e) {
   updateDragPosition(e.clientX, e.clientY);
 }
 
+function onPointerCancel(e) {
+  if (!dragState || e.pointerId !== dragState.pointerId) return;
+  const finished = dragState;
+  dragState = null;
+  cleanupDrag(finished);
+  restoreSnapshot(finished.beforeSnap);
+}
+
+function onLostPointerCapture(e) {
+  if (!dragState || !dragState.hasCapture || e.pointerId !== dragState.pointerId) return;
+  const finished = dragState;
+  dragState = null;
+  cleanupDrag(finished);
+  restoreSnapshot(finished.beforeSnap);
+}
+
 function onPointerUp(e) {
   if (!dragState || e.pointerId !== dragState.pointerId) return;
-  window.removeEventListener('pointermove', onPointerMove);
-  window.removeEventListener('pointerup', onPointerUp);
-  window.removeEventListener('pointercancel', onPointerUp);
-
-  dom.dragGhost.style.display = 'none';
-  dom.svgFootprint.innerHTML = '';
+  updateDragPosition(e.clientX, e.clientY);
 
   const finished = dragState;
   dragState = null;
+  cleanupDrag(finished);
 
   if (finished.kind === 'scrap') {
     const s = scraps[finished.idx];
@@ -1639,7 +1863,9 @@ function onPointerUp(e) {
       const createdOverlapPocket =
         (s.def.kind === 'red' || s.def.kind === 'blue') &&
         s.def.shape.some(([dr, dc]) => isOpaquePocket(gridAfter[s.r + dr][s.c + dc]));
-      sound.playPlaceScrap(s.def.kind, createdOverlapPocket);
+      if (finished.hasMoved || !finished.fromBoard) {
+        sound.playPlaceScrap(s.def.kind, createdOverlapPocket);
+      }
     } else if (finished.snapR === null) {
       s.placed = false;
       sound.playReturn();
@@ -1657,7 +1883,9 @@ function onPointerUp(e) {
       a.placed = true;
       a.r = finished.snapR;
       a.c = finished.snapC;
-      sound.playPlaceArrow();
+      if (finished.hasMoved || !finished.fromBoard) {
+        sound.playPlaceArrow();
+      }
     } else if (finished.snapR !== null && !finished.valid) {
       emitInvalidDropCue(finished.snapR, finished.snapC);
       sound.playInvalid();
@@ -1932,7 +2160,18 @@ dom.btnSolvedNext.addEventListener('click', () => {
     editorHooks.onSolvedBackToEdit();
     return;
   }
-  if (levelIdx < LEVELS.length - 1) loadLevel(levelIdx + 1);
+  const activeSolvedCount = LEVELS.filter((l) => solvedIds.has(l.id)).length;
+  const isPortfolioComplete = LEVELS.length > 0 && activeSolvedCount === LEVELS.length;
+  if (isPortfolioComplete) {
+    loadLevel(levelIdx);
+    return;
+  }
+  if (levelIdx < LEVELS.length - 1) {
+    loadLevel(levelIdx + 1);
+    return;
+  }
+  const nextUnsolved = findNextUnsolvedIdx(levelIdx);
+  if (nextUnsolved !== -1) loadLevel(nextUnsolved);
   else loadLevel(levelIdx);
 });
 

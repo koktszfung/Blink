@@ -305,6 +305,16 @@ html, body {
   pointer-events: none;
 }
 
+.placed-scrap.vellum.review-draggable svg path {
+  pointer-events: auto;
+  cursor: grab;
+}
+
+body.is-dragging,
+body.is-dragging * {
+  cursor: grabbing !important;
+}
+
 /* Arrows */
 .arrow-node {
   position: absolute;
@@ -407,6 +417,12 @@ html, body {
   display: flex;
   flex-direction: column;
   touch-action: none;
+  transition: outline-color 0.12s ease;
+}
+
+.tray-band.drop-return {
+  outline: 1.5px dashed rgba(36, 33, 30, 0.34);
+  outline-offset: -3px;
 }
 
 .tray-top-bar {
@@ -435,7 +451,8 @@ html, body {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 6px 2px 4px;
+  min-height: 30px;
+  padding: 4px 6px 3px;
   color: var(--ink-muted);
   font-family: var(--font-sans);
   font-size: 11.5px;
