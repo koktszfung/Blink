@@ -68,7 +68,7 @@ const FIELD_GUIDE_ENTRIES = [
     ],
   },
   {
-    unlockLevelId: 'ch1-04-clash-cross',
+    unlockLevelId: 'ch1-04-canal',
     sealedLabel: 'Chapter I (Entry 2) — Sealed',
     title: 'Collisions',
     icon: `

@@ -5,11 +5,10 @@
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | ch1-00-first-brake | lesson | PASS | 1 | 1 | 6.25% (16) | 3 | 2 | 1 | 4 | WALL_BOUNCE | none |
 | ch1-01-overlap-brake | lesson | PASS | 1 | 1 | 0.33% (300) | 34 | 41 | 2 | 5 | STATUE_BOUNCE, OVERLAP_REQUIRED | none |
-| ch1-06-bystander | exercise | PASS | 1 | 1 | 0.42% (240) | 0 | 8 | 2 | 6 | STATUE_BOUNCE, OVERLAP_REQUIRED | none |
 | ch1-02-early-statue | lesson | PASS | 1 | 1 | 0.31% (320) | 12 | 95 | 2 | 5 | STATUE_BOUNCE, EARLY_FREEZE_STATUE | none |
 | ch1-07-vanguard | exercise | PASS | 1 | 1 | 0.25% (400) | 0 | 28 | 3 | 5 | STATUE_BOUNCE, EARLY_FREEZE_STATUE, OVERLAP_REQUIRED | none |
 | ch1-03-peephole-orbit | lesson | PASS | 1 | 1 | 11.11% (9) | 1 | 0 | 1 | 3 | STATUE_BOUNCE | none |
-| ch1-04-clash-cross | lesson | PASS | 1 | 1 | 0.39% (256) | 26 | 17 | 1 | 4 | CLASH_CONVERGE | none |
+| ch1-04-canal | exam | PASS | 1 | 1 | 2.00% (50) | 1 | 12 | 3 | 5 | WALL_BOUNCE, EDGE_WALL_BOUNCE, STATUE_BOUNCE | none |
 | ch1-08-clash-relay | exercise | PASS | 1 | 1 | 0.25% (400) | 7 | 20 | 3 | 6 | CLASH_CONVERGE, STATUE_BOUNCE, OVERLAP_REQUIRED | none |
 | ch1-09-shadow-exam | exam | PASS | 1 | 1 | 0.25% (400) | 3 | 2 | 5 | 5 | CLASH_CONVERGE, STATUE_BOUNCE, EARLY_FREEZE_STATUE, WALL_BOUNCE, OVERLAP_REQUIRED | none |
 | ch2-00-tacked | lesson | PASS | 1 | 1 | 4.35% (23) | — | 2 | 1 | 3 | WALL_BOUNCE | none |
@@ -17,36 +16,34 @@
 | ch2-02-living-post | lesson | PASS | 1 | 1 | 0.40% (253) | — | 81 | 2 | 5 | STATUE_BOUNCE, WALL_BOUNCE | none |
 | ch2-03-tick-parity | exercise | PASS | 1 | 1 | 0.20% (506) | — | 80 | 2 | 4 | STATUE_BOUNCE, EARLY_FREEZE_STATUE | none |
 | ch2-06-offset | exercise | PASS | 1 | 1 | 0.14% (702) | — | 141 | 2 | 4 | WALL_BOUNCE, CLASH_HEAD_ON | none |
-| ch2-07-bumper | exercise | PASS | 1 | 1 | 0.03% (3276) | — | 224 | 2 | 7 | STATUE_BOUNCE, EARLY_FREEZE_STATUE | none |
 | ch2-04-three-body | exercise | PASS | 1 | 1 | 0.02% (5313) | — | 488 | 2 | 5 | CLASH_HEAD_ON, STATUE_BOUNCE | none |
-| ch2-05-hollow-clash | surprise | PASS | 1 | 1 | 0.20% (506) | — | 68 | 1 | 3 | CLASH_CONVERGE | none |
 | ch2-08-slipstream | exercise | PASS | 1 | 1 | 0.01% (6900) | — | 239 | 3 | 5 | STATUE_BOUNCE, EARLY_FREEZE_STATUE, WALL_BOUNCE | none |
 | ch2-09-clockwork | exam | PASS | 1 | 1 | 0.00% (29260) | — | 252 | 3 | 6 | CLASH_HEAD_ON, STATUE_BOUNCE, EARLY_FREEZE_STATUE | none |
 | ch3-00-left-hook | lesson | PASS | 1 | 1 | 6.25% (16) | 3 | 2 | 1 | 4 | WALL_BOUNCE | none |
 | ch3-01-parallel-hook | lesson | PASS | 1 | 1 | 0.63% (160) | 12 | 4 | 3 | 4 | CLASH_HEAD_ON, CLASH_PARALLEL, OVERLAP_REQUIRED | none |
 | ch3-02-counterturn | exercise | PASS | 1 | 1 | 0.48% (210) | 5 | 25 | 3 | 4 | STATUE_BOUNCE, EARLY_FREEZE_STATUE, OVERLAP_REQUIRED | none |
 | ch3-05-stagger | exercise | PASS | 1 | 1 | 0.42% (240) | 7 | 68 | 5 | 5 | CLASH_HEAD_ON, CLASH_PARALLEL, STATUE_BOUNCE, EARLY_FREEZE_STATUE, OVERLAP_REQUIRED | none |
-| ch3-06-revolving | exercise | PASS | 1 | 1 | 0.42% (240) | 0 | 62 | 3 | 8 | STATUE_BOUNCE, EARLY_FREEZE_STATUE, OVERLAP_REQUIRED | none |
-| ch3-07-hairpin | exercise | PASS | 1 | 1 | 0.25% (400) | 28 | 45 | 3 | 7 | STATUE_BOUNCE, EARLY_FREEZE_STATUE, OVERLAP_REQUIRED | none |
-| ch3-04-double-bounce | surprise | PASS | 1 | 1 | 0.25% (400) | 8 | 2 | 1 | 4 | CLASH_CONVERGE | none |
+| ch3-06-bilateral | exam | PASS | 1 | 1 | 0.56% (180) | 2 | 35 | 4 | 7 | WALL_BOUNCE, EDGE_WALL_BOUNCE, STATUE_BOUNCE, OVERLAP_REQUIRED | none |
+| ch3-07-sluice | exam | PASS | 1 | 1 | 2.50% (40) | 1 | 13 | 5 | 5 | WALL_BOUNCE, EDGE_WALL_BOUNCE, STATUE_BOUNCE, EARLY_FREEZE_STATUE, OVERLAP_REQUIRED | none |
+| ch3-04-chiral | exam | PASS | 1 | 1 | 2.08% (48) | 2 | 7 | 6 | 5 | WALL_BOUNCE, EDGE_WALL_BOUNCE, STATUE_BOUNCE, CLASH_HEAD_ON, CLASH_PARALLEL, OVERLAP_REQUIRED | none |
 | ch3-03-hook-switch | exercise | PASS | 1 | 1 | 0.24% (420) | — | 47 | 3 | 7 | CLASH_HEAD_ON, CLASH_PARALLEL, WALL_BOUNCE | none |
 | ch3-08-mirrored | exercise | PASS | 1 | 1 | 0.01% (8775) | — | 414 | 3 | 8 | WALL_BOUNCE, STATUE_BOUNCE, EARLY_FREEZE_STATUE | none |
 | ch3-09-pivot | exam | PASS | 1 | 1 | 0.20% (500) | 16 | 79 | 5 | 7 | CLASH_HEAD_ON, CLASH_PARALLEL, STATUE_BOUNCE, WALL_BOUNCE, OVERLAP_REQUIRED | none |
 | ch4-01-shared-gel | lesson | PASS | 1 | 1 | 12.50% (8) | — | 1 | 2 | 5 | STATUE_BOUNCE, SHARED_GEL_STATUE | none |
-| ch4-06-filter-stop | exercise | PASS | 1 | 1 | 0.42% (240) | — | 37 | 3 | 5 | STATUE_BOUNCE, SHARED_GEL_STATUE, EARLY_FREEZE_STATUE | none |
+| ch4-06-antipode | exam | PASS | 1 | 1 | 1.56% (64) | — | 12 | 5 | 6 | OPAQUE_POCKET_WAKE, WALL_BOUNCE, STATUE_BOUNCE, SHARED_GEL_STATUE, OVERLAP_REQUIRED | none |
 | ch4-04-crossweave | exercise | PASS | 1 | 1 | 1.04% (96) | — | 18 | 3 | 6 | OPAQUE_POCKET_WAKE, WALL_BOUNCE, OVERLAP_REQUIRED | none |
-| ch4-07-umbra | exercise | PASS | 1 | 1 | 0.39% (256) | — | 29 | 3 | 3 | OPAQUE_POCKET_WAKE, CLASH_HEAD_ON, OVERLAP_REQUIRED | none |
+| ch4-07-tintgate | exam | PASS | 1 | 1 | 1.67% (60) | — | 17 | 5 | 5 | OPAQUE_POCKET_WAKE, WALL_BOUNCE, EDGE_WALL_BOUNCE, SINGLE_GEL_BRAKE_BLACK, OVERLAP_REQUIRED | none |
 | ch4-08-iris | exercise | PASS | 1 | 1 | 0.52% (192) | — | 26 | 4 | 4 | STATUE_BOUNCE, EARLY_FREEZE_STATUE, SHARED_GEL_STATUE, OVERLAP_REQUIRED | none |
-| ch4-02-eclipse-brake | surprise | PASS | 1 | 1 | 1.39% (72) | — | 1 | 4 | 3 | OPAQUE_POCKET_WAKE, CLASH_CONVERGE, SINGLE_GEL_BRAKE_BLACK, OVERLAP_REQUIRED | none |
+| ch4-02-dichroic | exam | PASS | 1 | 1 | 1.23% (81) | — | 4 | 6 | 5 | OPAQUE_POCKET_WAKE, STATUE_BOUNCE, SHARED_GEL_STATUE, EARLY_FREEZE_STATUE, SINGLE_GEL_BRAKE_BLACK, OVERLAP_REQUIRED | none |
 | ch4-09-lens | exercise | PASS | 1 | 1 | 0.13% (756) | — | 84 | 3 | 3 | OPAQUE_POCKET_WAKE, CLASH_CONVERGE, SINGLE_GEL_BRAKE_BLACK | none |
 | ch4-03-filter-switch | exercise | PASS | 1 | 1 | 0.20% (506) | — | 23 | 5 | 4 | OPAQUE_POCKET_WAKE, SINGLE_GEL_BRAKE_BLACK, STATUE_BOUNCE, EARLY_FREEZE_STATUE, SHARED_GEL_STATUE | none |
 | ch4-10-spectrum | exam | PASS | 1 | 1 | 0.31% (320) | — | 13 | 7 | 5 | OPAQUE_POCKET_WAKE, STATUE_BOUNCE, SHARED_GEL_STATUE, CLASH_HEAD_ON, CLASH_PARALLEL, SINGLE_GEL_BRAKE_BLACK, OVERLAP_REQUIRED | none |
 | ch5-01-second-wind | lesson | PASS | 1 | 1 | 0.25% (400) | — | 8 | 2 | 5 | STATUE_BOUNCE, MULTI_BLINK_REQUIRED | none |
-| ch5-06-waypoint | lesson | PASS | 1 | 1 | 0.39% (256) | — | 33 | 2 | 6 | STATUE_BOUNCE, MULTI_BLINK_REQUIRED | none |
+| ch5-06-mainspring | exam | PASS | 1 | 1 | 0.83% (120) | — | 49 | 7 | 8 | CLASH_HEAD_ON, CLASH_PARALLEL, WALL_BOUNCE, EDGE_WALL_BOUNCE, PERIMETER_WALL_BOUNCE, STATUE_BOUNCE, EARLY_FREEZE_STATUE | none |
 | ch5-02-leapfrog | exercise | PASS | 1 | 1 | 0.39% (256) | — | 14 | 3 | 8 | STATUE_BOUNCE, WALL_BOUNCE, MULTI_BLINK_REQUIRED | none |
 | ch5-07-shutter | exercise | PASS | 1 | 1 | 0.69% (144) | — | 12 | 4 | 7 | WALL_BOUNCE, STATUE_BOUNCE, EARLY_FREEZE_STATUE, MULTI_BLINK_REQUIRED | none |
 | ch5-08-windup | exercise | PASS | 1 | 1 | 0.25% (400) | — | 20 | 3 | 6 | STATUE_BOUNCE, CLASH_CONVERGE, MULTI_BLINK_REQUIRED | none |
-| ch5-05-grand-unseen | surprise | PASS | 1 | 1 | 0.39% (256) | — | 10 | 3 | 8 | STATUE_BOUNCE, WALL_BOUNCE, MULTI_BLINK_REQUIRED | none |
+| ch5-05-watchbox | exam | PASS | 1 | 1 | 0.31% (324) | — | 47 | 7 | 8 | WALL_BOUNCE, EDGE_WALL_BOUNCE, PERIMETER_WALL_BOUNCE, CLASH_HEAD_ON, CLASH_PARALLEL, OVERLAP_REQUIRED, MULTI_BLINK_REQUIRED | none |
 | ch5-11-turnstile | exercise | PASS | 1 | 1 | 0.25% (400) | — | 12 | 3 | 6 | CLASH_CONVERGE, STATUE_BOUNCE, MULTI_BLINK_REQUIRED | none |
 | ch5-09-carousel | exercise | PASS | 1 | 1 | 0.39% (256) | — | 12 | 3 | 7 | STATUE_BOUNCE, EARLY_FREEZE_STATUE, MULTI_BLINK_REQUIRED | none |
 | ch5-10-exposure | exercise | PASS | 1 | 1 | 0.00% (20736) | — | 37 | 5 | 6 | WALL_BOUNCE, OPAQUE_POCKET_WAKE, SINGLE_GEL_BRAKE_BLACK, OVERLAP_REQUIRED, MULTI_BLINK_REQUIRED | none |
@@ -55,11 +52,12 @@
 | ch6-02-diopter | exercise | PASS | 1 | 1 | 0.00% (23940) | — | 170 | 7 | 6 | OPAQUE_POCKET_WAKE, STATUE_BOUNCE, CLASH_HEAD_ON, CLASH_PARALLEL, EARLY_FREEZE_STATUE, SHARED_GEL_STATUE, WALL_BOUNCE | none |
 | ch6-03-bifocal | exercise | PASS | 1 | 1 | 0.31% (320) | — | 72 | 5 | 5 | OPAQUE_POCKET_WAKE, STATUE_BOUNCE, SINGLE_GEL_BRAKE_BLACK, SHARED_GEL_STATUE, OVERLAP_REQUIRED | none |
 | ch6-04-oculus | exercise | PASS | 1 | 1 | 0.69% (144) | — | 12 | 5 | 8 | WALL_BOUNCE, STATUE_BOUNCE, EARLY_FREEZE_STATUE, SHARED_GEL_STATUE, MULTI_BLINK_REQUIRED | none |
-| ch6-05-revolver | exercise | PASS | 1 | 1 | 0.69% (144) | — | 13 | 3 | 6 | CLASH_HEAD_ON, STATUE_BOUNCE, MULTI_BLINK_REQUIRED | none |
+| ch6-05-escapement | exam | PASS | 1 | 1 | 0.02% (5184) | — | 484 | 5 | 9 | WALL_BOUNCE, EDGE_WALL_BOUNCE, PERIMETER_WALL_BOUNCE, OVERLAP_REQUIRED, MULTI_BLINK_REQUIRED | none |
 | ch6-06-ricochet | exercise | PASS | 1 | 1 | 0.44% (225) | — | 19 | 6 | 8 | CLASH_CONVERGE, WALL_BOUNCE, CLASH_HEAD_ON, STATUE_BOUNCE, EARLY_FREEZE_STATUE, MULTI_BLINK_REQUIRED | none |
 | ch6-07-chroma | exercise | PASS | 1 | 1 | 0.00% (20736) | — | 474 | 7 | 7 | OPAQUE_POCKET_WAKE, STATUE_BOUNCE, SINGLE_GEL_BRAKE_BLACK, CLASH_CONVERGE, EARLY_FREEZE_STATUE, OVERLAP_REQUIRED, MULTI_BLINK_REQUIRED | none |
 | ch6-08-parallax | exercise | PASS | 1 | 1 | 0.00% (32400) | — | 275 | 7 | 5 | STATUE_BOUNCE, WALL_BOUNCE, OPAQUE_POCKET_WAKE, CLASH_HEAD_ON, CLASH_PARALLEL, OVERLAP_REQUIRED, MULTI_BLINK_REQUIRED | none |
 | ch6-09-darkroom | exercise | PASS | 1 | 1 | 0.01% (18225) | — | 100 | 7 | 7 | OPAQUE_POCKET_WAKE, SINGLE_GEL_BRAKE_BLACK, STATUE_BOUNCE, EARLY_FREEZE_STATUE, SHARED_GEL_STATUE, OVERLAP_REQUIRED, MULTI_BLINK_REQUIRED | none |
+| ch6-11-darkbox | exam | PASS | 1 | 1 | 0.06% (1716) | — | 113 | 9 | 6 | OPAQUE_POCKET_WAKE, WALL_BOUNCE, EDGE_WALL_BOUNCE, PERIMETER_WALL_BOUNCE, CLASH_CONVERGE, CLASH_HEAD_ON, STATUE_BOUNCE, EARLY_FREEZE_STATUE, SINGLE_GEL_BRAKE_BLACK | none |
 | ch6-10-totality | exam | PASS | 1 | 1 | 0.01% (11664) | — | 43 | 9 | 8 | OPAQUE_POCKET_WAKE, STATUE_BOUNCE, SINGLE_GEL_BRAKE_BLACK, WALL_BOUNCE, CLASH_CONVERGE, EARLY_FREEZE_STATUE, SHARED_GEL_STATUE, OVERLAP_REQUIRED, MULTI_BLINK_REQUIRED | none |
 
 ## Detailed Critiques (Only for WARN / FAIL or Multi-Solution Levels)
