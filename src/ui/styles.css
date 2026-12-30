@@ -224,7 +224,7 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 4px 0;
+  padding: 8px 6px;
 }
 
 .board-frame {
@@ -232,9 +232,9 @@ html, body {
   box-sizing: content-box;
   width: min(
     var(--board-max-w),
-    calc(100cqw - 8px),
+    calc(100cqw - 16px),
     calc(var(--board-cols, 5) * var(--cell-max-px, 88px)),
-    calc((100cqh - 10px) * var(--board-cols, 5) / var(--board-rows, 5))
+    calc((100cqh - 18px) * var(--board-cols, 5) / var(--board-rows, 5))
   );
   aspect-ratio: var(--board-cols, 5) / var(--board-rows, 5);
   background: rgba(252, 248, 240, 0.72);
@@ -253,7 +253,7 @@ html, body {
 .board-frame.is-sealed-box {
   border-color: transparent;
   border-radius: 0;
-  box-shadow: 0 3px 16px rgba(36, 33, 30, 0.08);
+  box-shadow: 0 5px 22px rgba(20, 18, 16, 0.14);
 }
 
 .board-frame.running-skippable {

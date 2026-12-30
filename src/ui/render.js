@@ -184,9 +184,10 @@ export function createScrapSVG(
   // Clipped group guarantees 0.0px outward stroke overhang on outer & inner Keyhole edges
   const g = svgEl('g', { 'clip-path': `url(#${clipId})` }, svg);
 
-  // Desired visible inset outline width in px; doubled because half is clipped outside the boundary
+  // Desired visible inset outline width in px; doubled because half is clipped outside the boundary.
+  // Kept deliberately thinner/softer than fixed edge walls so movable scraps never mimic barriers.
   const isMini = cellPx <= 24;
-  const insetPx = vellum ? 1.6 : isMini ? 1.45 : 2.05;
+  const insetPx = vellum ? 1.2 : isMini ? 1.1 : 1.35;
   const doubledStroke = String((insetPx * 2) / cellPx);
 
   if (scrap.kind === 'opaque') {
@@ -227,14 +228,14 @@ export function createScrapSVG(
         g
       );
 
-      // Continuous crisp inset perimeter outline (outer + inner keyhole) in warm charcoal-umber
+      // Softer warm-umber cut edge: cleanly outranks grid hairlines without competing with dark edge walls
       svgEl(
         'path',
         {
           d,
           'fill-rule': 'evenodd',
           fill: 'none',
-          stroke: '#4E463D',
+          stroke: 'rgba(104, 93, 80, 0.72)',
           'stroke-width': doubledStroke,
           'stroke-linejoin': 'miter',
         },
@@ -256,7 +257,7 @@ export function createScrapSVG(
           d,
           'fill-rule': 'evenodd',
           fill: 'none',
-          stroke: 'rgba(78, 70, 61, 0.56)',
+          stroke: 'rgba(92, 82, 70, 0.48)',
           'stroke-width': doubledStroke,
           'stroke-dasharray': `${4.5 / cellPx} ${3.5 / cellPx}`,
           'stroke-linejoin': 'miter',
@@ -276,11 +277,11 @@ export function createScrapSVG(
         : 'rgba(29, 99, 168, 0.34)';
     const stroke = isRed
       ? vellum
-        ? 'rgba(158, 47, 36, 0.55)'
-        : '#9E2F24'
+        ? 'rgba(158, 47, 36, 0.48)'
+        : 'rgba(158, 47, 36, 0.74)'
       : vellum
-        ? 'rgba(35, 78, 122, 0.55)'
-        : '#234E7A';
+        ? 'rgba(35, 78, 122, 0.48)'
+        : 'rgba(35, 78, 122, 0.74)';
 
     svgEl(
       'path',
@@ -394,55 +395,12 @@ export function renderEdgeWallsSVG(level, svgNode) {
   const sealed = isPerimeterSealed(level);
 
   const haloGroup = svgEl('g', { class: 'edge-walls-halo' }, svgNode);
+  const frameGroup = svgEl('g', { class: 'edge-walls-frame' }, svgNode);
   const inkGroup = svgEl('g', { class: 'edge-walls-ink' }, svgNode);
-
-  for (const ew of edgeWalls) {
-    if (!isValidEdgeWall(rows, cols, ew)) continue;
-    const [r, c, orient] = ew;
-    const isPerim = isPerimeterEdgeWall(rows, cols, r, c, orient);
-    if (sealed && isPerim) continue;
-
-    const x1 = orient === 'H' ? c : c;
-    const y1 = orient === 'H' ? r : r;
-    const x2 = orient === 'H' ? c + 1 : c;
-    const y2 = orient === 'H' ? r : r + 1;
-
-    // Subtle paper halo keeps internal edge walls readable even over dark plum Red+Blue overlap pockets
-    if (!isPerim) {
-      svgEl(
-        'line',
-        {
-          x1,
-          y1,
-          x2,
-          y2,
-          stroke: 'rgba(252, 248, 240, 0.62)',
-          'stroke-width': 6.2,
-          'stroke-linecap': 'butt',
-          'vector-effect': 'non-scaling-stroke',
-        },
-        haloGroup
-      );
-    }
-
-    svgEl(
-      'line',
-      {
-        x1,
-        y1,
-        x2,
-        y2,
-        stroke: '#201D1A',
-        'stroke-width': isPerim ? 4.6 : 4,
-        'stroke-linecap': 'square',
-        'vector-effect': 'non-scaling-stroke',
-      },
-      inkGroup
-    );
-  }
+  const coreGroup = svgEl('g', { class: 'edge-walls-core' }, svgNode);
 
   if (sealed) {
-    // Crisp continuous bold Clockwork Box outer perimeter frame (square miter corners, zero text needed)
+    // Paper separation halo behind the continuous sealed frame
     svgEl(
       'rect',
       {
@@ -451,12 +409,104 @@ export function renderEdgeWallsSVG(level, svgNode) {
         width: cols,
         height: rows,
         fill: 'none',
-        stroke: '#1C1916',
-        'stroke-width': 6,
+        stroke: '#F5EFE4',
+        'stroke-width': 12.6,
         'stroke-linejoin': 'miter',
         'vector-effect': 'non-scaling-stroke',
       },
+      haloGroup
+    );
+    // Bold solid Clockwork Box outer casing
+    svgEl(
+      'rect',
+      {
+        x: 0,
+        y: 0,
+        width: cols,
+        height: rows,
+        fill: 'none',
+        stroke: '#141210',
+        'stroke-width': 9.2,
+        'stroke-linejoin': 'miter',
+        'vector-effect': 'non-scaling-stroke',
+      },
+      frameGroup
+    );
+    // Crisp inset archival double-rail groove so sealed frames are unmistakable vs internal walls & scrap edges
+    svgEl(
+      'rect',
+      {
+        x: 0,
+        y: 0,
+        width: cols,
+        height: rows,
+        fill: 'none',
+        stroke: 'rgba(222, 212, 194, 0.78)',
+        'stroke-width': 1.5,
+        'stroke-linejoin': 'miter',
+        'vector-effect': 'non-scaling-stroke',
+      },
+      frameGroup
+    );
+  }
+
+  for (const ew of edgeWalls) {
+    if (!isValidEdgeWall(rows, cols, ew)) continue;
+    const [r, c, orient] = ew;
+    const isPerim = isPerimeterEdgeWall(rows, cols, r, c, orient);
+    if (sealed && isPerim) continue;
+
+    const x1 = c;
+    const y1 = r;
+    const x2 = orient === 'H' ? c + 1 : c;
+    const y2 = orient === 'H' ? r : r + 1;
+
+    // High-contrast archival paper halo cuts cleanly through scraps, acetate gels, and plum overlap pockets
+    svgEl(
+      'line',
+      {
+        x1,
+        y1,
+        x2,
+        y2,
+        stroke: 'rgba(252, 248, 240, 0.94)',
+        'stroke-width': isPerim ? 10.8 : 10.4,
+        'stroke-linecap': 'square',
+        'vector-effect': 'non-scaling-stroke',
+      },
+      haloGroup
+    );
+
+    // Heavy solid-ink architectural barrier beam
+    svgEl(
+      'line',
+      {
+        x1,
+        y1,
+        x2,
+        y2,
+        stroke: '#141210',
+        'stroke-width': isPerim ? 7 : 6.4,
+        'stroke-linecap': 'square',
+        'vector-effect': 'non-scaling-stroke',
+      },
       inkGroup
+    );
+
+    // Subtle machined hairline core gives fixed barriers physical depth distinct from flat scrap strokes
+    svgEl(
+      'line',
+      {
+        x1,
+        y1,
+        x2,
+        y2,
+        stroke: 'rgba(245, 239, 228, 0.28)',
+        'stroke-width': 1.15,
+        'stroke-linecap': 'butt',
+        'vector-effect': 'non-scaling-stroke',
+      },
+      coreGroup
     );
   }
 
