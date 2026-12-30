@@ -10,18 +10,19 @@ import {
   isValidArrowPlacement,
   isValidScrapPlacement,
   simulateBlink,
-} from '../engine.js?v=12';
+} from '../engine.js?v=17';
 import {
   DIR_DEG,
   INK_HEX,
   arrowGlyphMarkup,
   createScrapSVG,
   humanScrapLabel,
+  renderEdgeWallsSVG,
   scrapBounds,
   shapeToSvgPath,
   svgEl,
-} from './render.js?v=12';
-import { SoundEngine } from './sound.js?v=12';
+} from './render.js?v=17';
+import { SoundEngine } from './sound.js?v=17';
 
 const STORAGE_KEY = 'blink_solved_ids_v1';
 const HIGHEST_KEY = 'blink_highest_reached_v1';
@@ -173,6 +174,7 @@ const dom = {
   layerScraps: document.getElementById('layerScraps'),
   svgScrapGrid: document.getElementById('svgScrapGrid'),
   svgGhostOverlay: document.getElementById('svgGhostOverlay'),
+  svgEdgeWalls: document.getElementById('svgEdgeWalls'),
   layerArrows: document.getElementById('layerArrows'),
   svgFootprint: document.getElementById('svgFootprint'),
   svgFx: document.getElementById('svgFx'),
@@ -212,6 +214,8 @@ let speedIdx = 0; // 0 = 1x, 1 = 2x, 2 = 0.5x
 const IS_EDITOR_QUERY = new URLSearchParams(window.location.search).get('editor') === '1';
 let overrideLevel = null;
 let overrideHeaderNum = null;
+let standaloneCandidates = [];
+let standaloneCandIdx = -1;
 let editorMode = false;
 let editorHooks = null;
 // phase: 'SETUP' | 'RUNNING' | 'AFTER' | 'SOLVED'
@@ -420,6 +424,15 @@ function renderHeader() {
   if (overrideLevel) {
     dom.levelNumText.textContent = overrideHeaderNum || (editorMode ? 'EDIT' : 'PLAY');
     dom.levelNameText.textContent = lvl.title || 'Untitled';
+    if (!editorHooks && standaloneCandIdx >= 0 && standaloneCandidates.length > 0) {
+      dom.btnPrev.disabled = standaloneCandIdx <= 0;
+      dom.btnNext.disabled = standaloneCandIdx >= standaloneCandidates.length - 1;
+      const url = new URL(window.location.href);
+      url.searchParams.set('candidate', lvl.id);
+      url.searchParams.delete('level');
+      window.history.replaceState({}, '', url);
+      return;
+    }
     const campIdx = LEVELS.findIndex((l) => l.id === lvl.id);
     dom.btnPrev.disabled = campIdx <= 0;
     dom.btnNext.disabled = campIdx === -1 || campIdx >= LEVELS.length - 1;
@@ -432,6 +445,7 @@ function renderHeader() {
 
   const url = new URL(window.location.href);
   url.searchParams.set('level', lvl.id);
+  url.searchParams.delete('candidate');
   window.history.replaceState({}, '', url);
 }
 
@@ -446,6 +460,7 @@ function renderBaseGrid() {
   dom.svgOverlap.setAttribute('viewBox', `0 0 ${cols} ${rows}`);
   dom.svgScrapGrid.setAttribute('viewBox', `0 0 ${cols} ${rows}`);
   dom.svgGhostOverlay.setAttribute('viewBox', `0 0 ${cols} ${rows}`);
+  dom.svgEdgeWalls.setAttribute('viewBox', `0 0 ${cols} ${rows}`);
   dom.svgFootprint.setAttribute('viewBox', `0 0 ${cols} ${rows}`);
   dom.svgFx.setAttribute('viewBox', `0 0 ${cols} ${rows}`);
   dom.svgBase.innerHTML = '';
@@ -504,6 +519,11 @@ function renderBaseGrid() {
       dom.svgBase
     );
   }
+
+  // Static edge walls layer (drawn once per level load; never rebuilt during pointermove)
+  const { hasEdgeWalls, sealed } = renderEdgeWallsSVG(lvl, dom.svgEdgeWalls);
+  dom.boardFrame.classList.toggle('has-edge-walls', hasEdgeWalls);
+  dom.boardFrame.classList.toggle('is-sealed-box', sealed);
 }
 
 /**
@@ -941,7 +961,13 @@ function updateActionBar() {
       dom.solvedEyebrow.textContent = 'SEALED';
       dom.solvedTitle.textContent = lvl.title || 'Untitled';
       dom.btnSolvedChapters.hidden = true;
-      dom.btnSolvedNext.textContent = 'Back to Edit';
+      if (editorHooks?.onSolvedBackToEdit) {
+        dom.btnSolvedNext.textContent = 'Back to Edit';
+      } else if (standaloneCandIdx >= 0 && standaloneCandIdx < standaloneCandidates.length - 1) {
+        dom.btnSolvedNext.textContent = 'Next Prototype →';
+      } else {
+        dom.btnSolvedNext.textContent = 'Replay';
+      }
     } else {
       const activeSolvedCount = LEVELS.filter((l) => solvedIds.has(l.id)).length;
       const isPortfolioComplete = LEVELS.length > 0 && activeSolvedCount === LEVELS.length;
@@ -1130,6 +1156,9 @@ function loadLevel(idx) {
   // Synchronously clear all solve/sim/drag state BEFORE rendering next level
   cancelActiveDragIfAny();
   stopSim();
+  overrideLevel = null;
+  overrideHeaderNum = null;
+  standaloneCandIdx = -1;
   phase = 'SETUP';
   trayFeedback = null;
   dom.trayNotice.hidden = true;
@@ -2205,6 +2234,8 @@ function openChapterDrawer() {
 dom.btnPrev.addEventListener('click', () => {
   if (editorHooks?.onStepCampaignLevel) {
     editorHooks.onStepCampaignLevel(-1);
+  } else if (standaloneCandIdx > 0 && standaloneCandidates[standaloneCandIdx - 1]) {
+    loadStandaloneCandidate(standaloneCandIdx - 1);
   } else if (levelIdx > 0) {
     loadLevel(levelIdx - 1);
   }
@@ -2213,6 +2244,8 @@ dom.btnPrev.addEventListener('click', () => {
 dom.btnNext.addEventListener('click', () => {
   if (editorHooks?.onStepCampaignLevel) {
     editorHooks.onStepCampaignLevel(1);
+  } else if (standaloneCandIdx >= 0 && standaloneCandIdx < standaloneCandidates.length - 1) {
+    loadStandaloneCandidate(standaloneCandIdx + 1);
   } else if (levelIdx < LEVELS.length - 1) {
     loadLevel(levelIdx + 1);
   }
@@ -2326,6 +2359,14 @@ dom.btnSolvedChapters.addEventListener('click', () => {
 dom.btnSolvedNext.addEventListener('click', () => {
   if (overrideLevel && editorHooks?.onSolvedBackToEdit) {
     editorHooks.onSolvedBackToEdit();
+    return;
+  }
+  if (overrideLevel && standaloneCandIdx >= 0) {
+    if (standaloneCandIdx < standaloneCandidates.length - 1) {
+      loadStandaloneCandidate(standaloneCandIdx + 1);
+    } else {
+      loadStandaloneCandidate(standaloneCandIdx);
+    }
     return;
   }
   const activeSolvedCount = LEVELS.filter((l) => solvedIds.has(l.id)).length;
@@ -2531,15 +2572,51 @@ function loadEditorStylesheet() {
   return new Promise((resolve) => {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = './src/ui/editor.css?v=12';
+    link.href = './src/ui/editor.css?v=17';
     link.onload = () => resolve();
     link.onerror = () => resolve();
     document.head.appendChild(link);
   });
 }
 
+function loadStandaloneCandidate(idx) {
+  const cand = standaloneCandidates[idx];
+  if (!cand) return;
+  standaloneCandIdx = idx;
+  const slotTag = cand._prototype?.slot || cand._swarm?.slot || cand.slot || null;
+  const headerNum = slotTag ? `${slotTag} · ${idx + 1}/${standaloneCandidates.length}` : `${idx + 1} / ${standaloneCandidates.length}`;
+  loadCustomLevel(cand, { isEditMode: false, headerNum });
+}
+
+async function fetchCandidatePool() {
+  const pool = [];
+  const seen = new Set();
+  for (const url of [
+    './src/levels/expansion_prototypes.json?v=17',
+    './src/levels/swarm_candidates_ch6.json?v=17',
+    './src/levels/swarm_candidates.json?v=17',
+  ]) {
+    try {
+      const resp = await fetch(url, { cache: 'no-cache' });
+      if (!resp.ok) continue;
+      const parsed = await resp.json();
+      if (Array.isArray(parsed)) {
+        for (const item of parsed) {
+          if (item && item.id && !seen.has(item.id)) {
+            seen.add(item.id);
+            pool.push(item);
+          }
+        }
+      }
+    } catch (_) {
+      // Ignore missing candidate file
+    }
+  }
+  return pool;
+}
+
 async function init() {
-  const resp = await fetch('./src/levels/campaign.json?v=12');
+  const resp = await fetch('./src/levels/campaign.json?v=17');
   LEVELS = await resp.json();
 
   const params = new URLSearchParams(window.location.search);
@@ -2561,9 +2638,19 @@ async function init() {
     await loadEditorStylesheet();
     const appApi = buildEditorAppApi();
     window.__BLINK_APP__ = appApi;
-    const { initEditor } = await import('./editor.js?v=12');
+    const { initEditor } = await import('./editor.js?v=17');
     await initEditor(appApi, { initialCampaignIdx: startIdx });
     return;
+  }
+
+  const candidateParam = params.get('candidate');
+  if (candidateParam) {
+    standaloneCandidates = await fetchCandidatePool();
+    const candIdx = standaloneCandidates.findIndex((c) => c.id === candidateParam);
+    if (candIdx !== -1) {
+      loadStandaloneCandidate(candIdx);
+      return;
+    }
   }
 
   loadLevel(startIdx);

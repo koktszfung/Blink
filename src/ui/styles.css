@@ -18,6 +18,7 @@
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --tick-ms: 230ms;
   --board-max-w: 362px;
+  --cell-max-px: 88px;
   --board-w: min(100%, 362px, calc(100dvh - 280px));
 }
 
@@ -223,7 +224,7 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 2px 0;
+  padding: 4px 0;
 }
 
 .board-frame {
@@ -231,8 +232,9 @@ html, body {
   box-sizing: content-box;
   width: min(
     var(--board-max-w),
-    calc(100cqw - 4px),
-    calc((100cqh - 8px) * var(--board-cols, 5) / var(--board-rows, 5))
+    calc(100cqw - 8px),
+    calc(var(--board-cols, 5) * var(--cell-max-px, 88px)),
+    calc((100cqh - 10px) * var(--board-cols, 5) / var(--board-rows, 5))
   );
   aspect-ratio: var(--board-cols, 5) / var(--board-rows, 5);
   background: rgba(252, 248, 240, 0.72);
@@ -242,6 +244,16 @@ html, body {
   touch-action: none;
   overflow: hidden;
   padding: 0;
+}
+
+.board-frame.has-edge-walls {
+  overflow: visible;
+}
+
+.board-frame.is-sealed-box {
+  border-color: transparent;
+  border-radius: 0;
+  box-shadow: 0 3px 16px rgba(36, 33, 30, 0.08);
 }
 
 .board-frame.running-skippable {
@@ -272,9 +284,10 @@ html, body {
 .layer-scraps { z-index: 4; isolation: isolate; }
 .layer-scrap-grid { z-index: 5; }
 .layer-ghost-overlay { z-index: 6; }
-.layer-arrows { z-index: 7; }
-.layer-footprint { z-index: 8; }
-.layer-fx { z-index: 9; }
+.layer-edge-walls { z-index: 7; overflow: visible; }
+.layer-arrows { z-index: 8; }
+.layer-footprint { z-index: 9; }
+.layer-fx { z-index: 10; }
 
 /* Scraps (Exact Percentage Sizing Matching Board Grid) */
 .placed-scrap {
@@ -1073,6 +1086,7 @@ html, body {
 @media (min-width: 768px) {
   :root {
     --board-max-w: 466px;
+    --cell-max-px: 92px;
     --board-w: min(100%, 466px, calc(100dvh - 295px));
   }
 
@@ -1103,6 +1117,7 @@ html, body {
 @media (min-width: 1280px) and (min-height: 860px) {
   :root {
     --board-max-w: 580px;
+    --cell-max-px: 100px;
     --board-w: min(100%, 580px, calc(100dvh - 305px));
   }
 

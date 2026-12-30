@@ -1,0 +1,2927 @@
+[
+  {
+    "id": "proto-r1-01-sluice",
+    "chapter": 7,
+    "title": "Sluice",
+    "role": "exam",
+    "mode": "standard",
+    "rows": 2,
+    "cols": 6,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [
+      [
+        1,
+        2,
+        "H"
+      ],
+      [
+        1,
+        3,
+        "H"
+      ]
+    ],
+    "targets": [
+      [
+        1,
+        4
+      ],
+      [
+        0,
+        4
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 1,
+        "c": 1,
+        "dir": "U",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 1,
+        "c": 3,
+        "dir": "U",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "C",
+        "r": 0,
+        "c": 3,
+        "dir": "L",
+        "turn": "CCW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "S4_H_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "H2_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "EDGE_WALL_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "OVERLAP_REQUIRED"
+    ],
+    "intent": "Ribbon lane weaving through a 2-cell horizontal spine using overlap and early-freeze statue bounce",
+    "expectedTrap": "Covering the lower lane cleanly without banking off the spine misses the statue pivot into the top gate",
+    "_prototype": {
+      "slot": "R1",
+      "rank": 1,
+      "recommended": true
+    }
+  },
+  {
+    "id": "proto-r1-02-canal",
+    "chapter": 7,
+    "title": "Canal",
+    "role": "exam",
+    "mode": "standard",
+    "rows": 2,
+    "cols": 6,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [
+      [
+        1,
+        0,
+        "H"
+      ],
+      [
+        1,
+        3,
+        "H"
+      ]
+    ],
+    "targets": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        0,
+        4
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 1,
+        "c": 1,
+        "dir": "U",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 1,
+        "c": 0,
+        "dir": "U",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "C",
+        "r": 0,
+        "c": 3,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "D",
+        "r": 0,
+        "c": 4,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "H2_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "L3_BR_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "EDGE_WALL_BOUNCE",
+      "STATUE_BOUNCE"
+    ],
+    "intent": "Twin horizontal spine dividers framing a central ribbon gate with synchronized bounce timing",
+    "expectedTrap": "Routing around the outer edges sends arrows off-board instead of threading the middle gate",
+    "_prototype": {
+      "slot": "R1",
+      "rank": 2,
+      "recommended": false
+    }
+  },
+  {
+    "id": "proto-r1-03-spillway",
+    "chapter": 7,
+    "title": "Spillway",
+    "role": "exam",
+    "mode": "standard",
+    "rows": 2,
+    "cols": 6,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [
+      [
+        1,
+        1,
+        "H"
+      ],
+      [
+        1,
+        2,
+        "H"
+      ]
+    ],
+    "targets": [
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        5
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 1,
+        "c": 1,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 0,
+        "c": 2,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "C",
+        "r": 0,
+        "c": 3,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "D",
+        "r": 0,
+        "c": 4,
+        "dir": "L",
+        "turn": "CCW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "H3_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "S2_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "EDGE_WALL_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "OVERLAP_REQUIRED"
+    ],
+    "intent": "9-tick 4-arrow ribbon run using an early-freeze statue and spine rebound across 6 columns",
+    "expectedTrap": "Letting the CCW arrow walk straight past the statue sends it off the left edge",
+    "_prototype": {
+      "slot": "R1",
+      "rank": 3,
+      "recommended": false
+    }
+  },
+  {
+    "id": "proto-r2-01-tintgate",
+    "chapter": 7,
+    "title": "Tintgate",
+    "role": "exam",
+    "mode": "standard",
+    "rows": 2,
+    "cols": 7,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [
+      [
+        1,
+        2,
+        "H"
+      ],
+      [
+        1,
+        2,
+        "V"
+      ]
+    ],
+    "targets": [
+      [
+        1,
+        4
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        0,
+        3
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 1,
+        "c": 3,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 0,
+        "c": 2,
+        "dir": "R",
+        "turn": "CW",
+        "color": "red"
+      },
+      {
+        "id": "C",
+        "r": 1,
+        "c": 4,
+        "dir": "L",
+        "turn": "CW",
+        "color": "blue"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "Red_S2",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "Blue_H3",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "EDGE_WALL_BOUNCE",
+      "OPAQUE_POCKET_WAKE",
+      "SINGLE_GEL_BRAKE_BLACK"
+    ],
+    "intent": "2x7 Optics ribbon with an L-shaped H+V divider combining opaque-pocket wake, single-gel black brake, and opposite-gel brake",
+    "expectedTrap": "Separating the Red and Blue gels leaves the black arrow sleeping or overshooting the divider pocket",
+    "_prototype": {
+      "slot": "R2",
+      "rank": 1,
+      "recommended": true
+    }
+  },
+  {
+    "id": "proto-r2-02-prismway",
+    "chapter": 7,
+    "title": "Prismway",
+    "role": "exam",
+    "mode": "standard",
+    "rows": 2,
+    "cols": 7,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [
+      [
+        1,
+        1,
+        "H"
+      ],
+      [
+        1,
+        3,
+        "H"
+      ],
+      [
+        0,
+        4,
+        "V"
+      ]
+    ],
+    "targets": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 0,
+        "c": 2,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 0,
+        "c": 5,
+        "dir": "D",
+        "turn": "CW",
+        "color": "red"
+      },
+      {
+        "id": "C",
+        "r": 0,
+        "c": 1,
+        "dir": "D",
+        "turn": "CW",
+        "color": "blue"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "Red_H4",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ]
+        ]
+      },
+      {
+        "id": "Blue_H3",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "EDGE_WALL_BOUNCE",
+      "OPAQUE_POCKET_WAKE",
+      "SINGLE_GEL_BRAKE_BLACK"
+    ],
+    "intent": "2x7 Optics ribbon bouncing off 3 H+V edge dividers via an overlapping Red/Blue strip pocket",
+    "expectedTrap": "Placing the Blue strip flush with the divider skips the 3rd edge rebound needed to brake on target",
+    "_prototype": {
+      "slot": "R2",
+      "rank": 2,
+      "recommended": false
+    }
+  },
+  {
+    "id": "proto-r2-03-velvet",
+    "chapter": 7,
+    "title": "Velvet",
+    "role": "exam",
+    "mode": "standard",
+    "rows": 2,
+    "cols": 6,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [
+      [
+        1,
+        1,
+        "H"
+      ],
+      [
+        1,
+        2,
+        "V"
+      ]
+    ],
+    "targets": [
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 1,
+        "c": 2,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 1,
+        "c": 4,
+        "dir": "L",
+        "turn": "CW",
+        "color": "red"
+      },
+      {
+        "id": "C",
+        "r": 0,
+        "c": 1,
+        "dir": "D",
+        "turn": "CW",
+        "color": "blue"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "Red_H3",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "Blue_L3_TR",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "EDGE_WALL_BOUNCE",
+      "OPAQUE_POCKET_WAKE",
+      "SINGLE_GEL_BRAKE_BLACK"
+    ],
+    "intent": "2x6 Optics ribbon blending H+V divider bounces with an early-freeze statue turn in 7 ticks",
+    "expectedTrap": "Freezing the red arrow early blocks the black arrow before it can turn past the vertical divider",
+    "_prototype": {
+      "slot": "R2",
+      "rank": 3,
+      "recommended": false
+    }
+  },
+  {
+    "id": "proto-s1-01-chiral",
+    "chapter": 7,
+    "title": "Chiral",
+    "role": "exam",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [
+      [
+        2,
+        3,
+        "V"
+      ],
+      [
+        2,
+        1,
+        "V"
+      ]
+    ],
+    "targets": [
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 2,
+        "c": 2,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 2,
+        "c": 1,
+        "dir": "L",
+        "turn": "CCW",
+        "color": "black"
+      },
+      {
+        "id": "C",
+        "r": 3,
+        "c": 2,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "D",
+        "r": 3,
+        "c": 1,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "Plus_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "V2_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "CLASH_PARALLEL",
+      "CLASH_HEAD_ON",
+      "EDGE_WALL_BOUNCE"
+    ],
+    "intent": "Exact LR-symmetric 4x4 board with twin vertical edge walls broken uniquely by a single CCW barb into a parallel clash",
+    "expectedTrap": "Placing the Plus symmetrically in the center loses the asymmetric statue bounce that triggers the parallel march",
+    "_prototype": {
+      "slot": "S1",
+      "rank": 1,
+      "recommended": true
+    }
+  },
+  {
+    "id": "proto-s1-02-bilateral",
+    "chapter": 7,
+    "title": "Bilateral",
+    "role": "exam",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [
+      [
+        1,
+        1,
+        "V"
+      ],
+      [
+        3,
+        1,
+        "V"
+      ]
+    ],
+    "targets": [
+      [
+        0,
+        1
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 1,
+        "c": 2,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 3,
+        "c": 2,
+        "dir": "L",
+        "turn": "CCW",
+        "color": "black"
+      },
+      {
+        "id": "C",
+        "r": 0,
+        "c": 2,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "D",
+        "r": 4,
+        "c": 2,
+        "dir": "U",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "P3_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "V2_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "EDGE_WALL_BOUNCE",
+      "STATUE_BOUNCE",
+      "OVERLAP_REQUIRED"
+    ],
+    "intent": "Exact TB-symmetric 5x5 board broken by CCW chirality and an essential P3 Keyhole peephole",
+    "expectedTrap": "Using the Keyhole as a solid square freezes the center arrow instead of routing it through the lower vertical divider",
+    "_prototype": {
+      "slot": "S1",
+      "rank": 2,
+      "recommended": false
+    }
+  },
+  {
+    "id": "proto-s2-01-antipode",
+    "chapter": 7,
+    "title": "Antipode",
+    "role": "exam",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [
+      [
+        2,
+        0
+      ],
+      [
+        1,
+        4
+      ]
+    ],
+    "targets": [
+      [
+        0,
+        2
+      ],
+      [
+        3,
+        2
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "R1",
+        "r": 1,
+        "c": 2,
+        "dir": "R",
+        "turn": "CW",
+        "color": "red"
+      },
+      {
+        "id": "B1",
+        "r": 2,
+        "c": 2,
+        "dir": "L",
+        "turn": "CW",
+        "color": "blue"
+      },
+      {
+        "id": "K3",
+        "r": 2,
+        "c": 3,
+        "dir": "U",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "K4",
+        "r": 1,
+        "c": 1,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "Red_Rect3x2",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "Blue_Rect3x2",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "OPAQUE_POCKET_WAKE",
+      "SHARED_GEL_STATUE",
+      "OVERLAP_REQUIRED"
+    ],
+    "intent": "180-degree rotationally symmetric 4x5 Optics board with mirrored Red/Blue arrows hitting 3 optical mechanics",
+    "expectedTrap": "Swapping the Red and Blue 3x2 gels reverses the shared-gel statue and opposite-gel brake roles",
+    "_prototype": {
+      "slot": "S2",
+      "rank": 1,
+      "recommended": true
+    }
+  },
+  {
+    "id": "proto-s2-02-dichroic",
+    "chapter": 7,
+    "title": "Dichroic",
+    "role": "exam",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "R1",
+        "r": 1,
+        "c": 4,
+        "dir": "D",
+        "turn": "CW",
+        "color": "red"
+      },
+      {
+        "id": "B1",
+        "r": 2,
+        "c": 4,
+        "dir": "U",
+        "turn": "CW",
+        "color": "blue"
+      },
+      {
+        "id": "K3",
+        "r": 2,
+        "c": 3,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "K4",
+        "r": 1,
+        "c": 3,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "Red_Rect2x3",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "Blue_Rect2x3",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "OPAQUE_POCKET_WAKE",
+      "SHARED_GEL_STATUE",
+      "SINGLE_GEL_BRAKE_BLACK"
+    ],
+    "intent": "Exact TB-symmetric 4x5 Optics board triggering all four optical mechanics in 5 ticks",
+    "expectedTrap": "Stacking both 2x3 gels flush kills the single-gel black brake on the final tick",
+    "_prototype": {
+      "slot": "S2",
+      "rank": 2,
+      "recommended": false
+    }
+  },
+  {
+    "id": "proto-s2-03-inversion",
+    "chapter": 7,
+    "title": "Inversion",
+    "role": "exam",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        2,
+        1
+      ],
+      [
+        1,
+        3
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "R1",
+        "r": 1,
+        "c": 4,
+        "dir": "D",
+        "turn": "CW",
+        "color": "red"
+      },
+      {
+        "id": "B1",
+        "r": 2,
+        "c": 0,
+        "dir": "U",
+        "turn": "CW",
+        "color": "blue"
+      },
+      {
+        "id": "K3",
+        "r": 0,
+        "c": 0,
+        "dir": "U",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "K4",
+        "r": 3,
+        "c": 4,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "Red_Rect2x3",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "Blue_Rect2x3",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "OPAQUE_POCKET_WAKE",
+      "OVERLAP_REQUIRED"
+    ],
+    "intent": "Clean 180-degree symmetric 4x5 Optics ballet where mirrored Red and Blue arrows cross through a central opaque pocket",
+    "expectedTrap": "Covering only the colored arrows misses the statue pivot that aligns both onto the antipodal targets",
+    "_prototype": {
+      "slot": "S2",
+      "rank": 3,
+      "recommended": false
+    }
+  },
+  {
+    "id": "proto-b1-01-watchbox",
+    "chapter": 7,
+    "title": "Watchbox",
+    "role": "exam",
+    "mode": "standard",
+    "rows": 3,
+    "cols": 3,
+    "blinks": 2,
+    "walls": [],
+    "edgeWalls": [
+      [
+        0,
+        0,
+        "H"
+      ],
+      [
+        0,
+        1,
+        "H"
+      ],
+      [
+        0,
+        2,
+        "H"
+      ],
+      [
+        3,
+        0,
+        "H"
+      ],
+      [
+        3,
+        1,
+        "H"
+      ],
+      [
+        3,
+        2,
+        "H"
+      ],
+      [
+        0,
+        0,
+        "V"
+      ],
+      [
+        1,
+        0,
+        "V"
+      ],
+      [
+        2,
+        0,
+        "V"
+      ],
+      [
+        0,
+        3,
+        "V"
+      ],
+      [
+        1,
+        3,
+        "V"
+      ],
+      [
+        2,
+        3,
+        "V"
+      ]
+    ],
+    "targets": [
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 2,
+        "c": 0,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 0,
+        "c": 0,
+        "dir": "D",
+        "turn": "CCW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "H3_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "V2_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "PERIMETER_WALL_BOUNCE",
+      "MULTI_BLINK_REQUIRED",
+      "OVERLAP_REQUIRED"
+    ],
+    "intent": "Sealed 3x3 Double-Blink Clockwork Box with zero off-board states, 3 perimeter bounces, and a Blink-1 parallel clash",
+    "expectedTrap": "Chasing the outer ring without the Blink-1 parallel clash falls into a closed perimeter loop",
+    "_prototype": {
+      "slot": "B1",
+      "rank": 1,
+      "recommended": true
+    }
+  },
+  {
+    "id": "proto-b1-02-mainspring",
+    "chapter": 7,
+    "title": "Mainspring",
+    "role": "exam",
+    "mode": "switcheroo",
+    "rows": 3,
+    "cols": 3,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [
+      [
+        0,
+        0,
+        "H"
+      ],
+      [
+        0,
+        1,
+        "H"
+      ],
+      [
+        0,
+        2,
+        "H"
+      ],
+      [
+        3,
+        0,
+        "H"
+      ],
+      [
+        3,
+        1,
+        "H"
+      ],
+      [
+        3,
+        2,
+        "H"
+      ],
+      [
+        0,
+        0,
+        "V"
+      ],
+      [
+        1,
+        0,
+        "V"
+      ],
+      [
+        2,
+        0,
+        "V"
+      ],
+      [
+        0,
+        3,
+        "V"
+      ],
+      [
+        1,
+        3,
+        "V"
+      ],
+      [
+        2,
+        3,
+        "V"
+      ]
+    ],
+    "targets": [
+      [
+        2,
+        2
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "scraps": [
+      {
+        "id": "T4_U_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "pinnedAt": [
+          0,
+          0
+        ]
+      }
+    ],
+    "trayArrows": [
+      {
+        "id": "A1",
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "A2",
+        "dir": "D",
+        "turn": "CCW",
+        "color": "black"
+      },
+      {
+        "id": "A3",
+        "dir": "U",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "requiredEvents": [
+      "PERIMETER_WALL_BOUNCE",
+      "CLASH_PARALLEL",
+      "CLASH_HEAD_ON"
+    ],
+    "intent": "Sealed 3x3 Switcheroo Clockwork Box combining a parallel clash, perimeter ricochet, and early-freeze statue",
+    "expectedTrap": "Seeding arrows along the perimeter loops them instead of triggering the T-scrap shadow clash",
+    "_prototype": {
+      "slot": "B1",
+      "rank": 2,
+      "recommended": false
+    }
+  },
+  {
+    "id": "proto-b1-03-fourwall",
+    "chapter": 7,
+    "title": "Fourwall",
+    "role": "exam",
+    "mode": "standard",
+    "rows": 3,
+    "cols": 3,
+    "blinks": 2,
+    "walls": [],
+    "edgeWalls": [
+      [
+        0,
+        0,
+        "H"
+      ],
+      [
+        0,
+        1,
+        "H"
+      ],
+      [
+        0,
+        2,
+        "H"
+      ],
+      [
+        3,
+        0,
+        "H"
+      ],
+      [
+        3,
+        1,
+        "H"
+      ],
+      [
+        3,
+        2,
+        "H"
+      ],
+      [
+        0,
+        0,
+        "V"
+      ],
+      [
+        1,
+        0,
+        "V"
+      ],
+      [
+        2,
+        0,
+        "V"
+      ],
+      [
+        0,
+        3,
+        "V"
+      ],
+      [
+        1,
+        3,
+        "V"
+      ],
+      [
+        2,
+        3,
+        "V"
+      ]
+    ],
+    "targets": [
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 1,
+        "c": 1,
+        "dir": "U",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 0,
+        "c": 0,
+        "dir": "U",
+        "turn": "CCW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "L3_BR_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "H2_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "PERIMETER_WALL_BOUNCE",
+      "MULTI_BLINK_REQUIRED",
+      "OVERLAP_REQUIRED"
+    ],
+    "intent": "Sealed 3x3 Double-Blink Clockwork Box where CW and CCW arrows bounce off all 4 outer walls in 7 ticks",
+    "expectedTrap": "Leaving either arrow unbraked on Blink 1 overshoots its corner turn",
+    "_prototype": {
+      "slot": "B1",
+      "rank": 3,
+      "recommended": false
+    }
+  },
+  {
+    "id": "proto-b2-01-darkbox",
+    "chapter": 7,
+    "title": "Darkbox",
+    "role": "exam",
+    "mode": "switcheroo",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [
+      [
+        0,
+        0,
+        "H"
+      ],
+      [
+        0,
+        1,
+        "H"
+      ],
+      [
+        0,
+        2,
+        "H"
+      ],
+      [
+        0,
+        3,
+        "H"
+      ],
+      [
+        4,
+        0,
+        "H"
+      ],
+      [
+        4,
+        1,
+        "H"
+      ],
+      [
+        4,
+        2,
+        "H"
+      ],
+      [
+        4,
+        3,
+        "H"
+      ],
+      [
+        0,
+        0,
+        "V"
+      ],
+      [
+        1,
+        0,
+        "V"
+      ],
+      [
+        2,
+        0,
+        "V"
+      ],
+      [
+        3,
+        0,
+        "V"
+      ],
+      [
+        0,
+        4,
+        "V"
+      ],
+      [
+        1,
+        4,
+        "V"
+      ],
+      [
+        2,
+        4,
+        "V"
+      ],
+      [
+        3,
+        4,
+        "V"
+      ]
+    ],
+    "targets": [
+      [
+        3,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "scraps": [
+      {
+        "id": "Red_T4_U",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "pinnedAt": [
+          2,
+          1
+        ]
+      },
+      {
+        "id": "Blue_S2",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          2,
+          2
+        ]
+      }
+    ],
+    "trayArrows": [
+      {
+        "id": "A1",
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "A2",
+        "dir": "D",
+        "turn": "CW",
+        "color": "red"
+      },
+      {
+        "id": "A3",
+        "dir": "R",
+        "turn": "CW",
+        "color": "blue"
+      }
+    ],
+    "requiredEvents": [
+      "PERIMETER_WALL_BOUNCE",
+      "OPAQUE_POCKET_WAKE",
+      "SINGLE_GEL_BRAKE_BLACK"
+    ],
+    "intent": "Sealed 4x4 Optics Switcheroo box weaving an opaque-pocket wake, dual clashes, perimeter bounces, and a single-gel black brake",
+    "expectedTrap": "Placing the black arrow outside the plum pocket leaves it frozen while colored arrows loop the sealed frame",
+    "_prototype": {
+      "slot": "B2",
+      "rank": 1,
+      "recommended": true
+    }
+  },
+  {
+    "id": "proto-b2-02-camera",
+    "chapter": 7,
+    "title": "Camera",
+    "role": "exam",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [
+      [
+        0,
+        0,
+        "H"
+      ],
+      [
+        0,
+        1,
+        "H"
+      ],
+      [
+        0,
+        2,
+        "H"
+      ],
+      [
+        0,
+        3,
+        "H"
+      ],
+      [
+        4,
+        0,
+        "H"
+      ],
+      [
+        4,
+        1,
+        "H"
+      ],
+      [
+        4,
+        2,
+        "H"
+      ],
+      [
+        4,
+        3,
+        "H"
+      ],
+      [
+        0,
+        0,
+        "V"
+      ],
+      [
+        1,
+        0,
+        "V"
+      ],
+      [
+        2,
+        0,
+        "V"
+      ],
+      [
+        3,
+        0,
+        "V"
+      ],
+      [
+        0,
+        4,
+        "V"
+      ],
+      [
+        1,
+        4,
+        "V"
+      ],
+      [
+        2,
+        4,
+        "V"
+      ],
+      [
+        3,
+        4,
+        "V"
+      ]
+    ],
+    "targets": [
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 0,
+        "c": 2,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 0,
+        "c": 0,
+        "dir": "D",
+        "turn": "CW",
+        "color": "red"
+      },
+      {
+        "id": "C",
+        "r": 0,
+        "c": 3,
+        "dir": "U",
+        "turn": "CW",
+        "color": "red"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "Red_H3",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "Blue_H3",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "PERIMETER_WALL_BOUNCE",
+      "OPAQUE_POCKET_WAKE",
+      "SINGLE_GEL_BRAKE_BLACK"
+    ],
+    "intent": "Sealed 4x4 Standard Optics box with pure Red+Blue 1x3 strips hitting opaque-pocket wake and single-gel black brake",
+    "expectedTrap": "Separating the strips fails to wake the black arrow inside the sealed frame",
+    "_prototype": {
+      "slot": "B2",
+      "rank": 2,
+      "recommended": false
+    }
+  },
+  {
+    "id": "proto-b2-03-pinhole",
+    "chapter": 7,
+    "title": "Pinhole",
+    "role": "exam",
+    "mode": "switcheroo",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [
+      [
+        0,
+        0,
+        "H"
+      ],
+      [
+        0,
+        1,
+        "H"
+      ],
+      [
+        0,
+        2,
+        "H"
+      ],
+      [
+        0,
+        3,
+        "H"
+      ],
+      [
+        4,
+        0,
+        "H"
+      ],
+      [
+        4,
+        1,
+        "H"
+      ],
+      [
+        4,
+        2,
+        "H"
+      ],
+      [
+        4,
+        3,
+        "H"
+      ],
+      [
+        0,
+        0,
+        "V"
+      ],
+      [
+        1,
+        0,
+        "V"
+      ],
+      [
+        2,
+        0,
+        "V"
+      ],
+      [
+        3,
+        0,
+        "V"
+      ],
+      [
+        0,
+        4,
+        "V"
+      ],
+      [
+        1,
+        4,
+        "V"
+      ],
+      [
+        2,
+        4,
+        "V"
+      ],
+      [
+        3,
+        4,
+        "V"
+      ]
+    ],
+    "targets": [
+      [
+        2,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "scraps": [
+      {
+        "id": "Red_T4_U",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "pinnedAt": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": "Blue_S2",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          2,
+          2
+        ]
+      }
+    ],
+    "trayArrows": [
+      {
+        "id": "A1",
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "A2",
+        "dir": "U",
+        "turn": "CW",
+        "color": "red"
+      },
+      {
+        "id": "A3",
+        "dir": "D",
+        "turn": "CW",
+        "color": "blue"
+      }
+    ],
+    "requiredEvents": [
+      "PERIMETER_WALL_BOUNCE",
+      "OPAQUE_POCKET_WAKE",
+      "SINGLE_GEL_BRAKE_BLACK"
+    ],
+    "intent": "Sealed 4x4 Optics Switcheroo box hitting 3 optical mechanics and 2 perimeter bounces in 8 ticks",
+    "expectedTrap": "Putting the red arrow inside the blue gel freezes it before it can bounce off the bottom wall",
+    "_prototype": {
+      "slot": "B2",
+      "rank": 3,
+      "recommended": false
+    }
+  },
+  {
+    "id": "proto-b3-01-escapement",
+    "chapter": 7,
+    "title": "Escapement",
+    "role": "exam",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 2,
+    "walls": [],
+    "edgeWalls": [
+      [
+        0,
+        0,
+        "H"
+      ],
+      [
+        0,
+        1,
+        "H"
+      ],
+      [
+        0,
+        2,
+        "H"
+      ],
+      [
+        0,
+        3,
+        "H"
+      ],
+      [
+        4,
+        0,
+        "H"
+      ],
+      [
+        4,
+        1,
+        "H"
+      ],
+      [
+        4,
+        2,
+        "H"
+      ],
+      [
+        4,
+        3,
+        "H"
+      ],
+      [
+        0,
+        0,
+        "V"
+      ],
+      [
+        1,
+        0,
+        "V"
+      ],
+      [
+        2,
+        0,
+        "V"
+      ],
+      [
+        3,
+        0,
+        "V"
+      ],
+      [
+        0,
+        4,
+        "V"
+      ],
+      [
+        1,
+        4,
+        "V"
+      ],
+      [
+        2,
+        4,
+        "V"
+      ],
+      [
+        3,
+        4,
+        "V"
+      ],
+      [
+        3,
+        3,
+        "H"
+      ]
+    ],
+    "targets": [
+      [
+        2,
+        0
+      ],
+      [
+        3,
+        1
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 1,
+        "c": 3,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 2,
+        "c": 0,
+        "dir": "D",
+        "turn": "CCW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "H3_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "S2_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "PERIMETER_WALL_BOUNCE",
+      "EDGE_WALL_BOUNCE",
+      "MULTI_BLINK_REQUIRED"
+    ],
+    "intent": "Sealed 4x4 Double-Blink Chambered Box with a load-bearing internal baffle, CW/CCW weave, and 135 loop states",
+    "expectedTrap": "Using Blink 1 to cross the baffle early strands the CCW arrow in a 4-wall loop",
+    "_prototype": {
+      "slot": "B3",
+      "rank": 1,
+      "recommended": true
+    }
+  },
+  {
+    "id": "proto-b3-02-baffle",
+    "chapter": 7,
+    "title": "Baffle",
+    "role": "exam",
+    "mode": "switcheroo",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [
+      [
+        0,
+        0,
+        "H"
+      ],
+      [
+        0,
+        1,
+        "H"
+      ],
+      [
+        0,
+        2,
+        "H"
+      ],
+      [
+        0,
+        3,
+        "H"
+      ],
+      [
+        4,
+        0,
+        "H"
+      ],
+      [
+        4,
+        1,
+        "H"
+      ],
+      [
+        4,
+        2,
+        "H"
+      ],
+      [
+        4,
+        3,
+        "H"
+      ],
+      [
+        0,
+        0,
+        "V"
+      ],
+      [
+        1,
+        0,
+        "V"
+      ],
+      [
+        2,
+        0,
+        "V"
+      ],
+      [
+        3,
+        0,
+        "V"
+      ],
+      [
+        0,
+        4,
+        "V"
+      ],
+      [
+        1,
+        4,
+        "V"
+      ],
+      [
+        2,
+        4,
+        "V"
+      ],
+      [
+        3,
+        4,
+        "V"
+      ],
+      [
+        3,
+        0,
+        "H"
+      ]
+    ],
+    "targets": [
+      [
+        2,
+        2
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        3,
+        2
+      ]
+    ],
+    "scraps": [
+      {
+        "id": "S2_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": "S2_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          0,
+          2
+        ]
+      }
+    ],
+    "trayArrows": [
+      {
+        "id": "A1",
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "A2",
+        "dir": "D",
+        "turn": "CCW",
+        "color": "black"
+      },
+      {
+        "id": "A3",
+        "dir": "U",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "requiredEvents": [
+      "PERIMETER_WALL_BOUNCE",
+      "EDGE_WALL_BOUNCE",
+      "EARLY_FREEZE_STATUE"
+    ],
+    "intent": "Sealed 4x4 Chambered Switcheroo box pairing an internal horizontal baffle with an early-freeze statue and 2 perimeter walls",
+    "expectedTrap": "Launching directly into the open lane bypasses the internal baffle turn",
+    "_prototype": {
+      "slot": "B3",
+      "rank": 2,
+      "recommended": false
+    }
+  },
+  {
+    "id": "proto-b3-03-ratchet",
+    "chapter": 7,
+    "title": "Ratchet",
+    "role": "exam",
+    "mode": "switcheroo",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [
+      [
+        0,
+        0,
+        "H"
+      ],
+      [
+        0,
+        1,
+        "H"
+      ],
+      [
+        0,
+        2,
+        "H"
+      ],
+      [
+        0,
+        3,
+        "H"
+      ],
+      [
+        4,
+        0,
+        "H"
+      ],
+      [
+        4,
+        1,
+        "H"
+      ],
+      [
+        4,
+        2,
+        "H"
+      ],
+      [
+        4,
+        3,
+        "H"
+      ],
+      [
+        0,
+        0,
+        "V"
+      ],
+      [
+        1,
+        0,
+        "V"
+      ],
+      [
+        2,
+        0,
+        "V"
+      ],
+      [
+        3,
+        0,
+        "V"
+      ],
+      [
+        0,
+        4,
+        "V"
+      ],
+      [
+        1,
+        4,
+        "V"
+      ],
+      [
+        2,
+        4,
+        "V"
+      ],
+      [
+        3,
+        4,
+        "V"
+      ],
+      [
+        2,
+        2,
+        "H"
+      ]
+    ],
+    "targets": [
+      [
+        1,
+        1
+      ],
+      [
+        3,
+        3
+      ],
+      [
+        2,
+        3
+      ]
+    ],
+    "scraps": [
+      {
+        "id": "H3_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "pinnedAt": [
+          3,
+          0
+        ]
+      },
+      {
+        "id": "V3_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ],
+        "pinnedAt": [
+          0,
+          2
+        ]
+      }
+    ],
+    "trayArrows": [
+      {
+        "id": "A1",
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "A2",
+        "dir": "R",
+        "turn": "CCW",
+        "color": "black"
+      },
+      {
+        "id": "A3",
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "requiredEvents": [
+      "PERIMETER_WALL_BOUNCE",
+      "EDGE_WALL_BOUNCE",
+      "CLASH_CONVERGE"
+    ],
+    "intent": "Sealed 4x4 Chambered Switcheroo box using back-to-back convergence clashes into an internal baffle and two perimeter rebounds",
+    "expectedTrap": "Avoiding the initial convergence clash misaligns the red/black arrival into the bottom chamber",
+    "_prototype": {
+      "slot": "B3",
+      "rank": 3,
+      "recommended": false
+    }
+  }
+]

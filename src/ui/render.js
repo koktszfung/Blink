@@ -6,6 +6,8 @@
  * - Unambiguous filled-triangle heading + bold full-opacity CW/CCW turn-hook arrows (no tail dot)
  */
 
+import { isPerimeterEdgeWall, isPerimeterSealed, isValidEdgeWall } from '../engine.js?v=17';
+
 export const SVG_NS = 'http://www.w3.org/2000/svg';
 
 export const INK_HEX = {
@@ -45,7 +47,7 @@ export function scrapBounds(shape) {
 
 /**
  * Derive a clean player-facing label purely from a scrap's kind and shape
- * (never exposing raw internal IDs like L3_BR, Red2x4, Blue3x1, H3, V2, P3).
+ * (never exposing raw internal IDs like L3_BR, Red2x4, Blue3x1, H3, V2, P3, T4_H).
  */
 export function humanScrapLabel(scrap) {
   const { rows, cols } = scrapBounds(scrap.shape);
@@ -70,6 +72,7 @@ export function humanScrapLabel(scrap) {
   if (isPlus) return `${prefix}Plus`;
   if (isRect) {
     if (scrap.kind !== 'opaque') return `${prefix}${rows}×${cols}`;
+    if (rows === 1 && cols === 1) return `1×1 ${noun}`;
     if (rows === 1 || cols === 1) return `${rows}×${cols} Strip`;
     return `${rows}×${cols} ${noun}`;
   }
@@ -374,4 +377,88 @@ export function arrowGlyphMarkup(color = 'black', turn = 'CW') {
       ${body}
     </svg>
   `;
+}
+
+/**
+ * Render static thin edge walls into a dedicated SVG layer above scrap fills & grid hairlines.
+ * Drawn once per level load (zero pointermove cost), seated on exact inner-grid coordinates 0..cols, 0..rows.
+ * - Uses stroke-linecap: square & vector-effect: non-scaling-stroke so T-junctions miter seamlessly.
+ * - When the outer perimeter is fully sealed (Clockwork Box), renders a bolder continuous outer frame.
+ */
+export function renderEdgeWallsSVG(level, svgNode) {
+  svgNode.innerHTML = '';
+  const edgeWalls = Array.isArray(level?.edgeWalls) ? level.edgeWalls : [];
+  if (edgeWalls.length === 0) return { hasEdgeWalls: false, sealed: false };
+
+  const { rows, cols } = level;
+  const sealed = isPerimeterSealed(level);
+
+  const haloGroup = svgEl('g', { class: 'edge-walls-halo' }, svgNode);
+  const inkGroup = svgEl('g', { class: 'edge-walls-ink' }, svgNode);
+
+  for (const ew of edgeWalls) {
+    if (!isValidEdgeWall(rows, cols, ew)) continue;
+    const [r, c, orient] = ew;
+    const isPerim = isPerimeterEdgeWall(rows, cols, r, c, orient);
+    if (sealed && isPerim) continue;
+
+    const x1 = orient === 'H' ? c : c;
+    const y1 = orient === 'H' ? r : r;
+    const x2 = orient === 'H' ? c + 1 : c;
+    const y2 = orient === 'H' ? r : r + 1;
+
+    // Subtle paper halo keeps internal edge walls readable even over dark plum Red+Blue overlap pockets
+    if (!isPerim) {
+      svgEl(
+        'line',
+        {
+          x1,
+          y1,
+          x2,
+          y2,
+          stroke: 'rgba(252, 248, 240, 0.62)',
+          'stroke-width': 6.2,
+          'stroke-linecap': 'butt',
+          'vector-effect': 'non-scaling-stroke',
+        },
+        haloGroup
+      );
+    }
+
+    svgEl(
+      'line',
+      {
+        x1,
+        y1,
+        x2,
+        y2,
+        stroke: '#201D1A',
+        'stroke-width': isPerim ? 4.6 : 4,
+        'stroke-linecap': 'square',
+        'vector-effect': 'non-scaling-stroke',
+      },
+      inkGroup
+    );
+  }
+
+  if (sealed) {
+    // Crisp continuous bold Clockwork Box outer perimeter frame (square miter corners, zero text needed)
+    svgEl(
+      'rect',
+      {
+        x: 0,
+        y: 0,
+        width: cols,
+        height: rows,
+        fill: 'none',
+        stroke: '#1C1916',
+        'stroke-width': 6,
+        'stroke-linejoin': 'miter',
+        'vector-effect': 'non-scaling-stroke',
+      },
+      inkGroup
+    );
+  }
+
+  return { hasEdgeWalls: true, sealed };
 }

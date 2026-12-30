@@ -5,14 +5,45 @@
  */
 
 import {
+  buildEdgeWallSet,
   computeVisibilityGrid,
+  edgeWallKey,
   hashOpticalGrid,
   isArrowHidden,
+  isPerimeterEdgeWall,
+  isPerimeterSealed,
   isValidArrowPlacement,
+  isValidEdgeWall,
   isValidScrapPlacement,
   simulateBlink,
   simulateLevel,
 } from './engine.js';
+
+/**
+ * Validate level.edgeWalls bounds, orientation ("H" | "V"), and absence of duplicates.
+ */
+export function validateEdgeWalls(level) {
+  const errors = [];
+  if (level?.edgeWalls === undefined) return { valid: true, errors };
+  if (!Array.isArray(level.edgeWalls)) {
+    return { valid: false, errors: ['Field "edgeWalls" must be an array of [r, c, "H"|"V"] tuples.'] };
+  }
+  const seen = new Set();
+  for (let i = 0; i < level.edgeWalls.length; i++) {
+    const ew = level.edgeWalls[i];
+    if (!isValidEdgeWall(level.rows, level.cols, ew)) {
+      errors.push(`Invalid edgeWall at index ${i}: ${JSON.stringify(ew)} for ${level.rows}x${level.cols} grid.`);
+      continue;
+    }
+    const key = edgeWallKey(ew[0], ew[1], ew[2]);
+    if (seen.has(key)) {
+      errors.push(`Duplicate edgeWall at index ${i}: [${ew[0]}, ${ew[1]}, "${ew[2]}"].`);
+    } else {
+      seen.add(key);
+    }
+  }
+  return { valid: errors.length === 0, errors };
+}
 
 /**
  * Canonical signature for a scrap (used for symmetry breaking among identical scraps).
@@ -182,12 +213,65 @@ export function formatAsciiBoard(level) {
     }
   }
 
-  return grid.map((row, r) => `${r}: ${row.map((c) => c.padEnd(3)).join(' ')}`).join('\n');
+  const edgeSet = buildEdgeWallSet(level);
+  if (edgeSet.size === 0) {
+    return grid.map((row, r) => `${r}: ${row.map((c) => c.padEnd(3)).join(' ')}`).join('\n');
+  }
+
+  const cornerChar = (r, c) => {
+    const up = r > 0 && edgeSet.has(edgeWallKey(r - 1, c, 'V'));
+    const dn = r < rows && edgeSet.has(edgeWallKey(r, c, 'V'));
+    const lt = c > 0 && edgeSet.has(edgeWallKey(r, c - 1, 'H'));
+    const rt = c < cols && edgeSet.has(edgeWallKey(r, c, 'H'));
+    const mask = (up ? 1 : 0) | (rt ? 2 : 0) | (dn ? 4 : 0) | (lt ? 8 : 0);
+    const map = {
+      0: ' ',
+      1: '╵',
+      2: '╶',
+      3: '└',
+      4: '╷',
+      5: '│',
+      6: '┌',
+      7: '├',
+      8: '╴',
+      9: '┘',
+      10: '─',
+      11: '┴',
+      12: '┐',
+      13: '┤',
+      14: '┬',
+      15: '┼',
+    };
+    return map[mask] || '+';
+  };
+
+  const lines = [];
+  for (let r = 0; r <= rows; r++) {
+    let hLine = '   ';
+    for (let c = 0; c < cols; c++) {
+      hLine += cornerChar(r, c);
+      hLine += edgeSet.has(edgeWallKey(r, c, 'H')) ? '───' : '   ';
+    }
+    hLine += cornerChar(r, cols);
+    lines.push(hLine.replace(/\s+$/, ''));
+
+    if (r < rows) {
+      let cLine = `${r}: `;
+      for (let c = 0; c < cols; c++) {
+        cLine += edgeSet.has(edgeWallKey(r, c, 'V')) ? '│' : ' ';
+        const cellTxt = grid[r][c];
+        cLine += cellTxt.length === 1 ? ` ${cellTxt} ` : cellTxt.length === 2 ? ` ${cellTxt}` : cellTxt.slice(0, 3);
+      }
+      cLine += edgeSet.has(edgeWallKey(r, cols, 'V')) ? '│' : ' ';
+      lines.push(cLine.replace(/\s+$/, ''));
+    }
+  }
+  return lines.join('\n');
 }
 
 /**
  * Core single-mode search (no ablations), with optional browser-safe budget guards.
- * Also computes nearMissCount and naiveCoverCount on the main exhaustive pass.
+ * Also computes nearMissCount, offBoardCount, loopCount, and naiveCoverCount on the main exhaustive pass.
  */
 export function runSearch(
   level,
@@ -210,6 +294,8 @@ export function runSearch(
   let rawSolutions = 0;
   let fewerBlinkWins = 0;
   let nearMissCount = 0;
+  let offBoardCount = 0;
+  let loopCount = 0;
   let aborted = false;
   let abortReason = null;
 
@@ -238,6 +324,12 @@ export function runSearch(
     const trayArrows = level.trayArrows || [];
     const legalCells = getLegalArrowCells(level);
     const sigs = trayArrows.map(arrowSignature);
+    const prevSameArrowIdx = sigs.map((sig, i) => {
+      for (let j = i - 1; j >= 0; j--) {
+        if (sigs[j] === sig) return j;
+      }
+      return -1;
+    });
     const pinnedPlacements = (level.scraps || []).map((s) => s.pinnedAt ?? null);
     const usedCellIdx = new Uint8Array(legalCells.length);
     const chosenIndices = new Int32Array(trayArrows.length);
@@ -260,6 +352,9 @@ export function runSearch(
           };
         });
         const res = simulateBlink(level, placedArrows, pinnedPlacements, { recordFrames: false });
+        if (res.status === 'OFF_BOARD') offBoardCount++;
+        else if (res.status === 'LOOP') loopCount++;
+
         if (res.won) {
           rawSolutions++;
           if (res.ticks < minTicks) minTicks = res.ticks;
@@ -291,8 +386,9 @@ export function runSearch(
         return;
       }
 
-      // Symmetry breaking: if previous trayArrow has identical signature, start after its cell index
-      const startCell = idx > 0 && sigs[idx] === sigs[idx - 1] ? chosenIndices[idx - 1] + 1 : 0;
+      // Symmetry breaking: if any earlier trayArrow has identical signature, start after its cell index
+      const prevSame = prevSameArrowIdx[idx];
+      const startCell = prevSame !== -1 ? chosenIndices[prevSame] + 1 : 0;
       for (let cIdx = startCell; cIdx < legalCells.length; cIdx++) {
         if (usedCellIdx[cIdx]) continue;
         usedCellIdx[cIdx] = 1;
@@ -311,6 +407,12 @@ export function runSearch(
     const scraps = level.scraps || [];
     const anchorsPerScrap = scraps.map((s) => getLegalScrapAnchors(level, s));
     const sigs = scraps.map(scrapSignature);
+    const prevSameScrapIdx = sigs.map((sig, i) => {
+      for (let j = i - 1; j >= 0; j--) {
+        if (sigs[j] === sig) return j;
+      }
+      return -1;
+    });
     const cellMasksPerScrap = scraps.map((s, sIdx) =>
       anchorsPerScrap[sIdx].map(([ar, ac]) => {
         const cells = [];
@@ -340,7 +442,8 @@ export function runSearch(
         return;
       }
       const list = anchorsPerScrap[idx];
-      const start = idx > 0 && sigs[idx] === sigs[idx - 1] ? chosenIdx[idx - 1] : 0;
+      const prevSame = prevSameScrapIdx[idx];
+      const start = prevSame !== -1 ? chosenIdx[prevSame] : 0;
       for (let aIdx = start; aIdx < list.length; aIdx++) {
         if (forbidOverlap) {
           const cells = cellMasksPerScrap[idx][aIdx];
@@ -415,6 +518,9 @@ export function runSearch(
         totalPlacements++;
         evaluatedStates++;
         const res = simulateBlink(level, baseArrows, anchors, { recordFrames: false });
+        if (res.status === 'OFF_BOARD') offBoardCount++;
+        else if (res.status === 'LOOP') loopCount++;
+
         if (res.won) {
           rawSolutions++;
           if (res.ticks < minTicks) minTicks = res.ticks;
@@ -465,6 +571,7 @@ export function runSearch(
         if (aborted) break;
         const isLastBlink = blinkIdx === numBlinks - 1;
         const nextFrontier = isLastBlink ? null : new Map();
+        const remainingFactor = Math.pow(singleBlinkPlacements.length, numBlinks - 1 - blinkIdx);
 
         for (const stateGroup of frontier.values()) {
           if (aborted || (stopOnFirst && rawSolutions > 0)) break;
@@ -478,8 +585,17 @@ export function runSearch(
             const effHash = singleBlinkEffHashes[pIdx];
             const res = simulateBlink(level, stateGroup.arrows, anchors, { recordFrames: false });
 
-            // Discard OFF_BOARD, LOOP, and no-op (ticks === 0) runs
-            if (res.status !== 'SETTLED' || res.ticks === 0) continue;
+            if (res.status === 'OFF_BOARD') {
+              offBoardCount += stateGroup.prefixes.length * remainingFactor;
+              continue;
+            }
+            if (res.status === 'LOOP') {
+              loopCount += stateGroup.prefixes.length * remainingFactor;
+              continue;
+            }
+
+            // Discard no-op (ticks === 0) runs
+            if (res.ticks === 0) continue;
 
             if (!isLastBlink) {
               if (res.won) {
@@ -557,8 +673,123 @@ export function runSearch(
     maxTicks: rawSolutions > 0 ? maxTicks : 0,
     naiveCoverCount,
     nearMissCount,
+    offBoardCount,
+    loopCount,
     aborted,
     abortReason,
+  };
+}
+
+/**
+ * Ablation helper for internal (non-perimeter) edge walls.
+ * Flags any internal edge wall whose removal still produces the exact same solution set.
+ * Perimeter segments are kept together as a sealed frame and are not ablated individually.
+ */
+export function auditInternalEdgeWalls(
+  level,
+  { baseResult = null, maxStates = Infinity, maxMs = Infinity } = {}
+) {
+  const edgeWalls = Array.isArray(level?.edgeWalls) ? level.edgeWalls : [];
+  const internalIndices = [];
+  for (let i = 0; i < edgeWalls.length; i++) {
+    const ew = edgeWalls[i];
+    if (isValidEdgeWall(level.rows, level.cols, ew) && !isPerimeterEdgeWall(level.rows, level.cols, ew[0], ew[1], ew[2])) {
+      internalIndices.push(i);
+    }
+  }
+
+  if (internalIndices.length === 0) {
+    return {
+      internalCount: 0,
+      redundantInternalEdgeWalls: [],
+      loadBearingInternalEdgeWalls: [],
+    };
+  }
+
+  const base =
+    baseResult ||
+    runSearch(level, {
+      forbidOverlap: false,
+      stopOnFirst: false,
+      computeMetrics: false,
+      maxStates,
+      maxMs,
+    });
+
+  const baseKeys = base.effectiveSolutions.map((s) => s.effectiveKey).sort().join('||');
+  const redundantInternalEdgeWalls = [];
+  const loadBearingInternalEdgeWalls = [];
+
+  for (const idx of internalIndices) {
+    const ew = edgeWalls[idx];
+    const subLevel = {
+      ...level,
+      edgeWalls: edgeWalls.filter((_, i) => i !== idx),
+    };
+    const subRes = runSearch(subLevel, {
+      forbidOverlap: false,
+      stopOnFirst: false,
+      computeMetrics: false,
+      maxStates,
+      maxMs,
+    });
+    if (subRes.aborted) continue;
+    const subKeys = subRes.effectiveSolutions.map((s) => s.effectiveKey).sort().join('||');
+    if (
+      subRes.rawSolutions === base.rawSolutions &&
+      subRes.uniqueEffectiveSolutions === base.uniqueEffectiveSolutions &&
+      subKeys === baseKeys
+    ) {
+      redundantInternalEdgeWalls.push(ew);
+    } else {
+      loadBearingInternalEdgeWalls.push(ew);
+    }
+  }
+
+  return {
+    internalCount: internalIndices.length,
+    redundantInternalEdgeWalls,
+    loadBearingInternalEdgeWalls,
+  };
+}
+
+/**
+ * Compute distinct edge walls & perimeter sides hit in a solution's eventLog.
+ */
+function summarizeEdgeWallHits(level, solution) {
+  const edgeKeys = new Set();
+  const internalKeys = new Set();
+  const perimeterSides = new Set();
+  if (!solution || !Array.isArray(solution.eventLog)) {
+    return {
+      distinctEdgeWallsHit: 0,
+      distinctInternalEdgeWallsHit: 0,
+      distinctPerimeterSidesHit: 0,
+      perimeterSidesHit: [],
+    };
+  }
+  const { rows, cols } = level;
+  for (const ev of solution.eventLog) {
+    if (ev.event !== 'EDGE_WALL_BOUNCE' || !Array.isArray(ev.edge) || ev.edge.length !== 3) continue;
+    const [er, ec, orient] = ev.edge;
+    const key = edgeWallKey(er, ec, orient);
+    edgeKeys.add(key);
+    if (isPerimeterEdgeWall(rows, cols, er, ec, orient)) {
+      if (orient === 'H' && er === 0) perimeterSides.add('T');
+      else if (orient === 'H' && er === rows) perimeterSides.add('B');
+      else if (orient === 'V' && ec === 0) perimeterSides.add('L');
+      else if (orient === 'V' && ec === cols) perimeterSides.add('R');
+    } else {
+      internalKeys.add(key);
+    }
+  }
+  const order = ['T', 'R', 'B', 'L'];
+  const perimeterSidesHit = order.filter((s) => perimeterSides.has(s));
+  return {
+    distinctEdgeWallsHit: edgeKeys.size,
+    distinctInternalEdgeWallsHit: internalKeys.size,
+    distinctPerimeterSidesHit: perimeterSides.size,
+    perimeterSidesHit,
   };
 }
 
@@ -569,6 +800,9 @@ export function runSearch(
 export function solveLevel(level, { maxStates = Infinity, maxMs = Infinity } = {}) {
   const mode = level.mode || 'standard';
   const numBlinks = level.blinks || 1;
+  const edgeValidation = validateEdgeWalls(level);
+  const perimeterSealed = isPerimeterSealed(level);
+
   const base = runSearch(level, {
     forbidOverlap: false,
     stopOnFirst: false,
@@ -642,6 +876,12 @@ export function solveLevel(level, { maxStates = Infinity, maxMs = Infinity } = {
     }
   }
 
+  // 3b. Ablation: internal (non-perimeter) edge walls
+  const internalEdgeAudit =
+    !base.aborted && base.rawSolutions > 0 && Array.isArray(level.edgeWalls) && level.edgeWalls.length > 0
+      ? auditInternalEdgeWalls(level, { baseResult: base, maxStates, maxMs })
+      : { internalCount: 0, redundantInternalEdgeWalls: [], loadBearingInternalEdgeWalls: [] };
+
   // 4. Enrich effective solutions with full tick traces & solver ablation events
   const enrichedSolutions = base.effectiveSolutions.map((sol) => {
     const simRes =
@@ -683,6 +923,7 @@ export function solveLevel(level, { maxStates = Infinity, maxMs = Infinity } = {
   const solutionRatio = base.totalPlacements > 0 ? base.rawSolutions / base.totalPlacements : 0;
   const primarySol = intendedSolutions[0] || enrichedSolutions[0] || null;
   const couplingDepth = primarySol ? primarySol.events.length : 0;
+  const edgeHitStats = summarizeEdgeWallHits(level, primarySol);
 
   // Quantitative Anti-Visual-Fit Red Flag:
   // Standard monochrome/opaque exercise or exam with naiveCoverCount <= 2 and arrows.length <= targets.length
@@ -713,6 +954,15 @@ export function solveLevel(level, { maxStates = Infinity, maxMs = Infinity } = {
     maxTicks: base.maxTicks,
     naiveCoverCount: base.naiveCoverCount,
     nearMissCount: base.nearMissCount,
+    offBoardCount: base.offBoardCount,
+    loopCount: base.loopCount,
+    isPerimeterSealed: perimeterSealed,
+    distinctEdgeWallsHit: edgeHitStats.distinctEdgeWallsHit,
+    distinctInternalEdgeWallsHit: edgeHitStats.distinctInternalEdgeWallsHit,
+    distinctPerimeterSidesHit: edgeHitStats.distinctPerimeterSidesHit,
+    perimeterSidesHit: edgeHitStats.perimeterSidesHit,
+    edgeWallErrors: edgeValidation.errors,
+    redundantInternalEdgeWalls: internalEdgeAudit.redundantInternalEdgeWalls,
     couplingDepth,
     visualFitRisk,
     requiresOverlap,
@@ -736,19 +986,24 @@ export function evaluateAudit(level, audit) {
   const warnings = [];
   const criticFlags = [];
 
+  if (audit.edgeWallErrors && audit.edgeWallErrors.length > 0) {
+    warnings.push(`invalid edgeWalls: ${audit.edgeWallErrors[0]}`);
+    criticFlags.push('INVALID_EDGE_WALLS');
+  }
+
   if (audit.aborted) {
     return {
       status: 'WARN',
-      warnings: [`BUDGET EXCEEDED (${audit.abortReason})`],
-      criticFlags: ['SEARCH_ABORTED'],
+      warnings: [...warnings, `BUDGET EXCEEDED (${audit.abortReason})`],
+      criticFlags: [...criticFlags, 'SEARCH_ABORTED'],
     };
   }
 
   if (audit.rawSolutions === 0) {
     return {
       status: 'FAIL',
-      warnings: ['UNSOLVABLE (0 solutions)'],
-      criticFlags: ['UNSOLVABLE'],
+      warnings: [...warnings, 'UNSOLVABLE (0 solutions)'],
+      criticFlags: [...criticFlags, 'UNSOLVABLE'],
     };
   }
 
@@ -777,6 +1032,13 @@ export function evaluateAudit(level, audit) {
   if (audit.redundantPieces.length > 0) {
     warnings.push(`redundant pieces: ${audit.redundantPieces.join(', ')}`);
     criticFlags.push('REDUNDANT_PIECE');
+  }
+
+  if (audit.redundantInternalEdgeWalls && audit.redundantInternalEdgeWalls.length > 0) {
+    warnings.push(
+      `redundant internal edge walls: ${audit.redundantInternalEdgeWalls.map(([r, c, o]) => `[${r},${c},${o}]`).join(', ')}`
+    );
+    criticFlags.push('REDUNDANT_EDGE_WALL');
   }
 
   if (audit.visualFitRisk) {

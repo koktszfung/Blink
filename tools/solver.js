@@ -5,6 +5,7 @@
 
 export {
   arrowSignature,
+  auditInternalEdgeWalls,
   evaluateAudit,
   formatAsciiBoard,
   formatPlacement,
@@ -15,4 +16,5 @@ export {
   runSearch,
   scrapSignature,
   solveLevel,
+  validateEdgeWalls,
 } from '../src/solver_core.js';

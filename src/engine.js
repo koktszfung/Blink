@@ -30,6 +30,8 @@ export const MAX_TICKS = 40;
 
 export const RUNTIME_EVENTS = Object.freeze([
   'WALL_BOUNCE',
+  'EDGE_WALL_BOUNCE',
+  'PERIMETER_WALL_BOUNCE',
   'STATUE_BOUNCE',
   'EARLY_FREEZE_STATUE',
   'SHARED_GEL_STATUE',
@@ -39,6 +41,108 @@ export const RUNTIME_EVENTS = Object.freeze([
   'OPAQUE_POCKET_WAKE',
   'SINGLE_GEL_BRAKE_BLACK',
 ]);
+
+/**
+ * Canonical string key for a thin edge wall [r, c, "H" | "V"].
+ * - [r, c, "H"]: horizontal edge along top boundary of cell [r, c] (0 <= r <= rows, 0 <= c < cols)
+ * - [r, c, "V"]: vertical edge along left boundary of cell [r, c] (0 <= r < rows, 0 <= c <= cols)
+ */
+export function edgeWallKey(r, c, orient) {
+  return `${r},${c},${orient}`;
+}
+
+/**
+ * Validate whether an edge wall tuple [r, c, orient] is in bounds for a rows x cols grid.
+ */
+export function isValidEdgeWall(rows, cols, edge) {
+  if (!Array.isArray(edge) || edge.length !== 3) return false;
+  const [r, c, orient] = edge;
+  if (!Number.isInteger(r) || !Number.isInteger(c)) return false;
+  if (orient === 'H') return r >= 0 && r <= rows && c >= 0 && c < cols;
+  if (orient === 'V') return r >= 0 && r < rows && c >= 0 && c <= cols;
+  return false;
+}
+
+/**
+ * Returns true iff the edge lies on the outer perimeter of a rows x cols board.
+ */
+export function isPerimeterEdgeWall(rows, cols, r, c, orient) {
+  if (orient === 'H') return r === 0 || r === rows;
+  if (orient === 'V') return c === 0 || c === cols;
+  return false;
+}
+
+/**
+ * Return the [r, c, orient] edge crossed when an arrow at [r, c] attempts to step in direction `dir`.
+ */
+export function edgeWallForStep(r, c, dir) {
+  if (dir === 'U') return [r, c, 'H'];
+  if (dir === 'D') return [r + 1, c, 'H'];
+  if (dir === 'L') return [r, c, 'V'];
+  if (dir === 'R') return [r, c + 1, 'V'];
+  return null;
+}
+
+/**
+ * Build a fast-lookup Set of valid edge wall keys from level.edgeWalls.
+ */
+export function buildEdgeWallSet(level) {
+  const set = new Set();
+  const edgeWalls = level?.edgeWalls;
+  if (!Array.isArray(edgeWalls) || edgeWalls.length === 0) return set;
+  const rows = level.rows;
+  const cols = level.cols;
+  for (let i = 0; i < edgeWalls.length; i++) {
+    const ew = edgeWalls[i];
+    if (isValidEdgeWall(rows, cols, ew)) {
+      set.add(edgeWallKey(ew[0], ew[1], ew[2]));
+    }
+  }
+  return set;
+}
+
+/**
+ * Check whether an arrow at [r, c] attempting direction `dir` is blocked by an edge wall.
+ */
+export function hasEdgeWall(edgeSet, r, c, dir) {
+  if (!edgeSet || edgeSet.size === 0) return false;
+  if (dir === 'U') return edgeSet.has(edgeWallKey(r, c, 'H'));
+  if (dir === 'D') return edgeSet.has(edgeWallKey(r + 1, c, 'H'));
+  if (dir === 'L') return edgeSet.has(edgeWallKey(r, c, 'V'));
+  if (dir === 'R') return edgeSet.has(edgeWallKey(r, c + 1, 'V'));
+  return false;
+}
+
+/**
+ * Return all 2 * rows + 2 * cols outer perimeter edge walls for a rows x cols board.
+ */
+export function getPerimeterEdgeWalls(rows, cols) {
+  const edges = [];
+  for (let c = 0; c < cols; c++) edges.push([0, c, 'H']);
+  for (let c = 0; c < cols; c++) edges.push([rows, c, 'H']);
+  for (let r = 0; r < rows; r++) edges.push([r, 0, 'V']);
+  for (let r = 0; r < rows; r++) edges.push([r, cols, 'V']);
+  return edges;
+}
+
+/**
+ * Returns true iff all 2 * rows + 2 * cols outer perimeter edges are present in level.edgeWalls.
+ */
+export function isPerimeterSealed(level) {
+  if (!level || !Number.isInteger(level.rows) || !Number.isInteger(level.cols)) return false;
+  if (level.rows <= 0 || level.cols <= 0) return false;
+  const edgeSet = buildEdgeWallSet(level);
+  if (edgeSet.size < 2 * level.rows + 2 * level.cols) return false;
+  for (let c = 0; c < level.cols; c++) {
+    if (!edgeSet.has(edgeWallKey(0, c, 'H'))) return false;
+    if (!edgeSet.has(edgeWallKey(level.rows, c, 'H'))) return false;
+  }
+  for (let r = 0; r < level.rows; r++) {
+    if (!edgeSet.has(edgeWallKey(r, 0, 'V'))) return false;
+    if (!edgeSet.has(edgeWallKey(r, level.cols, 'V'))) return false;
+  }
+  return true;
+}
 
 /**
  * Darkness manufactured strictly by overlapping Red + Blue gels (no opaque scrap).
@@ -236,6 +340,8 @@ export function simulateBlink(level, initialArrows, scrapPlacements = null, opti
   for (let i = 0; i < walls.length; i++) {
     wallSet.add(walls[i][0] * cols + walls[i][1]);
   }
+  const edgeSet = buildEdgeWallSet(level);
+  const hasAnyEdgeWalls = edgeSet.size > 0;
 
   const { grid, hasScrapOverlap } = computeVisibilityGrid(rows, cols, level.scraps || [], scrapPlacements);
   const pocketZones = computeOpaquePocketZones(grid);
@@ -255,9 +361,9 @@ export function simulateBlink(level, initialArrows, scrapPlacements = null, opti
   const frames = recordFrames ? [] : null;
   const seenStates = new Set();
 
-  const logEvent = (tick, event, arrowIds, cell) => {
+  const logEvent = (tick, event, arrowIds, cell, edge = null) => {
     eventSet.add(event);
-    eventLog.push({ tick, event, arrows: arrowIds, cell });
+    eventLog.push(edge ? { tick, event, arrows: arrowIds, cell, edge } : { tick, event, arrows: arrowIds, cell });
   };
 
   let tick = 0;
@@ -322,12 +428,19 @@ export function simulateBlink(level, initialArrows, scrapPlacements = null, opti
       }
     }
 
-    // Step 2: Propose moves & immediate OFF_BOARD check
+    // Step 2: Check edge walls FIRST (before OFF_BOARD), then propose moves & OFF_BOARD check
     const nextR = new Int16Array(arrows.length);
     const nextC = new Int16Array(arrows.length);
+    const edgeBlocked = hasAnyEdgeWalls ? new Uint8Array(arrows.length) : null;
     const offBoardIds = [];
     for (let i = 0; i < arrows.length; i++) {
       if (!awake[i]) {
+        nextR[i] = arrows[i].r;
+        nextC[i] = arrows[i].c;
+        continue;
+      }
+      if (hasAnyEdgeWalls && hasEdgeWall(edgeSet, arrows[i].r, arrows[i].c, arrows[i].dir)) {
+        edgeBlocked[i] = 1;
         nextR[i] = arrows[i].r;
         nextC[i] = arrows[i].c;
         continue;
@@ -357,7 +470,13 @@ export function simulateBlink(level, initialArrows, scrapPlacements = null, opti
           })),
           actions: arrows.map((a, i) => ({
             id: a.id,
-            action: offBoardIds.includes(i) ? 'OFF_BOARD' : awake[i] ? 'MOVE' : 'FROZEN',
+            action: offBoardIds.includes(i)
+              ? 'OFF_BOARD'
+              : edgeBlocked && edgeBlocked[i]
+                ? 'TURN'
+                : awake[i]
+                  ? 'MOVE'
+                  : 'FROZEN',
             from: [a.r, a.c],
             to: [nextR[i], nextC[i]],
             fromDir: a.dir,
@@ -375,9 +494,28 @@ export function simulateBlink(level, initialArrows, scrapPlacements = null, opti
 
     // Step 3: Resolve collisions & turns (iterative fixed point)
     // action: 'FROZEN' | 'MOVE' | 'TURN'
-    const action = arrows.map((_, i) => (awake[i] ? 'MOVE' : 'FROZEN'));
+    const action = arrows.map((_, i) => {
+      if (!awake[i]) return 'FROZEN';
+      if (edgeBlocked && edgeBlocked[i]) return 'TURN';
+      return 'MOVE';
+    });
     const bumps = recordFrames ? [] : null;
     const clashes = recordFrames ? [] : null;
+
+    // Emit edge-wall bounce events for edge-blocked arrows (excluded from cell-wall, head-on, & convergence checks)
+    if (hasAnyEdgeWalls) {
+      for (let i = 0; i < arrows.length; i++) {
+        if (!edgeBlocked[i]) continue;
+        const a = arrows[i];
+        const edge = edgeWallForStep(a.r, a.c, a.dir);
+        logEvent(tick, 'WALL_BOUNCE', [a.id], [a.r, a.c], edge);
+        logEvent(tick, 'EDGE_WALL_BOUNCE', [a.id], [a.r, a.c], edge);
+        if (isPerimeterEdgeWall(rows, cols, edge[0], edge[1], edge[2])) {
+          logEvent(tick, 'PERIMETER_WALL_BOUNCE', [a.id], [a.r, a.c], edge);
+        }
+        if (recordFrames) bumps.push([a.r, a.c]);
+      }
+    }
 
     // Pre-index FROZEN arrows by cell for O(1) lookup
     const frozenAt = new Map();

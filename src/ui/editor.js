@@ -5,8 +5,19 @@
  * Solver verification runs via ./solver_worker.js -> ../solver_core.js (single source of truth).
  */
 
-import { RUNTIME_EVENTS, isValidScrapPlacement } from '../engine.js?v=12';
-import { evaluateAudit as mainEvaluateAudit, solveLevel as mainSolveLevel } from '../solver_core.js?v=12';
+import {
+  RUNTIME_EVENTS,
+  edgeWallKey,
+  getPerimeterEdgeWalls,
+  isPerimeterSealed,
+  isValidEdgeWall,
+  isValidScrapPlacement,
+} from '../engine.js?v=17';
+import {
+  evaluateAudit as mainEvaluateAudit,
+  solveLevel as mainSolveLevel,
+  validateEdgeWalls,
+} from '../solver_core.js?v=17';
 import {
   DIR_DEG,
   INK_HEX,
@@ -15,7 +26,7 @@ import {
   humanScrapLabel,
   scrapBounds,
   svgEl,
-} from './render.js?v=12';
+} from './render.js?v=17';
 
 const ALL_REQUIRED_EVENTS = [...RUNTIME_EVENTS, 'OVERLAP_REQUIRED', 'MULTI_BLINK_REQUIRED'];
 const ROLES = ['lesson', 'exercise', 'exam', 'surprise'];
@@ -49,6 +60,8 @@ const CRITIC_FLAG_META = {
   VISUAL_FIT_RISK: { label: 'VISUAL-FIT RISK', cls: 'critic' },
   ZERO_NEAR_MISS: { label: 'ZERO NEAR-MISS', cls: 'amber' },
   REDUNDANT_PIECE: { label: 'REDUNDANT PIECE', cls: 'critic' },
+  REDUNDANT_EDGE_WALL: { label: 'REDUNDANT EDGE', cls: 'amber' },
+  INVALID_EDGE_WALLS: { label: 'INVALID EDGE WALLS', cls: 'miss' },
   BLINK_CHEESE: { label: 'CHEESE BYPASS (1-BLINK)', cls: 'critic' },
   EVENT_CHEESE: { label: 'CHEESE BYPASS', cls: 'critic' },
   MULTI_SOL: { label: 'MULTI-SOL', cls: 'amber' },
@@ -116,6 +129,7 @@ function createBlankLevel() {
     cols: 5,
     blinks: 1,
     walls: [[1, 3]],
+    edgeWalls: [],
     targets: [[3, 2]],
     arrows: [{ id: 'A', r: 1, c: 1, dir: 'R', turn: 'CW', color: 'black' }],
     scraps: [{ id: 'H2', kind: 'opaque', shape: [[0, 0], [0, 1]] }],
@@ -128,17 +142,18 @@ function createBlankLevel() {
 function extractCriticMeta(raw) {
   if (!raw || typeof raw !== 'object') return null;
   const sw = raw._swarm && typeof raw._swarm === 'object' ? raw._swarm : {};
-  const slot = sw.slot ?? raw.slot ?? null;
-  const verdict = sw.verdict ?? raw.verdict ?? null;
-  const criticNotes = sw.criticNotes ?? raw.criticNotes ?? null;
-  const builderPitch = sw.builderPitch ?? raw.builderPitch ?? null;
+  const pr = raw._prototype && typeof raw._prototype === 'object' ? raw._prototype : {};
+  const slot = pr.slot ?? sw.slot ?? raw.slot ?? null;
+  const verdict = pr.verdict ?? (pr.recommended ? 'PICK #1' : null) ?? sw.verdict ?? raw.verdict ?? null;
+  const criticNotes = pr.notes ?? sw.criticNotes ?? raw.criticNotes ?? null;
+  const builderPitch = pr.pitch ?? sw.builderPitch ?? raw.builderPitch ?? null;
   if (!slot && !verdict && !criticNotes && !builderPitch) return null;
   return { slot, verdict, criticNotes, builderPitch };
 }
 
 function normalizeDraft(raw) {
-  const rows = Math.max(4, Math.min(7, Number(raw.rows) || 5));
-  const cols = Math.max(4, Math.min(7, Number(raw.cols) || 5));
+  const rows = Math.max(1, Math.min(7, Number(raw.rows) || 5));
+  const cols = Math.max(1, Math.min(7, Number(raw.cols) || 5));
   const mode = raw.mode === 'switcheroo' ? 'switcheroo' : 'standard';
   const chapter = Math.max(1, Math.min(6, Number(raw.chapter) || 1));
   const blinks = Math.max(1, Math.min(2, Number(raw.blinks) || 1));
@@ -150,6 +165,21 @@ function normalizeDraft(raw) {
         .map(([r, c]) => [Number(r), Number(c)])
         .filter(([r, c]) => r >= 0 && r < rows && c >= 0 && c < cols)
     : [];
+
+  const edgeWalls = [];
+  if (Array.isArray(raw.edgeWalls)) {
+    const seenEdges = new Set();
+    for (const ew of raw.edgeWalls) {
+      if (!Array.isArray(ew) || ew.length !== 3) continue;
+      const item = [Number(ew[0]), Number(ew[1]), String(ew[2])];
+      if (!isValidEdgeWall(rows, cols, item)) continue;
+      const k = edgeWallKey(item[0], item[1], item[2]);
+      if (!seenEdges.has(k)) {
+        seenEdges.add(k);
+        edgeWalls.push(item);
+      }
+    }
+  }
 
   const targets = Array.isArray(raw.targets)
     ? raw.targets
@@ -218,6 +248,7 @@ function normalizeDraft(raw) {
     cols,
     blinks,
     walls,
+    edgeWalls,
     targets,
     arrows,
     scraps,
@@ -239,8 +270,13 @@ function toCleanLevelJson(draft) {
     cols: draft.cols,
     blinks: draft.blinks,
     walls: draft.walls.map(([r, c]) => [r, c]),
-    targets: draft.targets.map(([r, c]) => [r, c]),
   };
+
+  if (Array.isArray(draft.edgeWalls) && draft.edgeWalls.length > 0) {
+    clean.edgeWalls = draft.edgeWalls.map(([r, c, o]) => [r, c, o]);
+  }
+
+  clean.targets = draft.targets.map(([r, c]) => [r, c]);
 
   if (draft.mode === 'standard') {
     clean.arrows = draft.arrows.map((a) => ({
@@ -301,11 +337,11 @@ function validateImportedJson(text) {
 
   const rows = Number(parsed.rows);
   const cols = Number(parsed.cols);
-  if (!Number.isInteger(rows) || rows < 4 || rows > 7) {
-    return { ok: false, error: 'Field "rows" must be an integer between 4 and 7.' };
+  if (!Number.isInteger(rows) || rows < 1 || rows > 7) {
+    return { ok: false, error: 'Field "rows" must be an integer between 1 and 7.' };
   }
-  if (!Number.isInteger(cols) || cols < 4 || cols > 7) {
-    return { ok: false, error: 'Field "cols" must be an integer between 4 and 7.' };
+  if (!Number.isInteger(cols) || cols < 1 || cols > 7) {
+    return { ok: false, error: 'Field "cols" must be an integer between 1 and 7.' };
   }
 
   if (parsed.mode && parsed.mode !== 'standard' && parsed.mode !== 'switcheroo') {
@@ -331,6 +367,12 @@ function validateImportedJson(text) {
 
   if (parsed.walls !== undefined && !Array.isArray(parsed.walls)) {
     return { ok: false, error: 'Field "walls" must be an array of [r, c] pairs.' };
+  }
+  if (parsed.edgeWalls !== undefined) {
+    const ewCheck = validateEdgeWalls({ rows, cols, edgeWalls: parsed.edgeWalls });
+    if (!ewCheck.valid) {
+      return { ok: false, error: ewCheck.errors[0] };
+    }
   }
   if (parsed.targets !== undefined && !Array.isArray(parsed.targets)) {
     return { ok: false, error: 'Field "targets" must be an array of [r, c] pairs.' };
@@ -386,7 +428,7 @@ class SolverRunner {
     if (this.workerBroken || typeof Worker === 'undefined') return null;
     if (this.worker) return this.worker;
     try {
-      const w = new Worker(new URL('./solver_worker.js?v=12', import.meta.url), { type: 'module' });
+      const w = new Worker(new URL('./solver_worker.js?v=17', import.meta.url), { type: 'module' });
       w.addEventListener('message', (e) => {
         const msg = e.data || {};
         if (!this.pending || msg.jobId !== this.pending.jobId) return;
@@ -469,19 +511,20 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
   const campaignLevels = appApi.getCampaignLevels();
   const swarmCandidates = [];
   const seenCandIds = new Set();
-  for (const url of [
-    './src/levels/swarm_candidates_ch6.json?v=12',
-    './src/levels/swarm_candidates.json?v=12',
+  for (const src of [
+    { url: './src/levels/expansion_prototypes.json?v=17', group: 'proto' },
+    { url: './src/levels/swarm_candidates_ch6.json?v=17', group: 'swarm' },
+    { url: './src/levels/swarm_candidates.json?v=17', group: 'swarm' },
   ]) {
     try {
-      const resp = await fetch(url, { cache: 'no-cache' });
+      const resp = await fetch(src.url, { cache: 'no-cache' });
       if (resp.ok) {
         const parsed = await resp.json();
         if (Array.isArray(parsed)) {
           for (const item of parsed) {
             if (item && item.id && !seenCandIds.has(item.id)) {
               seenCandIds.add(item.id);
-              swarmCandidates.push(item);
+              swarmCandidates.push({ ...item, _sourceGroup: src.group });
             }
           }
         }
@@ -505,10 +548,11 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
     notesCollapsed: false,
 
     // Paint tools
-    paintTool: 'wall', // 'wall' | 'target' | 'arrow' | 'pin' | 'erase'
+    paintTool: 'wall', // 'wall' | 'edge' | 'target' | 'arrow' | 'pin' | 'erase'
     arrowBrush: { color: 'black', dir: 'R', turn: 'CW' },
     pinScrapIdx: 0,
     hoverCell: null,
+    hoverEdge: null,
     dragStroke: null,
 
     // Scrap designer
@@ -550,7 +594,11 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
   }
 
   function getHeaderTag() {
-    if (state.sourceType === 'candidate') return state.isEditMode ? 'SWARM · EDIT' : 'SWARM · PLAY';
+    if (state.sourceType === 'candidate') {
+      const slot = state.criticMeta?.slot;
+      const prefix = slot ? slot : 'PROTO';
+      return state.isEditMode ? `${prefix} · EDIT` : `${prefix} · PLAY`;
+    }
     if (state.sourceType === 'custom') return state.isEditMode ? 'DRAFT · EDIT' : 'DRAFT · PLAY';
     const idx = campaignLevels.findIndex((l) => l.id === state.draft?.id);
     if (idx !== -1) {
@@ -571,6 +619,10 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
     }
     window.history.replaceState({}, '', url);
 
+    if (state.sourceType === 'candidate' && state.sourceId) {
+      ui.playerLink.href = `./?candidate=${encodeURIComponent(state.sourceId)}`;
+      return;
+    }
     const matchingCampaign = campaignLevels.find((l) => l.id === state.draft?.id);
     const targetLevelId = matchingCampaign
       ? matchingCampaign.id
@@ -749,7 +801,31 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
       t.textContent = String(r);
     }
 
-    if (state.hoverCell) {
+    if (state.paintTool === 'edge' && state.hoverEdge) {
+      const [er, ec, orient] = state.hoverEdge;
+      if (isValidEdgeWall(rows, cols, state.hoverEdge)) {
+        const exists = hasEdgeWallCoord(state.draft.edgeWalls, er, ec, orient);
+        const x1 = ec;
+        const y1 = er;
+        const x2 = orient === 'H' ? ec + 1 : ec;
+        const y2 = orient === 'H' ? er : er + 1;
+        svgEl(
+          'line',
+          {
+            x1,
+            y1,
+            x2,
+            y2,
+            stroke: exists ? '#B85A3A' : '#2E6F4E',
+            'stroke-width': 6.5,
+            'stroke-linecap': 'square',
+            'stroke-dasharray': '5 4',
+            'vector-effect': 'non-scaling-stroke',
+          },
+          svg
+        );
+      }
+    } else if (state.hoverCell) {
       const [hr, hc] = state.hoverCell;
       if (hr >= 0 && hr < rows && hc >= 0 && hc < cols && state.paintTool !== 'pin') {
         const stroke = state.paintTool === 'erase' ? '#B85A3A' : '#24211E';
@@ -774,7 +850,9 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
 
   function updateCoordBadge() {
     if (!state.draft) return;
-    if (state.hoverCell) {
+    if (state.paintTool === 'edge' && state.hoverEdge) {
+      ui.coordBadge.textContent = `[${state.hoverEdge[0]}, ${state.hoverEdge[1]}, ${state.hoverEdge[2]}]`;
+    } else if (state.hoverCell) {
       ui.coordBadge.textContent = `[${state.hoverCell[0]}, ${state.hoverCell[1]}]`;
     } else {
       ui.coordBadge.textContent = `${state.draft.rows}×${state.draft.cols}`;
@@ -790,12 +868,89 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
     return [r, c];
   }
 
+  function getEdgeFromPointer(e) {
+    const rect = appApi.dom.boardInner.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return null;
+    const { rows, cols } = state.draft;
+    const fx = ((e.clientX - rect.left) / rect.width) * cols;
+    const fy = ((e.clientY - rect.top) / rect.height) * rows;
+    if (fx < -0.35 || fx > cols + 0.35 || fy < -0.35 || fy > rows + 0.35) return null;
+
+    const hr = Math.max(0, Math.min(rows, Math.round(fy)));
+    const hc = Math.max(0, Math.min(cols - 1, Math.floor(fx)));
+    const dH = Math.abs(fy - hr);
+
+    const vc = Math.max(0, Math.min(cols, Math.round(fx)));
+    const vr = Math.max(0, Math.min(rows - 1, Math.floor(fy)));
+    const dV = Math.abs(fx - vc);
+
+    return dH <= dV ? [hr, hc, 'H'] : [vr, vc, 'V'];
+  }
+
   function hasCoord(arr, r, c) {
     return arr.some(([ar, ac]) => ar === r && ac === c);
   }
 
   function removeCoord(arr, r, c) {
     return arr.filter(([ar, ac]) => !(ar === r && ac === c));
+  }
+
+  function hasEdgeWallCoord(arr, r, c, orient) {
+    return arr.some(([er, ec, eo]) => er === r && ec === c && eo === orient);
+  }
+
+  function removeEdgeWallCoord(arr, r, c, orient) {
+    return arr.filter(([er, ec, eo]) => !(er === r && ec === c && eo === orient));
+  }
+
+  function applyPaintAtEdge(edge, strokeMode) {
+    const d = state.draft;
+    const [r, c, orient] = edge;
+    if (!isValidEdgeWall(d.rows, d.cols, edge)) return false;
+    const exists = hasEdgeWallCoord(d.edgeWalls, r, c, orient);
+    let changed = false;
+    if (strokeMode === 'add' && !exists) {
+      d.edgeWalls.push([r, c, orient]);
+      changed = true;
+    } else if (strokeMode === 'remove' && exists) {
+      d.edgeWalls = removeEdgeWallCoord(d.edgeWalls, r, c, orient);
+      changed = true;
+    }
+    if (changed) {
+      markDraftChanged({ renderSetup: true, renderPieces: false, renderJson: true });
+    }
+    return changed;
+  }
+
+  function sealBoxEdges() {
+    const d = state.draft;
+    if (!d) return;
+    const perim = getPerimeterEdgeWalls(d.rows, d.cols);
+    const existing = new Set(d.edgeWalls.map(([r, c, o]) => edgeWallKey(r, c, o)));
+    let added = 0;
+    for (const ew of perim) {
+      const k = edgeWallKey(ew[0], ew[1], ew[2]);
+      if (!existing.has(k)) {
+        d.edgeWalls.push(ew);
+        existing.add(k);
+        added++;
+      }
+    }
+    if (added > 0) {
+      markDraftChanged({ renderSetup: true, renderPieces: false, renderJson: true });
+      showToast(`Sealed ${d.rows}×${d.cols} perimeter (+${added} edges)`);
+    } else {
+      showToast('Perimeter already sealed');
+    }
+  }
+
+  function clearAllEdges() {
+    const d = state.draft;
+    if (!d || d.edgeWalls.length === 0) return;
+    const count = d.edgeWalls.length;
+    d.edgeWalls = [];
+    markDraftChanged({ renderSetup: true, renderPieces: false, renderJson: true });
+    showToast(`Cleared ${count} edge wall${count === 1 ? '' : 's'}`);
   }
 
   function applyPaintAtCell(r, c, tool, strokeMode, isInitialClick) {
@@ -911,6 +1066,28 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
   boardInner.addEventListener('pointerdown', (e) => {
     if (!state.isEditMode || !state.draft) return;
     if (e.button !== 0 && e.button !== 2) return;
+
+    if (state.paintTool === 'edge') {
+      const edge = getEdgeFromPointer(e);
+      if (!edge) return;
+      e.preventDefault();
+      const exists = hasEdgeWallCoord(state.draft.edgeWalls, edge[0], edge[1], edge[2]);
+      const strokeMode = e.button === 2 ? 'remove' : exists ? 'remove' : 'add';
+      state.dragStroke = {
+        pointerId: e.pointerId,
+        tool: 'edge',
+        strokeMode,
+        lastKey: edgeWallKey(edge[0], edge[1], edge[2]),
+      };
+      try {
+        boardInner.setPointerCapture(e.pointerId);
+      } catch (_) {}
+      state.hoverEdge = edge;
+      updateCoordBadge();
+      applyPaintAtEdge(edge, strokeMode);
+      return;
+    }
+
     const cell = getCellFromPointer(e);
     if (!cell) return;
     e.preventDefault();
@@ -944,11 +1121,32 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
 
   boardInner.addEventListener('pointermove', (e) => {
     if (!state.isEditMode || !state.draft) return;
+
+    if (state.paintTool === 'edge') {
+      const edge = getEdgeFromPointer(e);
+      const prevKey = state.hoverEdge ? edgeWallKey(state.hoverEdge[0], state.hoverEdge[1], state.hoverEdge[2]) : '';
+      const nextKey = edge ? edgeWallKey(edge[0], edge[1], edge[2]) : '';
+      if (prevKey !== nextKey) {
+        state.hoverEdge = edge;
+        state.hoverCell = null;
+        updateCoordBadge();
+        renderGridOverlay();
+      }
+      if (state.dragStroke && state.dragStroke.tool === 'edge' && e.pointerId === state.dragStroke.pointerId && edge) {
+        if (nextKey !== state.dragStroke.lastKey) {
+          state.dragStroke.lastKey = nextKey;
+          applyPaintAtEdge(edge, state.dragStroke.strokeMode);
+        }
+      }
+      return;
+    }
+
     const cell = getCellFromPointer(e);
     const prevKey = state.hoverCell ? `${state.hoverCell[0]},${state.hoverCell[1]}` : '';
     const nextKey = cell ? `${cell[0]},${cell[1]}` : '';
     if (prevKey !== nextKey) {
       state.hoverCell = cell;
+      state.hoverEdge = null;
       updateCoordBadge();
       renderGridOverlay();
       updatePinFootprintHover(cell);
@@ -977,6 +1175,7 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
   boardInner.addEventListener('pointerleave', () => {
     if (!state.dragStroke) {
       state.hoverCell = null;
+      state.hoverEdge = null;
       updateCoordBadge();
       renderGridOverlay();
       appApi.clearFootprint();
@@ -1055,6 +1254,7 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
     const isSwitch = state.draft.mode === 'switcheroo';
     const tools = [
       { id: 'wall', label: '■ Wall' },
+      { id: 'edge', label: '┼ Edge Wall' },
       { id: 'target', label: '◎ Target' },
       isSwitch ? { id: 'pin', label: '📌 Pin Scrap' } : { id: 'arrow', label: '➤ Arrow' },
       { id: 'erase', label: '✕ Erase', extraClass: 'erase-btn' },
@@ -1071,6 +1271,7 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
       btn.textContent = t.label;
       btn.addEventListener('click', () => {
         state.paintTool = t.id;
+        state.hoverEdge = null;
         appApi.clearFootprint();
         renderPaintDock();
         renderGridOverlay();
@@ -1081,7 +1282,29 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
     updateCoordBadge();
     ui.paintSub.innerHTML = '';
 
-    if (state.paintTool === 'arrow' && !isSwitch) {
+    if (state.paintTool === 'edge') {
+      const sealBtn = document.createElement('button');
+      sealBtn.type = 'button';
+      sealBtn.className = 'ed-btn ed-btn-sm' + (isPerimeterSealed(state.draft) ? ' ed-btn-sage' : '');
+      sealBtn.id = 'edBtnSealBoxDock';
+      sealBtn.textContent = isPerimeterSealed(state.draft) ? '✓ Box Sealed' : 'Seal Box';
+      sealBtn.addEventListener('click', sealBoxEdges);
+      ui.paintSub.appendChild(sealBtn);
+
+      const clearBtn = document.createElement('button');
+      clearBtn.type = 'button';
+      clearBtn.className = 'ed-btn ed-btn-sm';
+      clearBtn.id = 'edBtnClearEdgesDock';
+      clearBtn.textContent = 'Clear Edges';
+      clearBtn.disabled = state.draft.edgeWalls.length === 0;
+      clearBtn.addEventListener('click', clearAllEdges);
+      ui.paintSub.appendChild(clearBtn);
+
+      const hint = document.createElement('span');
+      hint.className = 'ed-paint-hint';
+      hint.textContent = `${state.draft.edgeWalls.length} edge${state.draft.edgeWalls.length === 1 ? '' : 's'} — click/drag any interior or border line.`;
+      ui.paintSub.appendChild(hint);
+    } else if (state.paintTool === 'arrow' && !isSwitch) {
       const prevBox = document.createElement('div');
       prevBox.className = 'ed-arrow-preview-box';
       prevBox.innerHTML = arrowGlyphMarkup(state.arrowBrush.color, state.arrowBrush.turn);
@@ -1183,23 +1406,45 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
     const sel = ui.librarySelect;
     sel.innerHTML = '';
 
+    const protoEntries = [];
+    const swarmEntries = [];
+    swarmCandidates.forEach((cand, idx) => {
+      if (cand._sourceGroup === 'proto') protoEntries.push({ cand, idx });
+      else swarmEntries.push({ cand, idx });
+    });
+
+    if (protoEntries.length > 0) {
+      const protoGroup = document.createElement('optgroup');
+      protoGroup.label = `Expansion Prototypes (${protoEntries.length})`;
+      for (const { cand, idx } of protoEntries) {
+        const opt = document.createElement('option');
+        opt.value = `candidate:${idx}`;
+        const meta = extractCriticMeta(cand);
+        const star = cand._prototype?.recommended ? '★ ' : '';
+        const tag = meta?.slot ? `[${meta.slot}] ` : '';
+        opt.textContent = `${star}${tag}${cand.title || cand.id} (${cand.id})`;
+        protoGroup.appendChild(opt);
+      }
+      sel.appendChild(protoGroup);
+    }
+
     const swarmGroup = document.createElement('optgroup');
-    swarmGroup.label = `Swarm Candidates (${swarmCandidates.length})`;
-    if (swarmCandidates.length === 0) {
+    swarmGroup.label = `Swarm Candidates (${swarmEntries.length})`;
+    if (swarmEntries.length === 0) {
       const emptyOpt = document.createElement('option');
       emptyOpt.value = '';
       emptyOpt.disabled = true;
       emptyOpt.textContent = '— No candidates in swarm_candidates.json —';
       swarmGroup.appendChild(emptyOpt);
     } else {
-      swarmCandidates.forEach((cand, idx) => {
+      for (const { cand, idx } of swarmEntries) {
         const opt = document.createElement('option');
         opt.value = `candidate:${idx}`;
         const meta = extractCriticMeta(cand);
         const tag = meta?.slot ? `[${meta.slot}] ` : '';
         opt.textContent = `${tag}${cand.title || cand.id} (${cand.id})`;
         swarmGroup.appendChild(opt);
-      });
+      }
     }
     sel.appendChild(swarmGroup);
 
@@ -1248,7 +1493,7 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
 
     ui.notesSlot.hidden = false;
     const verdictCls =
-      meta.verdict && /PASS|ACCEPT|SHIP|SELECT/i.test(meta.verdict)
+      meta.verdict && /PASS|ACCEPT|SHIP|SELECT|PICK/i.test(meta.verdict)
         ? 'hit'
         : meta.verdict && /FAIL|REJECT/i.test(meta.verdict)
           ? 'miss'
@@ -1290,11 +1535,16 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
     d.rows = newRows;
     d.cols = newCols;
     state.hoverCell = null;
+    state.hoverEdge = null;
 
     let pruned = 0;
     const wLen = d.walls.length;
     d.walls = d.walls.filter(([r, c]) => r >= 0 && r < newRows && c >= 0 && c < newCols);
     pruned += wLen - d.walls.length;
+
+    const ewLen = d.edgeWalls.length;
+    d.edgeWalls = d.edgeWalls.filter((ew) => isValidEdgeWall(newRows, newCols, ew));
+    pruned += ewLen - d.edgeWalls.length;
 
     const tLen = d.targets.length;
     d.targets = d.targets.filter(([r, c]) => r >= 0 && r < newRows && c >= 0 && c < newCols);
@@ -1353,12 +1603,13 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
     const pane = ui.panes.setup;
     const titleLen = d.title.length;
     const titleOver = titleLen > 12;
+    const sealed = isPerimeterSealed(d);
 
     pane.innerHTML = `
       <section class="ed-card">
         <div class="ed-card-head">
           <h3 class="ed-card-title">Identity</h3>
-          <span class="ed-card-sub">${d.walls.length}W · ${d.targets.length}T · ${d.mode === 'switcheroo' ? `${d.trayArrows.length}TA` : `${d.arrows.length}A`} · ${d.scraps.length}S</span>
+          <span class="ed-card-sub">${d.walls.length}W · ${d.edgeWalls.length}E · ${d.targets.length}T · ${d.mode === 'switcheroo' ? `${d.trayArrows.length}TA` : `${d.arrows.length}A`} · ${d.scraps.length}S</span>
         </div>
 
         <div class="ed-grid-2">
@@ -1399,7 +1650,7 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
       <section class="ed-card">
         <div class="ed-card-head">
           <h3 class="ed-card-title">Board Rules</h3>
-          <span class="ed-card-sub">${d.rows}×${d.cols} · ${d.blinks} blink${d.blinks > 1 ? 's' : ''}</span>
+          <span class="ed-card-sub">${d.rows}×${d.cols} · ${d.blinks} blink${d.blinks > 1 ? 's' : ''}${sealed ? ' · SEALED' : ''}</span>
         </div>
 
         <div class="ed-grid-2">
@@ -1419,18 +1670,27 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
           </div>
         </div>
 
-        <div class="ed-grid-2">
-          <div class="ed-field">
-            <span class="ed-label">Rows (4–7)</span>
-            <div class="ed-pill-row" id="edRowsGroup">
-              ${[4, 5, 6, 7].map((n) => `<button type="button" class="ed-pill-btn ${d.rows === n ? 'active' : ''}" data-val="${n}">${n}</button>`).join('')}
-            </div>
+        <div class="ed-field">
+          <span class="ed-label">Rows (1–7)</span>
+          <div class="ed-pill-row" id="edRowsGroup">
+            ${[1, 2, 3, 4, 5, 6, 7].map((n) => `<button type="button" class="ed-pill-btn ${d.rows === n ? 'active' : ''}" data-val="${n}">${n}</button>`).join('')}
           </div>
-          <div class="ed-field">
-            <span class="ed-label">Cols (4–7)</span>
-            <div class="ed-pill-row" id="edColsGroup">
-              ${[4, 5, 6, 7].map((n) => `<button type="button" class="ed-pill-btn ${d.cols === n ? 'active' : ''}" data-val="${n}">${n}</button>`).join('')}
-            </div>
+        </div>
+        <div class="ed-field">
+          <span class="ed-label">Cols (1–7)</span>
+          <div class="ed-pill-row" id="edColsGroup">
+            ${[1, 2, 3, 4, 5, 6, 7].map((n) => `<button type="button" class="ed-pill-btn ${d.cols === n ? 'active' : ''}" data-val="${n}">${n}</button>`).join('')}
+          </div>
+        </div>
+
+        <div class="ed-field">
+          <span class="ed-label-row">
+            <span class="ed-label">Edge Walls</span>
+            <span class="ed-card-sub">${d.edgeWalls.length} placed${sealed ? ' (Sealed Box)' : ''}</span>
+          </span>
+          <div class="ed-pill-row">
+            <button type="button" class="ed-btn ed-btn-sm ${sealed ? 'ed-btn-sage' : ''}" id="edBtnSealBox" style="flex:1;">${sealed ? '✓ Box Sealed' : 'Seal Box'}</button>
+            <button type="button" class="ed-btn ed-btn-sm" id="edBtnClearEdges" style="flex:1;" ${d.edgeWalls.length === 0 ? 'disabled' : ''}>Clear Edges</button>
           </div>
         </div>
       </section>
@@ -1524,6 +1784,9 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
         if (state.draft.cols !== val) applyResize(state.draft.rows, val);
       });
     });
+
+    pane.querySelector('#edBtnSealBox').addEventListener('click', sealBoxEdges);
+    pane.querySelector('#edBtnClearEdges').addEventListener('click', clearAllEdges);
 
     pane.querySelectorAll('#edReqEventsGrid input[type="checkbox"]').forEach((chk) => {
       chk.addEventListener('change', () => {

@@ -56,13 +56,14 @@ body.editor-active .app {
 body.editor-active .board-stage {
   flex: 0 0 auto;
   container-type: inline-size;
-  padding: 2px 0;
+  padding: 6px 0;
 }
 
 body.editor-active .board-frame {
   width: min(
-    100%,
+    calc(100% - 8px),
     356px,
+    calc(var(--board-cols, 5) * 92px),
     calc(52dvh * var(--board-cols, 5) / var(--board-rows, 5))
   );
 }
@@ -98,8 +99,9 @@ body.editor-active.editor-edit-mode .board-inner {
 }
 
 .ed-grid-overlay {
-  z-index: 10;
+  z-index: 11;
   pointer-events: none;
+  overflow: visible;
 }
 
 /* Compact utility rail on narrow mobile screens so Edit/Play + Player View never wrap */
