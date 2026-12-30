@@ -176,16 +176,8 @@ const dom = {
   layerArrows: document.getElementById('layerArrows'),
   svgFootprint: document.getElementById('svgFootprint'),
   svgFx: document.getElementById('svgFx'),
-  tickScrubber: document.getElementById('tickScrubber'),
-  btnScrubPrev: document.getElementById('btnScrubPrev'),
-  btnScrubNext: document.getElementById('btnScrubNext'),
-  scrubTrack: document.getElementById('scrubTrack'),
-  scrubReadout: document.getElementById('scrubReadout'),
   trayBand: document.getElementById('trayBand'),
   trayTopBar: document.getElementById('trayTopBar'),
-  blinkTabs: document.getElementById('blinkTabs'),
-  btnTabB1: document.getElementById('btnTabB1'),
-  btnTabB2: document.getElementById('btnTabB2'),
   placedPills: document.getElementById('placedPills'),
   btnUndo: document.getElementById('btnUndo'),
   trayNotice: document.getElementById('trayNotice'),
@@ -199,6 +191,7 @@ const dom = {
   actionBar: document.getElementById('actionBar'),
   dragGhost: document.getElementById('dragGhost'),
   btnReset: document.getElementById('btnReset'),
+  btnRewindStep: document.getElementById('btnRewindStep'),
   btnBlink: document.getElementById('btnBlink'),
   btnClear: document.getElementById('btnClear'),
   levelModal: document.getElementById('levelModal'),
@@ -231,20 +224,11 @@ let activePlayback = null;
 let zCounter = 10;
 let trayFeedback = null; // { text, tone: 'err' | 'info' } | null
 
-// Post-Blink lightweight tick scrubber timeline (zero SVG rebuild per scrub dot)
-let timeline = null; // { snapshots, trailEls, markerEls, dotEls, maxTick, currentTick }
-let scrubDragState = null; // { pointerId, trackRect }
-
-// Double-Blink persistent B1 / B2 layout memory
-let savedBlinkLayouts = [null, null]; // Array<Array<[r,c]|null>|null>
-let lastRunB1Placements = null;
-let blink1EndArrows = null;
-
 // Drag rAF coalescing + reusable footprint group
 let dragRafId = 0;
 let pendingMoveX = 0;
 let pendingMoveY = 0;
-let activeFootprint = null; // { kind: 'scrap'|'arrow', idx, g, path, rect, circle, line }
+let activeFootprint = null; // { kind: 'scrap'|'arrow', def, g, clipPathEl, strokePathEl }
 
 let scraps = [];
 let arrows = [];
@@ -927,15 +911,17 @@ function updateActionBar() {
 
   dom.btnUndo.disabled = phase === 'RUNNING' || undoStack.length === 0;
 
-  const isUntouched = currentBlink === 1 && phase === 'SETUP' && !anyPlaced && !savedBlinkLayouts[0];
+  const isUntouched = currentBlink === 1 && phase === 'SETUP' && !anyPlaced;
   dom.btnReset.disabled = phase === 'RUNNING' || isUntouched;
   dom.btnClear.disabled = !anyPlaced || phase === 'RUNNING';
+
+  const showRewindStep = totalBlinks > 1 && currentBlink > 1 && phase === 'SETUP';
+  dom.btnRewindStep.hidden = !showRewindStep;
+  dom.actionBar.classList.toggle('has-rewind-step', showRewindStep);
 
   const sp = SPEED_MODES[speedIdx];
   dom.btnSpeed.textContent = sp.label;
   dom.btnSpeed.classList.toggle('active-speed', speedIdx !== 0);
-
-  updateBlinkTabsUI();
 
   dom.btnBlink.classList.remove('rewind-mode', 'skip-mode');
   if (phase === 'RUNNING') {
@@ -946,7 +932,7 @@ function updateActionBar() {
     dom.btnBlink.textContent = totalBlinks > 1 ? `Blink ${currentBlink}/${totalBlinks}` : 'Blink';
     dom.btnBlink.disabled = !allTrayItemsPlaced();
   } else {
-    dom.btnBlink.textContent = totalBlinks > 1 && currentBlink > 1 ? `Rewind B${currentBlink}` : 'Rewind';
+    dom.btnBlink.textContent = 'Rewind';
     dom.btnBlink.classList.add('rewind-mode');
     dom.btnBlink.disabled = false;
   }
@@ -991,193 +977,6 @@ function findNextUnsolvedIdx(fromIdx) {
 }
 
 // =====================================================================
-// DOUBLE-BLINK PHASE TABS (B1 / B2) & PERSISTENT LAYOUT MEMORY
-// =====================================================================
-function clonePlacements(list) {
-  if (!list) return null;
-  return list.map((p) => (Array.isArray(p) ? [p[0], p[1]] : null));
-}
-
-function placementsEqual(a, b) {
-  if (!a || !b || a.length !== b.length) return false;
-  for (let i = 0; i < a.length; i++) {
-    const x = a[i];
-    const y = b[i];
-    if (x === null && y === null) continue;
-    if (!x || !y || x[0] !== y[0] || x[1] !== y[1]) return false;
-  }
-  return true;
-}
-
-function applyScrapPlacements(placements) {
-  const lvl = getLevel();
-  if (!placements) return false;
-  let allLegal = true;
-  for (let i = 0; i < scraps.length; i++) {
-    const s = scraps[i];
-    if (s.pinned) continue;
-    const anchor = placements[i];
-    if (Array.isArray(anchor) && isValidScrapPlacement(lvl.rows, lvl.cols, s.def, anchor)) {
-      s.placed = true;
-      s.r = anchor[0];
-      s.c = anchor[1];
-    } else {
-      s.placed = false;
-      if (Array.isArray(anchor)) allLegal = false;
-    }
-  }
-  return allLegal;
-}
-
-function updateBlinkTabsUI() {
-  const lvl = getLevel();
-  const isMulti = lvl && (lvl.blinks || 1) > 1;
-  dom.blinkTabs.hidden = !isMulti;
-  if (!isMulti) return;
-
-  dom.btnTabB1.classList.toggle('active', currentBlink === 1);
-  dom.btnTabB2.classList.toggle('active', currentBlink === 2);
-
-  const canSwitchToB1 = phase !== 'RUNNING' && currentBlink === 2;
-  const b1MatchesLastRun =
-    blink1EndArrows !== null &&
-    lastRunB1Placements !== null &&
-    placementsEqual(getCurrentScrapPlacements(), lastRunB1Placements);
-  const canSwitchToB2 = phase !== 'RUNNING' && currentBlink === 1 && b1MatchesLastRun;
-
-  dom.btnTabB1.disabled = phase === 'RUNNING' || (currentBlink === 1 && !canSwitchToB1);
-  dom.btnTabB2.disabled = phase === 'RUNNING' || (currentBlink === 2 ? false : !canSwitchToB2);
-}
-
-function switchToBlinkTab(targetBlink) {
-  const lvl = getLevel();
-  if (!lvl || (lvl.blinks || 1) < 2 || phase === 'RUNNING') return;
-  if (targetBlink === currentBlink) return;
-
-  stopSim();
-  clearTimeline();
-  clearTrayFeedback();
-  pendingBlinkTransition = false;
-  dom.svgTrails.innerHTML = '';
-  dom.svgFx.innerHTML = '';
-  phase = 'SETUP';
-  undoStack = [];
-
-  if (targetBlink === 1 && currentBlink === 2) {
-    // Remember B2 layout so editing B1 and re-running restores it if still legal
-    savedBlinkLayouts[1] = clonePlacements(getCurrentScrapPlacements());
-    currentBlink = 1;
-    blinkStartArrows = null;
-    resetArrowsToStart();
-    if (savedBlinkLayouts[0]) {
-      applyScrapPlacements(savedBlinkLayouts[0]);
-    }
-  } else if (targetBlink === 2 && currentBlink === 1) {
-    if (!blink1EndArrows || !placementsEqual(getCurrentScrapPlacements(), lastRunB1Placements)) {
-      return;
-    }
-    savedBlinkLayouts[0] = clonePlacements(getCurrentScrapPlacements());
-    currentBlink = 2;
-    blinkStartArrows = blink1EndArrows.map((a) => ({ ...a, failed: false }));
-    arrows = blink1EndArrows.map((a) => ({ ...a, failed: false }));
-    if (savedBlinkLayouts[1]) {
-      applyScrapPlacements(savedBlinkLayouts[1]);
-    }
-  }
-
-  buildArrowsDOM();
-  renderPlacedScraps();
-  renderTray();
-  updateActionBar();
-  sound.swish(1150, 0.04, 0.02);
-}
-
-// =====================================================================
-// POST-BLINK CONTACT-SHEET TICK SCRUBBER (ZERO SVG REBUILD PER DOT)
-// =====================================================================
-function clearTimeline() {
-  timeline = null;
-  scrubDragState = null;
-  dom.tickScrubber.hidden = true;
-  dom.scrubTrack.innerHTML = '';
-}
-
-function buildScrubTimelineUI() {
-  if (!timeline || timeline.maxTick <= 0) {
-    dom.tickScrubber.hidden = true;
-    return;
-  }
-  dom.scrubTrack.innerHTML = '';
-  dom.scrubTrack.setAttribute('aria-valuemin', '0');
-  dom.scrubTrack.setAttribute('aria-valuemax', String(timeline.maxTick));
-
-  const dotEls = [];
-  for (let t = 0; t <= timeline.maxTick; t++) {
-    const snap = timeline.snapshots[t];
-    const dot = document.createElement('span');
-    dot.className = 'scrub-dot' + (snap.hasEvent ? ' has-event' : '');
-    dom.scrubTrack.appendChild(dot);
-    dotEls.push(dot);
-  }
-  timeline.dotEls = dotEls;
-  dom.tickScrubber.hidden = false;
-  applyScrubTick(timeline.currentTick);
-}
-
-function applyScrubTick(tick) {
-  if (!timeline) return;
-  const clampedTick = clamp(tick, 0, timeline.maxTick);
-  timeline.currentTick = clampedTick;
-  const snap = timeline.snapshots[clampedTick];
-
-  // Toggle pre-built trails & markers by display — zero DOM creation/destruction
-  for (let i = 0; i < timeline.trailEls.length; i++) {
-    timeline.trailEls[i].style.display = i < snap.trailsCount ? '' : 'none';
-  }
-  for (let i = 0; i < timeline.markerEls.length; i++) {
-    timeline.markerEls[i].style.display = i < snap.markersCount ? '' : 'none';
-  }
-
-  // Update arrows in place with instant freeze-frame transform (no-anim)
-  for (let i = 0; i < snap.arrows.length; i++) {
-    const sa = snap.arrows[i];
-    const a = arrows[i];
-    if (a) {
-      a.r = sa.r;
-      a.c = sa.c;
-      a.dir = sa.dir;
-      a.rotDeg = sa.rotDeg;
-      a.failed = sa.failed;
-    }
-    const node = arrowEls.get(i);
-    if (!node) continue;
-    node.classList.add('no-anim');
-    node.classList.toggle('failed', sa.failed);
-    node.style.transform = `translate(${sa.c * 100}%, ${sa.r * 100}%)`;
-    const glyph = node.querySelector('.arrow-glyph');
-    if (glyph) glyph.style.transform = `rotate(${sa.rotDeg}deg)`;
-  }
-
-  // Update dot classes & compact readout
-  for (let t = 0; t < timeline.dotEls.length; t++) {
-    const dot = timeline.dotEls[t];
-    dot.classList.toggle('active', t === clampedTick);
-    dot.classList.toggle('past', t < clampedTick);
-  }
-  dom.scrubTrack.setAttribute('aria-valuenow', String(clampedTick));
-  dom.scrubReadout.textContent = `${clampedTick}/${timeline.maxTick}`;
-  dom.btnScrubPrev.disabled = clampedTick <= 0;
-  dom.btnScrubNext.disabled = clampedTick >= timeline.maxTick;
-}
-
-function scrubToTick(tick) {
-  if (!timeline) return;
-  const target = clamp(tick, 0, timeline.maxTick);
-  if (target === timeline.currentTick) return;
-  applyScrubTick(target);
-}
-
-// =====================================================================
 // LEVEL LIFECYCLE & REWIND
 // =====================================================================
 function stopSim() {
@@ -1203,14 +1002,8 @@ function cancelActiveDragIfAny() {
 function clearPendingBlinkTransition() {
   if (!pendingBlinkTransition) return;
   pendingBlinkTransition = false;
-  clearTimeline();
   dom.svgTrails.innerHTML = '';
   dom.svgFx.innerHTML = '';
-  // Snap arrows strictly to current Blink start (in case user scrubbed Blink 1 before grabbing)
-  if (currentBlink > 1 && blinkStartArrows) {
-    arrows = blinkStartArrows.map((a) => ({ ...a, failed: false }));
-    buildArrowsDOM();
-  }
 }
 
 function resetArrowsToStart() {
@@ -1246,17 +1039,23 @@ function resetArrowsToStart() {
   }
 }
 
-function rewindToSetup(silent = false, fullReset = false) {
+/**
+ * Rewind exactly ONE blink while keeping all placed scraps right where they are:
+ * - From AFTER / SOLVED (Blink 2 ran): back to Blink 2 start (arrows at end of Blink 1).
+ * - From AFTER / SOLVED (Blink 1 ran): back to Blink 1 start.
+ * - From Blink 2 SETUP (before Blink 2 runs): back to Blink 1 start.
+ */
+function rewindOneBlinkKeepingScraps(silent = false) {
   stopSim();
-  clearTimeline();
   clearTrayFeedback();
   const lvl = getLevel();
+  const wasSetupAtLaterBlink = phase === 'SETUP' && currentBlink > 1;
   phase = 'SETUP';
   pendingBlinkTransition = false;
   dom.svgTrails.innerHTML = '';
   dom.svgFx.innerHTML = '';
 
-  if (!fullReset && currentBlink > 1 && blinkStartArrows) {
+  if (!wasSetupAtLaterBlink && currentBlink > 1 && blinkStartArrows) {
     arrows = blinkStartArrows.map((a) => ({ ...a, failed: false }));
   } else {
     currentBlink = 1;
@@ -1283,23 +1082,39 @@ function rewindToSetup(silent = false, fullReset = false) {
   if (!silent) sound.swish(1200, 0.045, 0.025);
 }
 
+function rewindToSetup(silent = false, fullReset = false) {
+  if (fullReset) {
+    stopSim();
+    clearTrayFeedback();
+    phase = 'SETUP';
+    pendingBlinkTransition = false;
+    currentBlink = 1;
+    blinkStartArrows = null;
+    dom.svgTrails.innerHTML = '';
+    dom.svgFx.innerHTML = '';
+    resetArrowsToStart();
+    buildArrowsDOM();
+    renderPlacedScraps();
+    renderTray();
+    updateActionBar();
+    if (!silent) sound.swish(1200, 0.045, 0.025);
+    return;
+  }
+  rewindOneBlinkKeepingScraps(silent);
+}
+
 function resetLevelToInitial() {
   cancelActiveDragIfAny();
   stopSim();
-  clearTimeline();
   clearTrayFeedback();
   phase = 'SETUP';
   currentBlink = 1;
   blinkStartArrows = null;
   pendingBlinkTransition = false;
-  savedBlinkLayouts = [null, null];
-  lastRunB1Placements = null;
-  blink1EndArrows = null;
   undoStack = [];
   dom.svgTrails.innerHTML = '';
   dom.svgFx.innerHTML = '';
-  dom.svgFootprint.innerHTML = '';
-  activeFootprint = null;
+  clearFootprint();
 
   for (const s of scraps) {
     if (!s.pinned) s.placed = false;
@@ -1316,7 +1131,6 @@ function loadLevel(idx) {
   // Synchronously clear all solve/sim/drag state BEFORE rendering next level
   cancelActiveDragIfAny();
   stopSim();
-  clearTimeline();
   phase = 'SETUP';
   trayFeedback = null;
   dom.trayNotice.hidden = true;
@@ -1334,14 +1148,10 @@ function loadLevel(idx) {
   currentBlink = 1;
   blinkStartArrows = null;
   pendingBlinkTransition = false;
-  savedBlinkLayouts = [null, null];
-  lastRunB1Placements = null;
-  blink1EndArrows = null;
   undoStack = [];
   dom.svgTrails.innerHTML = '';
   dom.svgFx.innerHTML = '';
-  dom.svgFootprint.innerHTML = '';
-  activeFootprint = null;
+  clearFootprint();
 
   const lvl = getLevel();
   scraps = (lvl.scraps || []).map((def, i) => ({
@@ -1434,59 +1244,35 @@ function emitInvalidDropCue(r, c) {
 }
 
 // =====================================================================
-// BLINK PLAYBACK (DRIVEN DIRECTLY BY src/engine.js) + SKIP & SCRUB
+// BLINK PLAYBACK (DRIVEN DIRECTLY BY src/engine.js) + SKIP SUPPORT
 // =====================================================================
-function snapshotArrowsState() {
-  return arrows.map((a) => ({
-    r: a.r,
-    c: a.c,
-    dir: a.dir,
-    rotDeg: a.rotDeg,
-    failed: !!a.failed,
-  }));
-}
-
-function applyFrameToState(frame, lvl, { emitAudioFx = true, recorder = null } = {}) {
-  let hasEvent = false;
+function applyFrameToState(frame, lvl, { emitAudioFx = true } = {}) {
   if (frame.status === 'OFF_BOARD') {
-    hasEvent = true;
     for (const oob of frame.offBoard) {
       const a = arrows.find((x) => x.id === oob.id);
       if (a) {
         const stepR = oob.from[0] + (oob.to[0] - oob.from[0]) * 0.52;
         const stepC = oob.from[1] + (oob.to[1] - oob.from[1]) * 0.52;
-        const trailEl = addTrail(oob.from[0], oob.from[1], stepR, stepC, a.color);
-        if (recorder) recorder.trailEls.push(trailEl);
+        addTrail(oob.from[0], oob.from[1], stepR, stepC, a.color);
         a.r = stepR;
         a.c = stepC;
         a.failed = true;
-        const markerEl = emitClashMark(
+        emitClashMark(
           Math.max(0.15, Math.min(lvl.rows - 0.15, stepR)),
           Math.max(0.15, Math.min(lvl.cols - 0.15, stepC))
         );
-        if (recorder) recorder.markerEls.push(markerEl);
       }
     }
     if (emitAudioFx) sound.bumpTap();
-    if (recorder) {
-      recorder.snapshots.push({
-        arrows: snapshotArrowsState(),
-        trailsCount: recorder.trailEls.length,
-        markersCount: recorder.markerEls.length,
-        hasEvent,
-      });
-    }
     return;
   }
 
-  if (frame.bumps.length > 0 || frame.clashes.length > 0) hasEvent = true;
   if (emitAudioFx) {
     for (const [br, bc] of frame.bumps) emitBump(br, bc);
     for (const [fr, fc] of frame.freezes) emitFreezeRing(fr, fc);
   }
   for (const [cr, cc] of frame.clashes) {
-    const markerEl = emitClashMark(cr, cc);
-    if (recorder) recorder.markerEls.push(markerEl);
+    emitClashMark(cr, cc);
   }
 
   let anyMoved = false;
@@ -1494,8 +1280,7 @@ function applyFrameToState(frame, lvl, { emitAudioFx = true, recorder = null } =
     const a = arrows.find((x) => x.id === act.id);
     if (!a) continue;
     if (act.action === 'MOVE') {
-      const trailEl = addTrail(act.from[0], act.from[1], act.to[0], act.to[1], a.color);
-      if (recorder) recorder.trailEls.push(trailEl);
+      addTrail(act.from[0], act.from[1], act.to[0], act.to[1], a.color);
       a.r = act.to[0];
       a.c = act.to[1];
       anyMoved = true;
@@ -1511,15 +1296,6 @@ function applyFrameToState(frame, lvl, { emitAudioFx = true, recorder = null } =
     else if (frame.freezes.length > 0) sound.freezeClick();
     else if (anyMoved) sound.stepTick();
   }
-
-  if (recorder) {
-    recorder.snapshots.push({
-      arrows: snapshotArrowsState(),
-      trailsCount: recorder.trailEls.length,
-      markersCount: recorder.markerEls.length,
-      hasEvent,
-    });
-  }
 }
 
 function skipActivePlayback() {
@@ -1532,7 +1308,7 @@ function skipActivePlayback() {
   const lvl = getLevel();
   while (pb.fIdx < pb.frames.length) {
     const frame = pb.frames[pb.fIdx++];
-    applyFrameToState(frame, lvl, { emitAudioFx: false, recorder: pb.recorder });
+    applyFrameToState(frame, lvl, { emitAudioFx: false });
   }
   updateArrowsDOM(false);
   pb.finalize();
@@ -1545,14 +1321,12 @@ function startBlink() {
     return;
   }
   if (phase !== 'SETUP') {
-    rewindToSetup(false, false);
+    rewindOneBlinkKeepingScraps(false);
     return;
   }
   if (!allTrayItemsPlaced()) return;
 
-  // Ensure arrows are at exact current Blink start if user scrubbed Blink 1 before pressing Blink 2/2
   clearPendingBlinkTransition();
-  clearTimeline();
   const lvl = getLevel();
   const totalBlinks = lvl.blinks || 1;
 
@@ -1565,13 +1339,6 @@ function startBlink() {
   }
 
   const placements = getCurrentScrapPlacements();
-  if (totalBlinks > 1) {
-    savedBlinkLayouts[currentBlink - 1] = clonePlacements(placements);
-    if (currentBlink === 1) {
-      lastRunB1Placements = clonePlacements(placements);
-    }
-  }
-
   const initialArrows = arrows.map((a) => ({
     id: a.id,
     r: a.r,
@@ -1592,38 +1359,12 @@ function startBlink() {
   sound.swish(1450, 0.05, 0.028);
 
   const frames = sim.frames || [];
-  const recorder = {
-    snapshots: [
-      {
-        arrows: snapshotArrowsState(),
-        trailsCount: 0,
-        markersCount: 0,
-        hasEvent: false,
-      },
-    ],
-    trailEls: [],
-    markerEls: [],
-  };
-
-  const commitTimeline = () => {
-    const maxTick = recorder.snapshots.length - 1;
-    timeline = {
-      snapshots: recorder.snapshots,
-      trailEls: recorder.trailEls,
-      markerEls: recorder.markerEls,
-      dotEls: [],
-      maxTick,
-      currentTick: maxTick,
-    };
-    buildScrubTimelineUI();
-  };
 
   const finalize = () => {
     activePlayback = null;
     if (sim.status === 'OFF_BOARD') {
       phase = 'AFTER';
       renderPlacedScraps();
-      commitTimeline();
       setTrayFeedback('Arrow walked off the edge.', 'err');
       updateActionBar();
       return;
@@ -1631,26 +1372,18 @@ function startBlink() {
     if (sim.status === 'LOOP') {
       phase = 'AFTER';
       renderPlacedScraps();
-      commitTimeline();
       setTrayFeedback('The ink loops — rewind and rearrange.', 'err');
       updateActionBar();
       return;
     }
 
     if (currentBlink < totalBlinks) {
-      blink1EndArrows = arrows.map((a) => ({ ...a, failed: false }));
-      blinkStartArrows = blink1EndArrows.map((a) => ({ ...a }));
+      blinkStartArrows = arrows.map((a) => ({ ...a, failed: false }));
       currentBlink++;
       undoStack = [];
       phase = 'SETUP';
       pendingBlinkTransition = true;
-      // Restore previously remembered B2 layout if it is still legal
-      if (savedBlinkLayouts[1]) {
-        applyScrapPlacements(savedBlinkLayouts[1]);
-      }
       renderPlacedScraps();
-      renderTray();
-      commitTimeline();
       setTrayFeedback(`Blink ${currentBlink - 1} settled — rearrange for Blink ${currentBlink}`, 'info');
       updateActionBar();
       return;
@@ -1666,18 +1399,16 @@ function startBlink() {
           saveHighestReached();
         }
       }
-      commitTimeline();
       sound.solveChord();
     } else {
       phase = 'AFTER';
       renderPlacedScraps();
-      commitTimeline();
       setTrayFeedback(`${sim.filledTargets} of ${sim.totalTargets} sealed`, 'err');
     }
     updateActionBar();
   };
 
-  activePlayback = { sim, frames, fIdx: 0, finalize, totalBlinks, recorder };
+  activePlayback = { sim, frames, fIdx: 0, finalize, totalBlinks };
 
   const playNextFrame = () => {
     if (phase !== 'RUNNING' || !activePlayback) return;
@@ -1687,7 +1418,7 @@ function startBlink() {
     }
 
     const frame = frames[activePlayback.fIdx++];
-    applyFrameToState(frame, lvl, { emitAudioFx: true, recorder });
+    applyFrameToState(frame, lvl, { emitAudioFx: true });
     updateArrowsDOM(true);
 
     if (frame.status === 'OFF_BOARD') {
@@ -1884,7 +1615,6 @@ function handleBoardScrapPointerDown(e, fallbackIdx) {
   // Capture on persistent #boardFrame BEFORE rewindToSetup destroys child nodes
   const hasCapture = tryCapturePointer(dom.boardFrame, e.pointerId);
   clearTrayFeedback();
-  clearTimeline();
   if (phase !== 'SETUP') rewindToSetup(true, false);
   clearPendingBlinkTransition();
   const lvl = getLevel();
@@ -1911,8 +1641,6 @@ function startScrapDrag(e, scrapIdx, fromBoard = false, alreadyCaptured = false,
   }
   const hasCapture = alreadyCaptured || tryCapturePointer(dom.boardFrame, e.pointerId);
   clearTrayFeedback();
-  const hadScrub = timeline !== null;
-  clearTimeline();
   if (phase !== 'SETUP') rewindToSetup(true, false);
   clearPendingBlinkTransition();
 
@@ -1922,7 +1650,7 @@ function startScrapDrag(e, scrapIdx, fromBoard = false, alreadyCaptured = false,
   const wasPlaced = s.placed;
   s.z = ++zCounter;
 
-  const rect = cachedRect && !hadScrub ? cachedRect : dom.boardInner.getBoundingClientRect();
+  const rect = cachedRect || dom.boardInner.getBoundingClientRect();
   const trayRect = dom.trayBand.hidden ? null : dom.trayBand.getBoundingClientRect();
   const cellPx = rect.width / lvl.cols;
   const { rows: hCells, cols: wCells } = scrapBounds(s.def.shape);
@@ -1970,11 +1698,15 @@ function startScrapDrag(e, scrapIdx, fromBoard = false, alreadyCaptured = false,
   dom.appRoot.classList.add('is-dragging');
   dom.dragGhost.innerHTML = '';
   dom.dragGhost.appendChild(createScrapSVG(s.def, cellPx, `ghost_${scrapIdx}`));
+
+  // Compute initial snap AND set GPU translate3d BEFORE revealing #dragGhost (zero pickup jump!)
+  const initOffsetY = dragState.hasMoved ? dragState.offsetY : 0;
+  setGhostTransform(e.clientX - grabOffsetX, e.clientY - initOffsetY - grabOffsetY);
+  applyDragMove(e.clientX, e.clientY, true);
+
   dom.dragGhost.style.display = 'block';
   sound.playPickup();
 
-  // Compute initial transform + snap without double-rebuilding overlap/arrows
-  applyDragMove(e.clientX, e.clientY, true);
   renderPlacedScraps();
   dragState.lastRenderedR = dragState.snapR;
   dragState.lastRenderedC = dragState.snapC;
@@ -1993,7 +1725,6 @@ function startArrowDrag(e, arrowIdx, fromBoard = false) {
   // Capture on persistent #boardFrame BEFORE rewindToSetup destroys child nodes
   const hasCapture = tryCapturePointer(dom.boardFrame, e.pointerId);
   clearTrayFeedback();
-  clearTimeline();
   const rewoundFromAfter = phase !== 'SETUP';
   if (rewoundFromAfter) rewindToSetup(true, false);
 
@@ -2053,10 +1784,14 @@ function startArrowDrag(e, arrowIdx, fromBoard = false) {
   const glyph = box.querySelector('.arrow-glyph');
   if (glyph) glyph.style.transform = `rotate(${DIR_DEG[a.dir]}deg)`;
   dom.dragGhost.appendChild(box);
+
+  // Set GPU translate3d BEFORE revealing #dragGhost (zero pickup jump!)
+  const initOffsetY = dragState.hasMoved ? dragState.offsetY : 0;
+  setGhostTransform(e.clientX - grabOffsetX, e.clientY - initOffsetY - grabOffsetY);
+  applyDragMove(e.clientX, e.clientY, false);
+
   dom.dragGhost.style.display = 'block';
   sound.playPickup();
-
-  applyDragMove(e.clientX, e.clientY, false);
   updateArrowsDOM(false);
 
   window.addEventListener('pointermove', onPointerMove);
@@ -2581,66 +2316,13 @@ dom.btnClear.addEventListener('click', () => {
   sound.playReturn();
 });
 
-dom.btnScrubPrev.addEventListener('click', () => {
-  if (!timeline) return;
-  scrubToTick(timeline.currentTick - 1);
+dom.btnRewindStep.addEventListener('click', () => {
+  if (phase === 'RUNNING') return;
+  rewindOneBlinkKeepingScraps(false);
 });
-
-dom.btnScrubNext.addEventListener('click', () => {
-  if (!timeline) return;
-  scrubToTick(timeline.currentTick + 1);
-});
-
-function tickFromScrubClientX(clientX, trackRect) {
-  if (!timeline || !trackRect || trackRect.width <= 0) return 0;
-  const pad = 10;
-  const innerW = Math.max(1, trackRect.width - pad * 2);
-  const ratio = clamp((clientX - (trackRect.left + pad)) / innerW, 0, 1);
-  return Math.round(ratio * timeline.maxTick);
-}
-
-function onScrubPointerMove(e) {
-  if (!scrubDragState || e.pointerId !== scrubDragState.pointerId || !timeline) return;
-  scrubToTick(tickFromScrubClientX(e.clientX, scrubDragState.trackRect));
-}
-
-function onScrubPointerUp(e) {
-  if (!scrubDragState || e.pointerId !== scrubDragState.pointerId) return;
-  window.removeEventListener('pointermove', onScrubPointerMove);
-  window.removeEventListener('pointerup', onScrubPointerUp);
-  window.removeEventListener('pointercancel', onScrubPointerUp);
-  scrubDragState = null;
-}
-
-dom.scrubTrack.addEventListener('pointerdown', (e) => {
-  if (!timeline || timeline.maxTick <= 0) return;
-  if (e.pointerType === 'mouse' && e.button !== 0) return;
-  e.preventDefault();
-  const trackRect = dom.scrubTrack.getBoundingClientRect();
-  scrubDragState = { pointerId: e.pointerId, trackRect };
-  tryCapturePointer(dom.scrubTrack, e.pointerId);
-  scrubToTick(tickFromScrubClientX(e.clientX, trackRect));
-  window.addEventListener('pointermove', onScrubPointerMove);
-  window.addEventListener('pointerup', onScrubPointerUp);
-  window.addEventListener('pointercancel', onScrubPointerUp);
-});
-
-dom.scrubTrack.addEventListener('keydown', (e) => {
-  if (!timeline) return;
-  if (e.key === 'ArrowLeft') {
-    e.preventDefault();
-    scrubToTick(timeline.currentTick - 1);
-  } else if (e.key === 'ArrowRight') {
-    e.preventDefault();
-    scrubToTick(timeline.currentTick + 1);
-  }
-});
-
-dom.btnTabB1.addEventListener('click', () => switchToBlinkTab(1));
-dom.btnTabB2.addEventListener('click', () => switchToBlinkTab(2));
 
 dom.btnSolvedRewind.addEventListener('click', () => {
-  rewindToSetup(false, false);
+  rewindOneBlinkKeepingScraps(false);
 });
 
 dom.btnSolvedChapters.addEventListener('click', () => {
@@ -2695,7 +2377,6 @@ function cloneData(obj) {
 function loadCustomLevel(levelObj, { isEditMode = false, headerNum = null, campaignIdx = null } = {}) {
   cancelActiveDragIfAny();
   stopSim();
-  clearTimeline();
   phase = 'SETUP';
   trayFeedback = null;
   dom.trayNotice.hidden = true;
@@ -2714,9 +2395,6 @@ function loadCustomLevel(levelObj, { isEditMode = false, headerNum = null, campa
   currentBlink = 1;
   blinkStartArrows = null;
   pendingBlinkTransition = false;
-  savedBlinkLayouts = [null, null];
-  lastRunB1Placements = null;
-  blink1EndArrows = null;
   undoStack = [];
   dom.svgTrails.innerHTML = '';
   dom.svgFx.innerHTML = '';
