@@ -1,6 +1,10 @@
 /**
  * BLINK— Single-Source-of-Truth Deterministic Simulation Engine
  * Pure, DOM-free ES module imported by both the browser UI and Node.js solver.
+ *
+ * Hot-path implementation uses flat typed arrays, bitmasks, precompiled level
+ * geometry, and zero-allocation per-tick buffers while preserving 100% public
+ * API and behavioral compatibility.
  */
 
 export const DIRS = ['U', 'R', 'D', 'L'];
@@ -41,6 +45,141 @@ export const RUNTIME_EVENTS = Object.freeze([
   'OPAQUE_POCKET_WAKE',
   'SINGLE_GEL_BRAKE_BLACK',
 ]);
+
+// Integer encodings for flat typed-array hot paths
+export const DIR_TO_IDX = Object.freeze({ U: 0, R: 1, D: 2, L: 3 });
+export const IDX_TO_DIR = Object.freeze(['U', 'R', 'D', 'L']);
+export const DIR_DR = new Int8Array([-1, 0, 1, 0]);
+export const DIR_DC = new Int8Array([0, 1, 0, -1]);
+export const TURN_CW_IDX = new Uint8Array([1, 2, 3, 0]);
+export const TURN_CCW_IDX = new Uint8Array([3, 0, 1, 2]);
+export const DIR_EDGE_BIT = new Uint8Array([1, 2, 4, 8]); // U=1, R=2, D=4, L=8
+
+export const COLOR_BLACK = 0;
+export const COLOR_RED = 1;
+export const COLOR_BLUE = 2;
+export const COLOR_TO_IDX = Object.freeze({ black: 0, red: 1, blue: 2 });
+export const IDX_TO_COLOR = Object.freeze(['black', 'red', 'blue']);
+
+export const TURN_CODE_CW = 0;
+export const TURN_CODE_CCW = 1;
+export const TURN_TO_IDX = Object.freeze({ CW: 0, CCW: 1 });
+export const IDX_TO_TURN = Object.freeze(['CW', 'CCW']);
+
+// Coverage cell bitmasks
+export const COV_OPAQUE = 1;
+export const COV_RED = 2;
+export const COV_BLUE = 4;
+export const COV_ANY = 8; // Set whenever >= 1 scrap covers cell (detects overlap)
+
+// Edge-wall bitmasks per cell
+export const EDGE_U = 1;
+export const EDGE_R = 2;
+export const EDGE_D = 4;
+export const EDGE_L = 8;
+
+// Runtime event bitmasks (parallel to RUNTIME_EVENTS)
+export const EV_WALL_BOUNCE = 1 << 0;
+export const EV_EDGE_WALL_BOUNCE = 1 << 1;
+export const EV_PERIMETER_WALL_BOUNCE = 1 << 2;
+export const EV_STATUE_BOUNCE = 1 << 3;
+export const EV_EARLY_FREEZE_STATUE = 1 << 4;
+export const EV_SHARED_GEL_STATUE = 1 << 5;
+export const EV_CLASH_HEAD_ON = 1 << 6;
+export const EV_CLASH_PARALLEL = 1 << 7;
+export const EV_CLASH_CONVERGE = 1 << 8;
+export const EV_OPAQUE_POCKET_WAKE = 1 << 9;
+export const EV_SINGLE_GEL_BRAKE_BLACK = 1 << 10;
+
+// Lookup table indexed by (colorIdx << 3) | (coverMask & 7) -> 1 if hidden/awake, 0 if visible/frozen
+export const HIDDEN_TABLE = new Uint8Array([
+  // black (0): hidden iff opaque (1) or red+blue (6)
+  0, 1, 0, 1, 0, 1, 1, 1,
+  // red (1): hidden iff opaque (1) or red (2)
+  0, 1, 1, 1, 0, 1, 1, 1,
+  // blue (2): hidden iff opaque (1) or blue (4)
+  0, 1, 0, 1, 1, 1, 1, 1,
+]);
+
+// Action codes inside simulateBlink
+const ACT_FROZEN = 0;
+const ACT_MOVE = 1;
+const ACT_TURN = 2;
+
+const OPT_CHARS = '.OROBOOO';
+
+// Module-level reusable scratch buffers (non-reentrant single-threaded hot path)
+let _capCells = 64;
+let _capArrows = 16;
+
+let _coverMask = new Uint8Array(_capCells);
+let _pocketZones = new Int16Array(_capCells);
+let _bfsQueue = new Int16Array(_capCells);
+let _frozenAt = new Int16Array(_capCells).fill(-1);
+let _destFirst = new Int16Array(_capCells).fill(-1);
+let _destCount = new Uint8Array(_capCells);
+let _destTouched = new Int16Array(_capCells);
+let _zoneFirstRed = new Int16Array(_capCells).fill(-1);
+let _zoneFirstBlue = new Int16Array(_capCells).fill(-1);
+let _zoneTouched = new Int16Array(_capCells);
+
+let _aR = new Int16Array(_capArrows);
+let _aC = new Int16Array(_capArrows);
+let _aCell = new Int16Array(_capArrows);
+let _aDir = new Uint8Array(_capArrows);
+let _aTurn = new Uint8Array(_capArrows);
+let _aColor = new Uint8Array(_capArrows);
+let _aMoved = new Uint8Array(_capArrows);
+let _awake = new Uint8Array(_capArrows);
+let _action = new Uint8Array(_capArrows);
+let _edgeBlocked = new Uint8Array(_capArrows);
+let _nextR = new Int16Array(_capArrows);
+let _nextC = new Int16Array(_capArrows);
+let _nextCell = new Int16Array(_capArrows);
+let _destNext = new Int16Array(_capArrows);
+let _offBoardIdx = new Int16Array(_capArrows);
+
+const _seenNum = new Float64Array(MAX_TICKS + 2);
+const _seenBig = new Array(MAX_TICKS + 2);
+
+function ensureCellScratch(size) {
+  if (size <= _capCells) return;
+  let cap = _capCells;
+  while (cap < size) cap *= 2;
+  _capCells = cap;
+  _coverMask = new Uint8Array(cap);
+  _pocketZones = new Int16Array(cap);
+  _bfsQueue = new Int16Array(cap);
+  _frozenAt = new Int16Array(cap).fill(-1);
+  _destFirst = new Int16Array(cap).fill(-1);
+  _destCount = new Uint8Array(cap);
+  _destTouched = new Int16Array(cap);
+  _zoneFirstRed = new Int16Array(cap).fill(-1);
+  _zoneFirstBlue = new Int16Array(cap).fill(-1);
+  _zoneTouched = new Int16Array(cap);
+}
+
+function ensureArrowScratch(n) {
+  if (n <= _capArrows) return;
+  let cap = _capArrows;
+  while (cap < n) cap *= 2;
+  _capArrows = cap;
+  _aR = new Int16Array(cap);
+  _aC = new Int16Array(cap);
+  _aCell = new Int16Array(cap);
+  _aDir = new Uint8Array(cap);
+  _aTurn = new Uint8Array(cap);
+  _aColor = new Uint8Array(cap);
+  _aMoved = new Uint8Array(cap);
+  _awake = new Uint8Array(cap);
+  _action = new Uint8Array(cap);
+  _edgeBlocked = new Uint8Array(cap);
+  _nextR = new Int16Array(cap);
+  _nextC = new Int16Array(cap);
+  _nextCell = new Int16Array(cap);
+  _destNext = new Int16Array(cap);
+  _offBoardIdx = new Int16Array(cap);
+}
 
 /**
  * Canonical string key for a thin edge wall [r, c, "H" | "V"].
@@ -211,6 +350,223 @@ export function isValidArrowPlacement(level, r, c, occupiedKeys = null) {
 }
 
 /**
+ * Precompile immutable level geometry into flat typed arrays & bitmasks.
+ * Can be passed via `options.compiled` to `simulateBlink` / `simulateLevel`
+ * to eliminate all per-call setup allocations during solver sweeps.
+ */
+export function compileLevel(level) {
+  const rows = level.rows;
+  const cols = level.cols;
+  const size = rows * cols;
+
+  const wallGrid = new Uint8Array(size);
+  const walls = level.walls || [];
+  for (let i = 0; i < walls.length; i++) {
+    const wr = walls[i][0];
+    const wc = walls[i][1];
+    if (wr >= 0 && wr < rows && wc >= 0 && wc < cols) {
+      wallGrid[wr * cols + wc] = 1;
+    }
+  }
+
+  const edgeMask = new Uint8Array(size);
+  let hasAnyEdgeWalls = false;
+  const edgeWalls = level.edgeWalls;
+  if (Array.isArray(edgeWalls) && edgeWalls.length > 0) {
+    for (let i = 0; i < edgeWalls.length; i++) {
+      const ew = edgeWalls[i];
+      if (!isValidEdgeWall(rows, cols, ew)) continue;
+      hasAnyEdgeWalls = true;
+      const er = ew[0];
+      const ec = ew[1];
+      if (ew[2] === 'H') {
+        if (er < rows) edgeMask[er * cols + ec] |= EDGE_U;
+        if (er > 0) edgeMask[(er - 1) * cols + ec] |= EDGE_D;
+      } else {
+        if (ec < cols) edgeMask[er * cols + ec] |= EDGE_L;
+        if (ec > 0) edgeMask[er * cols + (ec - 1)] |= EDGE_R;
+      }
+    }
+  }
+
+  const targets = level.targets || [];
+  const targetCells = new Int16Array(targets.length);
+  const targetMask = new Uint8Array(size);
+  for (let i = 0; i < targets.length; i++) {
+    const idx = targets[i][0] * cols + targets[i][1];
+    targetCells[i] = idx;
+    if (idx >= 0 && idx < size) targetMask[idx] = 1;
+  }
+
+  const rawScraps = level.scraps || [];
+  const scraps = new Array(rawScraps.length);
+  let hasRedScrap = false;
+  let hasBlueScrap = false;
+  for (let i = 0; i < rawScraps.length; i++) {
+    const s = rawScraps[i];
+    const kindBit = s.kind === 'opaque' ? COV_OPAQUE : s.kind === 'red' ? COV_RED : s.kind === 'blue' ? COV_BLUE : 0;
+    if (kindBit === COV_RED) hasRedScrap = true;
+    if (kindBit === COV_BLUE) hasBlueScrap = true;
+    const shape = s.shape || [];
+    const dr = new Int8Array(shape.length);
+    const dc = new Int8Array(shape.length);
+    let minR = 127;
+    let maxR = -128;
+    let minC = 127;
+    let maxC = -128;
+    for (let k = 0; k < shape.length; k++) {
+      const r0 = shape[k][0];
+      const c0 = shape[k][1];
+      dr[k] = r0;
+      dc[k] = c0;
+      if (r0 < minR) minR = r0;
+      if (r0 > maxR) maxR = r0;
+      if (c0 < minC) minC = c0;
+      if (c0 > maxC) maxC = c0;
+    }
+    scraps[i] = {
+      id: s.id,
+      kindBit,
+      len: shape.length,
+      dr,
+      dc,
+      minR,
+      maxR,
+      minC,
+      maxC,
+      pinnedAt: s.pinnedAt ?? null,
+    };
+  }
+
+  return {
+    rows,
+    cols,
+    size,
+    wallGrid,
+    edgeMask,
+    hasAnyEdgeWalls,
+    targetCells,
+    targetMask,
+    numTargets: targets.length,
+    scraps,
+    canHaveOpaquePocket: hasRedScrap && hasBlueScrap,
+  };
+}
+
+/**
+ * Stamp scrap placements into a flat Uint8Array coverage mask (indexed r * cols + c).
+ * Bits: COV_OPAQUE=1, COV_RED=2, COV_BLUE=4, COV_ANY=8.
+ * Returns { hasScrapOverlap, hasOpaquePocket }.
+ */
+export function stampCoverageMask(rows, cols, compiledScraps, placements, outMask) {
+  const size = rows * cols;
+  outMask.fill(0, 0, size);
+  let hasScrapOverlap = false;
+  let hasPocket = false;
+
+  for (let i = 0; i < compiledScraps.length; i++) {
+    const scrap = compiledScraps[i];
+    const anchor = placements ? placements[i] : scrap.pinnedAt;
+    if (!anchor) continue;
+    const ar = anchor[0];
+    const ac = anchor[1];
+    const kindBit = scrap.kindBit;
+    const dr = scrap.dr;
+    const dc = scrap.dc;
+    const len = scrap.len;
+    for (let k = 0; k < len; k++) {
+      const r = ar + dr[k];
+      const c = ac + dc[k];
+      if (r < 0 || r >= rows || c < 0 || c >= cols) continue;
+      const idx = r * cols + c;
+      const prev = outMask[idx];
+      if (prev & COV_ANY) hasScrapOverlap = true;
+      const next = prev | COV_ANY | kindBit;
+      outMask[idx] = next;
+    }
+  }
+
+  if (hasScrapOverlap) {
+    for (let idx = 0; idx < size; idx++) {
+      if ((outMask[idx] & 7) === 6) {
+        hasPocket = true;
+        break;
+      }
+    }
+  }
+
+  return { hasScrapOverlap, hasOpaquePocket: hasPocket };
+}
+
+/**
+ * Hash a flat coverage mask into the exact canonical optical visibility string
+ * (identical to hashOpticalGrid).
+ */
+export function hashCoverageMask(mask, size) {
+  let out = '';
+  for (let idx = 0; idx < size; idx++) {
+    out += OPT_CHARS[mask[idx] & 7];
+  }
+  return out;
+}
+
+/**
+ * Compute 4-connected component IDs for opaque-pocket cells ((mask[idx] & 7) === 6)
+ * into a flat Int16Array (outZones). Returns number of zones.
+ */
+export function computeOpaquePocketZonesFlat(mask, rows, cols, outZones) {
+  const size = rows * cols;
+  ensureCellScratch(size);
+  outZones.fill(-1, 0, size);
+  let nextZone = 0;
+  const queue = _bfsQueue;
+
+  for (let idx = 0; idx < size; idx++) {
+    if (outZones[idx] !== -1 || (mask[idx] & 7) !== 6) continue;
+    const zid = nextZone++;
+    outZones[idx] = zid;
+    let head = 0;
+    let tail = 0;
+    queue[tail++] = idx;
+    while (head < tail) {
+      const cur = queue[head++];
+      const cr = (cur / cols) | 0;
+      const cc = cur - cr * cols;
+      if (cr > 0) {
+        const nIdx = cur - cols;
+        if (outZones[nIdx] === -1 && (mask[nIdx] & 7) === 6) {
+          outZones[nIdx] = zid;
+          queue[tail++] = nIdx;
+        }
+      }
+      if (cr + 1 < rows) {
+        const nIdx = cur + cols;
+        if (outZones[nIdx] === -1 && (mask[nIdx] & 7) === 6) {
+          outZones[nIdx] = zid;
+          queue[tail++] = nIdx;
+        }
+      }
+      if (cc > 0) {
+        const nIdx = cur - 1;
+        if (outZones[nIdx] === -1 && (mask[nIdx] & 7) === 6) {
+          outZones[nIdx] = zid;
+          queue[tail++] = nIdx;
+        }
+      }
+      if (cc + 1 < cols) {
+        const nIdx = cur + 1;
+        if (outZones[nIdx] === -1 && (mask[nIdx] & 7) === 6) {
+          outZones[nIdx] = zid;
+          queue[tail++] = nIdx;
+        }
+      }
+    }
+  }
+
+  return nextZone;
+}
+
+/**
  * Compute per-cell optical coverage grid from scraps and their anchors.
  * `placements` is an array parallel to `scraps` where each entry is `[r, c]` or `null` (unused),
  * or falls back to `scrap.pinnedAt` when omitted.
@@ -268,44 +624,15 @@ export function hashOpticalGrid(grid) {
 }
 
 /**
- * Compute 4-connected component IDs for cells satisfying isOpaquePocket(cell).
- * Returns a rows x cols matrix of component IDs (-1 if not an opaque pocket).
+ * Convert an event bitmask into an array of RUNTIME_EVENTS names.
  */
-function computeOpaquePocketZones(grid) {
-  const rows = grid.length;
-  const cols = grid[0].length;
-  const zones = Array.from({ length: rows }, () => new Int16Array(cols).fill(-1));
-  let nextZone = 0;
-  const queue = [];
-
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
-      if (zones[r][c] !== -1 || !isOpaquePocket(grid[r][c])) continue;
-      const zid = nextZone++;
-      zones[r][c] = zid;
-      queue.length = 0;
-      queue.push([r, c]);
-      let head = 0;
-      while (head < queue.length) {
-        const [cr, cc] = queue[head++];
-        const neighbors = [
-          [cr - 1, cc],
-          [cr + 1, cc],
-          [cr, cc - 1],
-          [cr, cc + 1],
-        ];
-        for (let k = 0; k < 4; k++) {
-          const [nr, nc] = neighbors[k];
-          if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) continue;
-          if (zones[nr][nc] !== -1 || !isOpaquePocket(grid[nr][nc])) continue;
-          zones[nr][nc] = zid;
-          queue.push([nr, nc]);
-        }
-      }
-    }
+export function eventMaskToArray(mask) {
+  if (mask === 0) return [];
+  const out = [];
+  for (let i = 0; i < RUNTIME_EVENTS.length; i++) {
+    if (mask & (1 << i)) out.push(RUNTIME_EVENTS[i]);
   }
-
-  return zones;
+  return out;
 }
 
 /**
@@ -316,68 +643,127 @@ function computeOpaquePocketZones(grid) {
  * @param {Array<[number, number] | null> | null} scrapPlacements - Parallel to level.scraps
  * @param {object} [options]
  * @param {boolean} [options.recordFrames=false] - Record per-tick animation/trace frames
- * @returns {{
- *   status: "SETTLED" | "OFF_BOARD" | "LOOP",
- *   won: boolean,
- *   ticks: number,
- *   hasScrapOverlap: boolean,
- *   events: string[],
- *   eventLog: Array<{ tick: number, event: string, arrows: string[], cell: [number, number] }>,
- *   finalArrows: Array<{ id: string, r: number, c: number, dir: string, turn: string, color: string }>,
- *   filledTargets: number,
- *   totalTargets: number,
- *   frames?: Array<object>
- * }}
+ * @param {boolean} [options.recordEventLog=true] - Record detailed per-event log entries
+ * @param {object} [options.compiled=null] - Optional precompiled level from compileLevel(level)
+ * @param {Uint8Array} [options.coverMask=null] - Optional precomputed flat coverage mask
+ * @param {boolean} [options.hasScrapOverlap] - Required when options.coverMask is provided
+ * @param {boolean} [options.hasOpaquePocket] - Optional hint when options.coverMask is provided
+ * @param {Int16Array} [options.pocketZones=null] - Optional precomputed opaque pocket zone IDs
+ * @param {boolean} [options.skipFinalArrows=false] - Skip allocating finalArrows objects
+ * @param {boolean} [options.skipEventsArray=false] - Skip allocating events string array (read eventMask)
+ * @returns {object}
  */
 export function simulateBlink(level, initialArrows, scrapPlacements = null, options = {}) {
-  const { recordFrames = false } = options;
-  const rows = level.rows;
-  const cols = level.cols;
-  const walls = level.walls || [];
-  const targets = level.targets || [];
+  const recordFrames = Boolean(options.recordFrames);
+  const recordEventLog = options.recordEventLog !== undefined ? Boolean(options.recordEventLog) : true;
+  const skipFinalArrows = Boolean(options.skipFinalArrows);
+  const skipEventsArray = Boolean(options.skipEventsArray);
 
-  const wallSet = new Set();
-  for (let i = 0; i < walls.length; i++) {
-    wallSet.add(walls[i][0] * cols + walls[i][1]);
+  const comp = options.compiled || compileLevel(level);
+  const rows = comp.rows;
+  const cols = comp.cols;
+  const size = comp.size;
+  const wallGrid = comp.wallGrid;
+  const edgeMask = comp.edgeMask;
+  const hasAnyEdgeWalls = comp.hasAnyEdgeWalls;
+  const targetCells = comp.targetCells;
+  const numTargets = comp.numTargets;
+
+  const n = initialArrows.length;
+  ensureCellScratch(size);
+  ensureArrowScratch(n);
+
+  // Coverage mask & opaque pocket zones
+  let coverMask;
+  let hasScrapOverlap;
+  let hasAnyPocket;
+  let pocketZones = null;
+
+  if (options.coverMask) {
+    coverMask = options.coverMask;
+    hasScrapOverlap = Boolean(options.hasScrapOverlap);
+    if (options.hasOpaquePocket !== undefined) {
+      hasAnyPocket = Boolean(options.hasOpaquePocket);
+    } else if (comp.canHaveOpaquePocket) {
+      hasAnyPocket = false;
+      for (let idx = 0; idx < size; idx++) {
+        if ((coverMask[idx] & 7) === 6) {
+          hasAnyPocket = true;
+          break;
+        }
+      }
+    } else {
+      hasAnyPocket = false;
+    }
+    if (hasAnyPocket && options.pocketZones) {
+      pocketZones = options.pocketZones;
+    }
+  } else {
+    coverMask = _coverMask;
+    const stamped = stampCoverageMask(rows, cols, comp.scraps, scrapPlacements, coverMask);
+    hasScrapOverlap = stamped.hasScrapOverlap;
+    hasAnyPocket = stamped.hasOpaquePocket;
   }
-  const edgeSet = buildEdgeWallSet(level);
-  const hasAnyEdgeWalls = edgeSet.size > 0;
 
-  const { grid, hasScrapOverlap } = computeVisibilityGrid(rows, cols, level.scraps || [], scrapPlacements);
-  const pocketZones = computeOpaquePocketZones(grid);
+  // Load arrows into flat scratch typed arrays
+  const aR = _aR;
+  const aC = _aC;
+  const aCell = _aCell;
+  const aDir = _aDir;
+  const aTurn = _aTurn;
+  const aColor = _aColor;
+  const aMoved = _aMoved;
+  const awake = _awake;
+  const action = _action;
+  const edgeBlocked = _edgeBlocked;
+  const nextR = _nextR;
+  const nextC = _nextC;
+  const nextCell = _nextCell;
+  const frozenAt = _frozenAt;
+  const destFirst = _destFirst;
+  const destCount = _destCount;
+  const destNext = _destNext;
+  const destTouched = _destTouched;
+  const offBoardIdx = _offBoardIdx;
 
-  const arrows = initialArrows.map((a, idx) => ({
-    id: a.id ?? `A${idx + 1}`,
-    r: a.r,
-    c: a.c,
-    dir: a.dir,
-    turn: a.turn || 'CW',
-    color: a.color || 'black',
-    movedThisBlink: false,
-  }));
+  // Arrow IDs only needed when logging events, recording frames, or building finalArrows
+  const needIds = recordEventLog || recordFrames || !skipFinalArrows;
+  const arrowIds = needIds ? new Array(n) : null;
+  for (let i = 0; i < n; i++) {
+    const a = initialArrows[i];
+    if (needIds) arrowIds[i] = a.id ?? `A${i + 1}`;
+    const r = a.r;
+    const c = a.c;
+    aR[i] = r;
+    aC[i] = c;
+    aCell[i] = r * cols + c;
+    aDir[i] = DIR_TO_IDX[a.dir];
+    aTurn[i] = a.turn === 'CCW' ? TURN_CODE_CCW : TURN_CODE_CW;
+    aColor[i] = a.color === 'red' ? COLOR_RED : a.color === 'blue' ? COLOR_BLUE : COLOR_BLACK;
+    aMoved[i] = 0;
+  }
 
-  const eventSet = new Set();
-  const eventLog = [];
+  // Determine exact lossless state-hash mode for loop guard
+  const stride = size * 4;
+  // Check if stride^n <= Number.MAX_SAFE_INTEGER (9007199254740991)
+  const useNumericHash = n === 0 || Math.pow(stride, n) <= 9007199254740991;
+  const bigStride = useNumericHash ? 0n : BigInt(stride);
+  let seenCount = 0;
+
+  let eventMask = 0;
+  const eventLog = recordEventLog ? [] : null;
   const frames = recordFrames ? [] : null;
-  const seenStates = new Set();
-
-  const logEvent = (tick, event, arrowIds, cell, edge = null) => {
-    eventSet.add(event);
-    eventLog.push(edge ? { tick, event, arrows: arrowIds, cell, edge } : { tick, event, arrows: arrowIds, cell });
-  };
 
   let tick = 0;
   let status = 'SETTLED';
 
   while (true) {
     // Step 1: Check awake set
-    const awake = new Array(arrows.length);
     let anyAwake = false;
-    for (let i = 0; i < arrows.length; i++) {
-      const a = arrows[i];
-      const isHidden = isArrowHidden(grid[a.r][a.c], a.color);
-      awake[i] = isHidden;
-      if (isHidden) anyAwake = true;
+    for (let i = 0; i < n; i++) {
+      const hidden = HIDDEN_TABLE[(aColor[i] << 3) | (coverMask[aCell[i]] & 7)];
+      awake[i] = hidden;
+      if (hidden) anyAwake = true;
     }
 
     if (!anyAwake) {
@@ -386,16 +772,41 @@ export function simulateBlink(level, initialArrows, scrapPlacements = null, opti
     }
 
     // Loop guard (before applying next tick)
-    let stateHash = '';
-    for (let i = 0; i < arrows.length; i++) {
-      if (i > 0) stateHash += '|';
-      stateHash += `${arrows[i].r},${arrows[i].c},${arrows[i].dir}`;
+    if (useNumericHash) {
+      let stateKey = 0;
+      for (let i = 0; i < n; i++) {
+        stateKey = stateKey * stride + ((aCell[i] << 2) | aDir[i]);
+      }
+      let seen = false;
+      for (let s = 0; s < seenCount; s++) {
+        if (_seenNum[s] === stateKey) {
+          seen = true;
+          break;
+        }
+      }
+      if (seen) {
+        status = 'LOOP';
+        break;
+      }
+      _seenNum[seenCount++] = stateKey;
+    } else {
+      let stateKey = 0n;
+      for (let i = 0; i < n; i++) {
+        stateKey = stateKey * bigStride + BigInt((aCell[i] << 2) | aDir[i]);
+      }
+      let seen = false;
+      for (let s = 0; s < seenCount; s++) {
+        if (_seenBig[s] === stateKey) {
+          seen = true;
+          break;
+        }
+      }
+      if (seen) {
+        status = 'LOOP';
+        break;
+      }
+      _seenBig[seenCount++] = stateKey;
     }
-    if (seenStates.has(stateHash)) {
-      status = 'LOOP';
-      break;
-    }
-    seenStates.add(stateHash);
 
     tick++;
     if (tick > MAX_TICKS) {
@@ -405,85 +816,134 @@ export function simulateBlink(level, initialArrows, scrapPlacements = null, opti
     }
 
     // Step 1 causal check: OPAQUE_POCKET_WAKE
-    // 1. A "black" arrow is AWAKE on an isOpaquePocket cell, OR
-    // 2. Two arrows of different colors ("red" and "blue") are simultaneously AWAKE in the same isOpaquePocket zone.
-    const zoneColors = new Map();
-    for (let i = 0; i < arrows.length; i++) {
-      if (!awake[i]) continue;
-      const a = arrows[i];
-      const cell = grid[a.r][a.c];
-      if (!isOpaquePocket(cell)) continue;
-      if (a.color === 'black') {
-        logEvent(tick, 'OPAQUE_POCKET_WAKE', [a.id], [a.r, a.c]);
-      } else if (a.color === 'red' || a.color === 'blue') {
-        const zid = pocketZones[a.r][a.c];
-        if (!zoneColors.has(zid)) zoneColors.set(zid, { red: [], blue: [] });
-        zoneColors.get(zid)[a.color].push(a);
+    if (hasAnyPocket) {
+      let touchedZones = 0;
+      for (let i = 0; i < n; i++) {
+        if (!awake[i]) continue;
+        const cellIdx = aCell[i];
+        if ((coverMask[cellIdx] & 7) !== 6) continue;
+        const colCode = aColor[i];
+        if (colCode === COLOR_BLACK) {
+          eventMask |= EV_OPAQUE_POCKET_WAKE;
+          if (recordEventLog) {
+            eventLog.push({
+              tick,
+              event: 'OPAQUE_POCKET_WAKE',
+              arrows: [arrowIds[i]],
+              cell: [aR[i], aC[i]],
+            });
+          }
+        } else {
+          if (pocketZones === null) {
+            pocketZones = _pocketZones;
+            computeOpaquePocketZonesFlat(coverMask, rows, cols, pocketZones);
+          }
+          const zid = pocketZones[cellIdx];
+          if (_zoneFirstRed[zid] === -1 && _zoneFirstBlue[zid] === -1) {
+            _zoneTouched[touchedZones++] = zid;
+          }
+          if (colCode === COLOR_RED) {
+            if (_zoneFirstRed[zid] === -1) _zoneFirstRed[zid] = i;
+          } else if (colCode === COLOR_BLUE) {
+            if (_zoneFirstBlue[zid] === -1) _zoneFirstBlue[zid] = i;
+          }
+        }
       }
-    }
-    for (const bucket of zoneColors.values()) {
-      if (bucket.red.length > 0 && bucket.blue.length > 0) {
-        const pair = [bucket.red[0], bucket.blue[0]];
-        logEvent(tick, 'OPAQUE_POCKET_WAKE', [pair[0].id, pair[1].id], [pair[0].r, pair[0].c]);
+      for (let z = 0; z < touchedZones; z++) {
+        const zid = _zoneTouched[z];
+        const ri = _zoneFirstRed[zid];
+        const bi = _zoneFirstBlue[zid];
+        if (ri !== -1 && bi !== -1) {
+          eventMask |= EV_OPAQUE_POCKET_WAKE;
+          if (recordEventLog) {
+            eventLog.push({
+              tick,
+              event: 'OPAQUE_POCKET_WAKE',
+              arrows: [arrowIds[ri], arrowIds[bi]],
+              cell: [aR[ri], aC[ri]],
+            });
+          }
+        }
+        _zoneFirstRed[zid] = -1;
+        _zoneFirstBlue[zid] = -1;
       }
     }
 
     // Step 2: Check edge walls FIRST (before OFF_BOARD), then propose moves & OFF_BOARD check
-    const nextR = new Int16Array(arrows.length);
-    const nextC = new Int16Array(arrows.length);
-    const edgeBlocked = hasAnyEdgeWalls ? new Uint8Array(arrows.length) : null;
-    const offBoardIds = [];
-    for (let i = 0; i < arrows.length; i++) {
+    let offBoardCountTick = 0;
+    for (let i = 0; i < n; i++) {
       if (!awake[i]) {
-        nextR[i] = arrows[i].r;
-        nextC[i] = arrows[i].c;
+        edgeBlocked[i] = 0;
+        nextR[i] = aR[i];
+        nextC[i] = aC[i];
+        nextCell[i] = aCell[i];
+        action[i] = ACT_FROZEN;
         continue;
       }
-      if (hasAnyEdgeWalls && hasEdgeWall(edgeSet, arrows[i].r, arrows[i].c, arrows[i].dir)) {
+      const d = aDir[i];
+      if (hasAnyEdgeWalls && (edgeMask[aCell[i]] & DIR_EDGE_BIT[d]) !== 0) {
         edgeBlocked[i] = 1;
-        nextR[i] = arrows[i].r;
-        nextC[i] = arrows[i].c;
+        nextR[i] = aR[i];
+        nextC[i] = aC[i];
+        nextCell[i] = aCell[i];
+        action[i] = ACT_TURN;
         continue;
       }
-      const [dr, dc] = DIR_VECTORS[arrows[i].dir];
-      const nr = arrows[i].r + dr;
-      const nc = arrows[i].c + dc;
+      edgeBlocked[i] = 0;
+      const nr = aR[i] + DIR_DR[d];
+      const nc = aC[i] + DIR_DC[d];
       nextR[i] = nr;
       nextC[i] = nc;
       if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) {
-        offBoardIds.push(i);
+        nextCell[i] = -1;
+        offBoardIdx[offBoardCountTick++] = i;
+      } else {
+        nextCell[i] = nr * cols + nc;
+        action[i] = ACT_MOVE;
       }
     }
 
-    if (offBoardIds.length > 0) {
+    if (offBoardCountTick > 0) {
       status = 'OFF_BOARD';
       if (recordFrames) {
+        const offBoardList = new Array(offBoardCountTick);
+        for (let k = 0; k < offBoardCountTick; k++) {
+          const idx = offBoardIdx[k];
+          offBoardList[k] = {
+            id: arrowIds[idx],
+            from: [aR[idx], aC[idx]],
+            to: [nextR[idx], nextC[idx]],
+            dir: IDX_TO_DIR[aDir[idx]],
+            color: IDX_TO_COLOR[aColor[idx]],
+          };
+        }
+        const frameActions = new Array(n);
+        for (let i = 0; i < n; i++) {
+          const isOob = nextCell[i] === -1;
+          const actStr = isOob
+            ? 'OFF_BOARD'
+            : edgeBlocked[i]
+              ? 'TURN'
+              : awake[i]
+                ? 'MOVE'
+                : 'FROZEN';
+          const dStr = IDX_TO_DIR[aDir[i]];
+          frameActions[i] = {
+            id: arrowIds[i],
+            action: actStr,
+            from: [aR[i], aC[i]],
+            to: [nextR[i], nextC[i]],
+            fromDir: dStr,
+            toDir: dStr,
+            color: IDX_TO_COLOR[aColor[i]],
+            turn: IDX_TO_TURN[aTurn[i]],
+          };
+        }
         frames.push({
           tick,
           status: 'OFF_BOARD',
-          offBoard: offBoardIds.map((idx) => ({
-            id: arrows[idx].id,
-            from: [arrows[idx].r, arrows[idx].c],
-            to: [nextR[idx], nextC[idx]],
-            dir: arrows[idx].dir,
-            color: arrows[idx].color,
-          })),
-          actions: arrows.map((a, i) => ({
-            id: a.id,
-            action: offBoardIds.includes(i)
-              ? 'OFF_BOARD'
-              : edgeBlocked && edgeBlocked[i]
-                ? 'TURN'
-                : awake[i]
-                  ? 'MOVE'
-                  : 'FROZEN',
-            from: [a.r, a.c],
-            to: [nextR[i], nextC[i]],
-            fromDir: a.dir,
-            toDir: a.dir,
-            color: a.color,
-            turn: a.turn,
-          })),
+          offBoard: offBoardList,
+          actions: frameActions,
           bumps: [],
           clashes: [],
           freezes: [],
@@ -493,64 +953,90 @@ export function simulateBlink(level, initialArrows, scrapPlacements = null, opti
     }
 
     // Step 3: Resolve collisions & turns (iterative fixed point)
-    // action: 'FROZEN' | 'MOVE' | 'TURN'
-    const action = arrows.map((_, i) => {
-      if (!awake[i]) return 'FROZEN';
-      if (edgeBlocked && edgeBlocked[i]) return 'TURN';
-      return 'MOVE';
-    });
     const bumps = recordFrames ? [] : null;
     const clashes = recordFrames ? [] : null;
 
-    // Emit edge-wall bounce events for edge-blocked arrows (excluded from cell-wall, head-on, & convergence checks)
+    // Emit edge-wall bounce events for edge-blocked arrows
     if (hasAnyEdgeWalls) {
-      for (let i = 0; i < arrows.length; i++) {
+      for (let i = 0; i < n; i++) {
         if (!edgeBlocked[i]) continue;
-        const a = arrows[i];
-        const edge = edgeWallForStep(a.r, a.c, a.dir);
-        logEvent(tick, 'WALL_BOUNCE', [a.id], [a.r, a.c], edge);
-        logEvent(tick, 'EDGE_WALL_BOUNCE', [a.id], [a.r, a.c], edge);
-        if (isPerimeterEdgeWall(rows, cols, edge[0], edge[1], edge[2])) {
-          logEvent(tick, 'PERIMETER_WALL_BOUNCE', [a.id], [a.r, a.c], edge);
-        }
-        if (recordFrames) bumps.push([a.r, a.c]);
-      }
-    }
-
-    // Pre-index FROZEN arrows by cell for O(1) lookup
-    const frozenAt = new Map();
-    for (let i = 0; i < arrows.length; i++) {
-      if (action[i] === 'FROZEN') {
-        frozenAt.set(arrows[i].r * cols + arrows[i].c, i);
-      }
-    }
-
-    // 3a. Direct wall & FROZEN statue hits (only depend on static walls & initially FROZEN arrows)
-    for (let i = 0; i < arrows.length; i++) {
-      if (action[i] !== 'MOVE') continue;
-      const key = nextR[i] * cols + nextC[i];
-      if (wallSet.has(key)) {
-        action[i] = 'TURN';
-        logEvent(tick, 'WALL_BOUNCE', [arrows[i].id], [nextR[i], nextC[i]]);
-        if (recordFrames) bumps.push([arrows[i].r, arrows[i].c]);
-      } else if (frozenAt.has(key)) {
-        const j = frozenAt.get(key);
-        const a = arrows[i];
-        const b = arrows[j];
-        action[i] = 'TURN';
-        logEvent(tick, 'STATUE_BOUNCE', [a.id, b.id], [b.r, b.c]);
-        if (b.movedThisBlink) {
-          logEvent(tick, 'EARLY_FREEZE_STATUE', [a.id, b.id], [b.r, b.c]);
-        }
-        const bGel = singleGelColor(grid[b.r][b.c]);
-        if (bGel !== null && a.color === bGel) {
-          const aCell = grid[a.r][a.c];
-          const aHasSameGel = (bGel === 'red' && aCell.hasRed) || (bGel === 'blue' && aCell.hasBlue);
-          if (aHasSameGel) {
-            logEvent(tick, 'SHARED_GEL_STATUE', [a.id, b.id], [b.r, b.c]);
+        const r = aR[i];
+        const c = aC[i];
+        const d = aDir[i];
+        eventMask |= EV_WALL_BOUNCE | EV_EDGE_WALL_BOUNCE;
+        const isPerim =
+          (d === 0 && r === 0) ||
+          (d === 1 && c === cols - 1) ||
+          (d === 2 && r === rows - 1) ||
+          (d === 3 && c === 0);
+        if (isPerim) eventMask |= EV_PERIMETER_WALL_BOUNCE;
+        if (recordEventLog) {
+          const edge =
+            d === 0 ? [r, c, 'H'] : d === 2 ? [r + 1, c, 'H'] : d === 3 ? [r, c, 'V'] : [r, c + 1, 'V'];
+          const ids = [arrowIds[i]];
+          const cellArr = [r, c];
+          eventLog.push({ tick, event: 'WALL_BOUNCE', arrows: ids, cell: cellArr, edge });
+          eventLog.push({ tick, event: 'EDGE_WALL_BOUNCE', arrows: ids, cell: cellArr, edge });
+          if (isPerim) {
+            eventLog.push({ tick, event: 'PERIMETER_WALL_BOUNCE', arrows: ids, cell: cellArr, edge });
           }
         }
-        if (recordFrames) bumps.push([a.r, a.c]);
+        if (recordFrames) bumps.push([r, c]);
+      }
+    }
+
+    // Pre-index FROZEN arrows by cell for O(1) lookup (clear only touched cells after Step 3)
+    for (let i = 0; i < n; i++) {
+      if (action[i] === ACT_FROZEN) {
+        frozenAt[aCell[i]] = i;
+      }
+    }
+
+    // 3a. Direct wall & FROZEN statue hits
+    for (let i = 0; i < n; i++) {
+      if (action[i] !== ACT_MOVE) continue;
+      const key = nextCell[i];
+      if (wallGrid[key]) {
+        action[i] = ACT_TURN;
+        eventMask |= EV_WALL_BOUNCE;
+        if (recordEventLog) {
+          eventLog.push({
+            tick,
+            event: 'WALL_BOUNCE',
+            arrows: [arrowIds[i]],
+            cell: [nextR[i], nextC[i]],
+          });
+        }
+        if (recordFrames) bumps.push([aR[i], aC[i]]);
+      } else {
+        const j = frozenAt[key];
+        if (j !== -1) {
+          action[i] = ACT_TURN;
+          eventMask |= EV_STATUE_BOUNCE;
+          const bCell = aCell[j];
+          const movedB = aMoved[j] !== 0;
+          if (movedB) eventMask |= EV_EARLY_FREEZE_STATUE;
+
+          const bCov = coverMask[bCell] & 7;
+          const colI = aColor[i];
+          const isSharedGel =
+            (bCov === COV_RED && colI === COLOR_RED && (coverMask[aCell[i]] & COV_RED) !== 0) ||
+            (bCov === COV_BLUE && colI === COLOR_BLUE && (coverMask[aCell[i]] & COV_BLUE) !== 0);
+          if (isSharedGel) eventMask |= EV_SHARED_GEL_STATUE;
+
+          if (recordEventLog) {
+            const pairIds = [arrowIds[i], arrowIds[j]];
+            const bPos = [aR[j], aC[j]];
+            eventLog.push({ tick, event: 'STATUE_BOUNCE', arrows: pairIds, cell: bPos });
+            if (movedB) {
+              eventLog.push({ tick, event: 'EARLY_FREEZE_STATUE', arrows: pairIds, cell: bPos });
+            }
+            if (isSharedGel) {
+              eventLog.push({ tick, event: 'SHARED_GEL_STATUE', arrows: pairIds, cell: bPos });
+            }
+          }
+          if (recordFrames) bumps.push([aR[i], aC[i]]);
+        }
       }
     }
 
@@ -560,129 +1046,184 @@ export function simulateBlink(level, initialArrows, scrapPlacements = null, opti
       changed = false;
 
       // Head-on swap clash
-      for (let i = 0; i < arrows.length; i++) {
-        if (action[i] !== 'MOVE') continue;
-        for (let j = i + 1; j < arrows.length; j++) {
-          if (action[j] !== 'MOVE') continue;
-          if (
-            nextR[i] === arrows[j].r &&
-            nextC[i] === arrows[j].c &&
-            nextR[j] === arrows[i].r &&
-            nextC[j] === arrows[i].c
-          ) {
-            action[i] = 'TURN';
-            action[j] = 'TURN';
+      for (let i = 0; i < n; i++) {
+        if (action[i] !== ACT_MOVE) continue;
+        const ni = nextCell[i];
+        const ci = aCell[i];
+        for (let j = i + 1; j < n; j++) {
+          if (action[j] !== ACT_MOVE) continue;
+          if (ni === aCell[j] && nextCell[j] === ci) {
+            action[i] = ACT_TURN;
+            action[j] = ACT_TURN;
             changed = true;
-            const midCell = [(arrows[i].r + arrows[j].r) / 2, (arrows[i].c + arrows[j].c) / 2];
-            logEvent(tick, 'CLASH_HEAD_ON', [arrows[i].id, arrows[j].id], midCell);
-            if (arrows[i].turn !== arrows[j].turn) {
-              logEvent(tick, 'CLASH_PARALLEL', [arrows[i].id, arrows[j].id], midCell);
+            eventMask |= EV_CLASH_HEAD_ON;
+            const isParallel = aTurn[i] !== aTurn[j];
+            if (isParallel) eventMask |= EV_CLASH_PARALLEL;
+
+            const isPocketClash =
+              hasAnyPocket &&
+              ((aColor[i] === COLOR_RED && aColor[j] === COLOR_BLUE) ||
+                (aColor[i] === COLOR_BLUE && aColor[j] === COLOR_RED)) &&
+              (coverMask[ci] & 7) === 6 &&
+              (coverMask[aCell[j]] & 7) === 6;
+            if (isPocketClash) eventMask |= EV_OPAQUE_POCKET_WAKE;
+
+            if (recordEventLog || recordFrames) {
+              const midCell = [(aR[i] + aR[j]) / 2, (aC[i] + aC[j]) / 2];
+              if (recordEventLog) {
+                const pairIds = [arrowIds[i], arrowIds[j]];
+                eventLog.push({ tick, event: 'CLASH_HEAD_ON', arrows: pairIds, cell: midCell });
+                if (isParallel) {
+                  eventLog.push({ tick, event: 'CLASH_PARALLEL', arrows: pairIds, cell: midCell });
+                }
+                if (isPocketClash) {
+                  eventLog.push({ tick, event: 'OPAQUE_POCKET_WAKE', arrows: pairIds, cell: midCell });
+                }
+              }
+              if (recordFrames) clashes.push(midCell);
             }
-            if (
-              ((arrows[i].color === 'red' && arrows[j].color === 'blue') ||
-                (arrows[i].color === 'blue' && arrows[j].color === 'red')) &&
-              isOpaquePocket(grid[arrows[i].r][arrows[i].c]) &&
-              isOpaquePocket(grid[arrows[j].r][arrows[j].c])
-            ) {
-              logEvent(tick, 'OPAQUE_POCKET_WAKE', [arrows[i].id, arrows[j].id], midCell);
-            }
-            if (recordFrames) clashes.push(midCell);
           }
         }
       }
 
       // Convergence clash (2+ MOVE arrows propose the same next cell, neither wall nor FROZEN)
-      const destMap = new Map();
-      for (let i = 0; i < arrows.length; i++) {
-        if (action[i] !== 'MOVE') continue;
-        const key = nextR[i] * cols + nextC[i];
-        if (wallSet.has(key) || frozenAt.has(key)) continue;
-        let list = destMap.get(key);
-        if (!list) {
-          list = [];
-          destMap.set(key, list);
+      let touchedDest = 0;
+      for (let i = 0; i < n; i++) {
+        if (action[i] !== ACT_MOVE) continue;
+        const key = nextCell[i];
+        if (wallGrid[key] || frozenAt[key] !== -1) continue;
+        const prevHead = destFirst[key];
+        if (prevHead === -1) {
+          destFirst[key] = i;
+          destCount[key] = 1;
+          destNext[i] = -1;
+          destTouched[touchedDest++] = key;
+        } else {
+          destNext[i] = prevHead;
+          destFirst[key] = i;
+          destCount[key]++;
         }
-        list.push(i);
       }
-      for (const [key, ids] of destMap.entries()) {
-        if (ids.length >= 2) {
-          const cr = Math.floor(key / cols);
-          const cc = key % cols;
-          const arrowIds = ids.map((id) => arrows[id].id);
-          logEvent(tick, 'CLASH_CONVERGE', arrowIds, [cr, cc]);
 
-          // Check red+blue opaque pocket clash
+      for (let d = 0; d < touchedDest; d++) {
+        const key = destTouched[d];
+        const cnt = destCount[key];
+        if (cnt >= 2) {
+          eventMask |= EV_CLASH_CONVERGE;
           let hasRedInPocket = false;
           let hasBlueInPocket = false;
-          for (const id of ids) {
-            const a = arrows[id];
-            if (isOpaquePocket(grid[a.r][a.c])) {
-              if (a.color === 'red') hasRedInPocket = true;
-              if (a.color === 'blue') hasBlueInPocket = true;
+          let cur = destFirst[key];
+          while (cur !== -1) {
+            action[cur] = ACT_TURN;
+            if (hasAnyPocket && (coverMask[aCell[cur]] & 7) === 6) {
+              if (aColor[cur] === COLOR_RED) hasRedInPocket = true;
+              else if (aColor[cur] === COLOR_BLUE) hasBlueInPocket = true;
             }
+            cur = destNext[cur];
           }
           if (hasRedInPocket && hasBlueInPocket) {
-            logEvent(tick, 'OPAQUE_POCKET_WAKE', arrowIds, [cr, cc]);
+            eventMask |= EV_OPAQUE_POCKET_WAKE;
           }
-
-          for (const id of ids) action[id] = 'TURN';
           changed = true;
-          if (recordFrames) clashes.push([cr, cc]);
+
+          if (recordEventLog || recordFrames) {
+            const cr = (key / cols) | 0;
+            const cc = key - cr * cols;
+            if (recordEventLog) {
+              // Gather arrow IDs in ascending index order (reverse of LIFO chain)
+              const ids = new Array(cnt);
+              let pos = cnt - 1;
+              let c2 = destFirst[key];
+              while (c2 !== -1) {
+                ids[pos--] = arrowIds[c2];
+                c2 = destNext[c2];
+              }
+              const posArr = [cr, cc];
+              eventLog.push({ tick, event: 'CLASH_CONVERGE', arrows: ids, cell: posArr });
+              if (hasRedInPocket && hasBlueInPocket) {
+                eventLog.push({ tick, event: 'OPAQUE_POCKET_WAKE', arrows: ids, cell: posArr });
+              }
+            }
+            if (recordFrames) clashes.push([cr, cc]);
+          }
         }
+        destFirst[key] = -1;
       }
 
       // Chain block: MOVE arrow whose next is current cell of a TURN arrow
-      for (let i = 0; i < arrows.length; i++) {
-        if (action[i] !== 'MOVE') continue;
-        for (let j = 0; j < arrows.length; j++) {
-          if (j === i || action[j] !== 'TURN') continue;
-          if (nextR[i] === arrows[j].r && nextC[i] === arrows[j].c) {
-            action[i] = 'TURN';
+      for (let i = 0; i < n; i++) {
+        if (action[i] !== ACT_MOVE) continue;
+        const ni = nextCell[i];
+        for (let j = 0; j < n; j++) {
+          if (j === i || action[j] !== ACT_TURN) continue;
+          if (ni === aCell[j]) {
+            action[i] = ACT_TURN;
             changed = true;
-            if (recordFrames) bumps.push([arrows[i].r, arrows[i].c]);
+            if (recordFrames) bumps.push([aR[i], aC[i]]);
             break;
           }
         }
       }
     }
 
+    // Clear frozenAt entries touched this tick
+    for (let i = 0; i < n; i++) {
+      if (action[i] === ACT_FROZEN) {
+        frozenAt[aCell[i]] = -1;
+      }
+    }
+
     // Step 4: Apply step
-    const frameActions = recordFrames ? [] : null;
+    const frameActions = recordFrames ? new Array(n) : null;
     const freezes = recordFrames ? [] : null;
 
-    for (let i = 0; i < arrows.length; i++) {
-      const a = arrows[i];
-      const from = [a.r, a.c];
-      const fromDir = a.dir;
+    for (let i = 0; i < n; i++) {
+      const act = action[i];
+      const prevR = aR[i];
+      const prevC = aC[i];
+      const prevDir = aDir[i];
 
-      if (action[i] === 'MOVE') {
-        a.r = nextR[i];
-        a.c = nextC[i];
-        a.movedThisBlink = true;
+      if (act === ACT_MOVE) {
+        const nr = nextR[i];
+        const nc = nextC[i];
+        const nCell = nextCell[i];
+        aR[i] = nr;
+        aC[i] = nc;
+        aCell[i] = nCell;
+        aMoved[i] = 1;
 
-        const nowHidden = isArrowHidden(grid[a.r][a.c], a.color);
+        const cov = coverMask[nCell] & 7;
+        const nowHidden = HIDDEN_TABLE[(aColor[i] << 3) | cov];
         if (!nowHidden) {
-          if (recordFrames) freezes.push([a.r, a.c]);
-          // SINGLE_GEL_BRAKE_BLACK: black arrow executes MOVE and lands on a single-gel cell (AWAKE -> FROZEN)
-          if (a.color === 'black' && singleGelColor(grid[a.r][a.c]) !== null) {
-            logEvent(tick, 'SINGLE_GEL_BRAKE_BLACK', [a.id], [a.r, a.c]);
+          if (recordFrames) freezes.push([nr, nc]);
+          // SINGLE_GEL_BRAKE_BLACK: black arrow executes MOVE and lands on a single-gel cell
+          if (aColor[i] === COLOR_BLACK && (cov === COV_RED || cov === COV_BLUE)) {
+            eventMask |= EV_SINGLE_GEL_BRAKE_BLACK;
+            if (recordEventLog) {
+              eventLog.push({
+                tick,
+                event: 'SINGLE_GEL_BRAKE_BLACK',
+                arrows: [arrowIds[i]],
+                cell: [nr, nc],
+              });
+            }
           }
         }
-      } else if (action[i] === 'TURN') {
-        a.dir = (a.turn === 'CCW' ? TURN_CCW : TURN_CW)[a.dir];
+      } else if (act === ACT_TURN) {
+        aDir[i] = aTurn[i] === TURN_CODE_CCW ? TURN_CCW_IDX[prevDir] : TURN_CW_IDX[prevDir];
       }
 
       if (recordFrames) {
-        frameActions.push({
-          id: a.id,
-          action: action[i],
-          from,
-          to: [a.r, a.c],
-          fromDir,
-          toDir: a.dir,
-          color: a.color,
-          turn: a.turn,
-        });
+        frameActions[i] = {
+          id: arrowIds[i],
+          action: act === ACT_MOVE ? 'MOVE' : act === ACT_TURN ? 'TURN' : 'FROZEN',
+          from: [prevR, prevC],
+          to: [aR[i], aC[i]],
+          fromDir: IDX_TO_DIR[prevDir],
+          toDir: IDX_TO_DIR[aDir[i]],
+          color: IDX_TO_COLOR[aColor[i]],
+          turn: IDX_TO_TURN[aTurn[i]],
+        };
       }
     }
 
@@ -701,27 +1242,46 @@ export function simulateBlink(level, initialArrows, scrapPlacements = null, opti
   // Step 6: Win Condition (on SETTLED, every target occupied by a frozen arrow)
   let filledTargets = 0;
   if (status === 'SETTLED') {
-    for (let t = 0; t < targets.length; t++) {
-      const [tr, tc] = targets[t];
-      const occupiedByFrozen = arrows.some(
-        (a) => a.r === tr && a.c === tc && !isArrowHidden(grid[a.r][a.c], a.color)
-      );
-      if (occupiedByFrozen) filledTargets++;
+    for (let t = 0; t < numTargets; t++) {
+      const tCell = targetCells[t];
+      const tCov = coverMask[tCell] & 7;
+      for (let i = 0; i < n; i++) {
+        if (aCell[i] === tCell && !HIDDEN_TABLE[(aColor[i] << 3) | tCov]) {
+          filledTargets++;
+          break;
+        }
+      }
     }
   }
 
-  const won = status === 'SETTLED' && filledTargets === targets.length;
+  const won = status === 'SETTLED' && filledTargets === numTargets;
+
+  let finalArrows = null;
+  if (!skipFinalArrows) {
+    finalArrows = new Array(n);
+    for (let i = 0; i < n; i++) {
+      finalArrows[i] = {
+        id: arrowIds[i],
+        r: aR[i],
+        c: aC[i],
+        dir: IDX_TO_DIR[aDir[i]],
+        turn: IDX_TO_TURN[aTurn[i]],
+        color: IDX_TO_COLOR[aColor[i]],
+      };
+    }
+  }
 
   const result = {
     status,
     won,
     ticks: tick,
     hasScrapOverlap,
-    events: Array.from(eventSet),
-    eventLog,
-    finalArrows: arrows.map(({ id, r, c, dir, turn, color }) => ({ id, r, c, dir, turn, color })),
+    eventMask,
+    events: skipEventsArray ? null : eventMaskToArray(eventMask),
+    eventLog: recordEventLog ? eventLog : null,
+    finalArrows,
     filledTargets,
-    totalTargets: targets.length,
+    totalTargets: numTargets,
   };
 
   if (recordFrames) {
@@ -733,18 +1293,22 @@ export function simulateBlink(level, initialArrows, scrapPlacements = null, opti
 
 /**
  * Simulate a full level across 1 or more Blinks.
- * - For `mode: "standard"`, `blinkConfigs` is an array of `scrapPlacements` (one per blink).
+ * - For `mode: "standard"`, `blinkPlacements` is an array of `scrapPlacements` (one per blink).
  * - For `mode: "switcheroo"`, `initialArrows` are passed explicitly (from tray arrow placements)
  *   and scraps use their `pinnedAt` anchors.
  */
-export function simulateLevel(level, { blinkPlacements = null, placedArrows = null, recordFrames = false } = {}) {
+export function simulateLevel(
+  level,
+  { blinkPlacements = null, placedArrows = null, recordFrames = false, compiled = null } = {}
+) {
   const numBlinks = level.blinks || 1;
+  const comp = compiled || compileLevel(level);
   let currentArrows =
     level.mode === 'switcheroo'
       ? placedArrows || []
       : (level.arrows || []).map((a) => ({ ...a }));
 
-  const allEvents = new Set();
+  let allEventMask = 0;
   const allEventLog = [];
   const blinkResults = [];
   let totalTicks = 0;
@@ -759,13 +1323,16 @@ export function simulateLevel(level, { blinkPlacements = null, placedArrows = nu
           ? blinkPlacements[b]
           : null;
 
-    const res = simulateBlink(level, currentArrows, scrapPlacements, { recordFrames });
+    const res = simulateBlink(level, currentArrows, scrapPlacements, {
+      recordFrames,
+      compiled: comp,
+    });
     blinkResults.push(res);
     totalTicks += res.ticks;
     if (res.hasScrapOverlap) anyOverlap = true;
-    for (const ev of res.events) allEvents.add(ev);
-    for (const entry of res.eventLog) {
-      allEventLog.push({ blink: b + 1, ...entry });
+    allEventMask |= res.eventMask;
+    for (let i = 0; i < res.eventLog.length; i++) {
+      allEventLog.push({ blink: b + 1, ...res.eventLog[i] });
     }
     finalStatus = res.status;
     currentArrows = res.finalArrows;
@@ -783,11 +1350,12 @@ export function simulateLevel(level, { blinkPlacements = null, placedArrows = nu
     won,
     ticks: totalTicks,
     hasScrapOverlap: anyOverlap,
-    events: Array.from(allEvents),
+    eventMask: allEventMask,
+    events: eventMaskToArray(allEventMask),
     eventLog: allEventLog,
     finalArrows: currentArrows,
     filledTargets: lastResult ? lastResult.filledTargets : 0,
-    totalTargets: (level.targets || []).length,
+    totalTargets: comp.numTargets,
     blinkResults,
   };
 }

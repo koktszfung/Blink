@@ -5,6 +5,7 @@
  */
 
 import {
+  compileLevel,
   computeVisibilityGrid,
   isArrowHidden,
   isOpaquePocket,
@@ -13,14 +14,19 @@ import {
   simulateLevel,
 } from '../src/engine.js';
 import {
+  enumerateSingleBlinkPlacements,
   evaluateAudit,
   formatAsciiBoard,
   formatPlacement,
   formatTickTrace,
   getLegalScrapAnchors,
+  hashArrowState,
   runSearch,
   solveLevel,
 } from '../src/solver_core.js';
+
+export { enumerateSingleBlinkPlacements };
+export const hashArrows = hashArrowState;
 
 export const SHAPES = Object.freeze({
   H2: [[0, 0], [0, 1]],
@@ -78,10 +84,6 @@ export function isKeyholeShape(shape) {
     if (r === 1 && c === 1) hasCenter = true;
   }
   return maxR === 2 && maxC === 2 && !hasCenter;
-}
-
-export function hashArrows(arrows) {
-  return arrows.map((a) => `${a.r},${a.c},${a.dir}`).join('|');
 }
 
 /**
@@ -152,38 +154,12 @@ export function detectOppositeGelBrakes(level, sim, blinkPlacements = null) {
 }
 
 /**
- * Enumerate all legal single-blink placements (respecting symmetry breaking for identical scraps).
- */
-export function enumerateSingleBlinkPlacements(level) {
-  const scraps = level.scraps || [];
-  const anchorsPerScrap = scraps.map((s) => getLegalScrapAnchors(level, s));
-  const sigs = scraps.map((s) => {
-    const sorted = [...s.shape].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-    return `${s.kind || 'opaque'}:${sorted.map(([r, c]) => `${r},${c}`).join(';')}`;
-  });
-  const out = [];
-  const chosen = new Int32Array(scraps.length);
-  function dfs(idx) {
-    if (idx === scraps.length) {
-      out.push(scraps.map((_, i) => anchorsPerScrap[i][chosen[i]]));
-      return;
-    }
-    const list = anchorsPerScrap[idx];
-    const start = idx > 0 && sigs[idx] === sigs[idx - 1] ? chosen[idx - 1] : 0;
-    for (let i = start; i < list.length; i++) {
-      chosen[idx] = i;
-      dfs(idx + 1);
-    }
-  }
-  if (scraps.length === 0 || anchorsPerScrap.every((l) => l.length > 0)) dfs(0);
-  return out;
-}
-
-/**
  * Exhaustive 2-blink search where Blink 1 and Blink 2 can use different level variants
  * (e.g., B1_as_S3 vs B2_as_S3, or B1_CW vs B2_CW).
  */
 export function countTwoBlinkVariantSolutions(levelB1, levelB2, { stopOnFirst = true } = {}) {
+  const compB1 = compileLevel(levelB1);
+  const compB2 = compileLevel(levelB2);
   const plB1 = enumerateSingleBlinkPlacements(levelB1);
   const plB2 = enumerateSingleBlinkPlacements(levelB2);
   const baseArrowsB1 = (levelB1.arrows || []).map((a) => ({ ...a }));
@@ -191,7 +167,12 @@ export function countTwoBlinkVariantSolutions(levelB1, levelB2, { stopOnFirst = 
 
   const frontier = new Map();
   for (const anchors of plB1) {
-    const res = simulateBlink(levelB1, baseArrowsB1, anchors, { recordFrames: false });
+    const res = simulateBlink(levelB1, baseArrowsB1, anchors, {
+      compiled: compB1,
+      recordFrames: false,
+      recordEventLog: false,
+      skipEventsArray: true,
+    });
     if (res.status !== 'SETTLED' || res.ticks === 0) continue;
     const key = hashArrows(res.finalArrows);
     if (!frontier.has(key)) {
@@ -208,7 +189,13 @@ export function countTwoBlinkVariantSolutions(levelB1, levelB2, { stopOnFirst = 
   let wins = 0;
   for (const b2StartArrows of frontier.values()) {
     for (const anchors of plB2) {
-      const res = simulateBlink(levelB2, b2StartArrows, anchors, { recordFrames: false });
+      const res = simulateBlink(levelB2, b2StartArrows, anchors, {
+        compiled: compB2,
+        recordFrames: false,
+        recordEventLog: false,
+        skipFinalArrows: true,
+        skipEventsArray: true,
+      });
       if (res.status === 'SETTLED' && res.ticks > 0 && res.won) {
         wins++;
         if (stopOnFirst) return wins;

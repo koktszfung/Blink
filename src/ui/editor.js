@@ -12,12 +12,12 @@ import {
   isPerimeterSealed,
   isValidEdgeWall,
   isValidScrapPlacement,
-} from '../engine.js?v=17';
+} from '../engine.js?v=18';
 import {
   evaluateAudit as mainEvaluateAudit,
   solveLevel as mainSolveLevel,
   validateEdgeWalls,
-} from '../solver_core.js?v=17';
+} from '../solver_core.js?v=18';
 import {
   DIR_DEG,
   INK_HEX,
@@ -26,7 +26,7 @@ import {
   humanScrapLabel,
   scrapBounds,
   svgEl,
-} from './render.js?v=17';
+} from './render.js?v=18';
 
 const ALL_REQUIRED_EVENTS = [...RUNTIME_EVENTS, 'OVERLAP_REQUIRED', 'MULTI_BLINK_REQUIRED'];
 const ROLES = ['lesson', 'exercise', 'exam', 'surprise'];
@@ -428,7 +428,7 @@ class SolverRunner {
     if (this.workerBroken || typeof Worker === 'undefined') return null;
     if (this.worker) return this.worker;
     try {
-      const w = new Worker(new URL('./solver_worker.js?v=17', import.meta.url), { type: 'module' });
+      const w = new Worker(new URL('./solver_worker.js?v=18', import.meta.url), { type: 'module' });
       w.addEventListener('message', (e) => {
         const msg = e.data || {};
         if (!this.pending || msg.jobId !== this.pending.jobId) return;
@@ -512,9 +512,9 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
   const swarmCandidates = [];
   const seenCandIds = new Set();
   for (const src of [
-    { url: './src/levels/expansion_prototypes.json?v=17', group: 'proto' },
-    { url: './src/levels/swarm_candidates_ch6.json?v=17', group: 'swarm' },
-    { url: './src/levels/swarm_candidates.json?v=17', group: 'swarm' },
+    { url: './src/levels/expansion_prototypes.json?v=18', group: 'proto' },
+    { url: './src/levels/swarm_candidates_ch6.json?v=18', group: 'swarm' },
+    { url: './src/levels/swarm_candidates.json?v=18', group: 'swarm' },
   ]) {
     try {
       const resp = await fetch(src.url, { cache: 'no-cache' });

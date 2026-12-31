@@ -5,18 +5,20 @@
  */
 
 import {
+  COV_ANY,
   buildEdgeWallSet,
+  compileLevel,
+  computeOpaquePocketZonesFlat,
   computeVisibilityGrid,
   edgeWallKey,
-  hashOpticalGrid,
-  isArrowHidden,
+  eventMaskToArray,
+  hashCoverageMask,
   isPerimeterEdgeWall,
   isPerimeterSealed,
-  isValidArrowPlacement,
   isValidEdgeWall,
-  isValidScrapPlacement,
   simulateBlink,
   simulateLevel,
+  stampCoverageMask,
 } from './engine.js';
 
 /**
@@ -63,21 +65,43 @@ export function arrowSignature(arrow) {
 /**
  * Hash arrow positions + headings for intermediate multi-blink state grouping.
  */
-function hashArrowState(arrows) {
-  return arrows.map((a) => `${a.r},${a.c},${a.dir}`).join('|');
+export function hashArrowState(arrows) {
+  let out = '';
+  for (let i = 0; i < arrows.length; i++) {
+    if (i > 0) out += '|';
+    const a = arrows[i];
+    out += `${a.r},${a.c},${a.dir}`;
+  }
+  return out;
 }
 
 /**
- * Enumerate all legal in-bounds anchor positions [r, c] for a scrap.
+ * Enumerate all legal in-bounds anchor positions [r, c] for a scrap using shape bounding box.
  */
 export function getLegalScrapAnchors(level, scrap) {
   const anchors = [];
   if (!scrap || !Array.isArray(scrap.shape) || scrap.shape.length === 0) return anchors;
-  for (let r = 0; r < level.rows; r++) {
-    for (let c = 0; c < level.cols; c++) {
-      if (isValidScrapPlacement(level.rows, level.cols, scrap, [r, c])) {
-        anchors.push([r, c]);
-      }
+  const rows = level.rows;
+  const cols = level.cols;
+  let minR = Infinity;
+  let maxR = -Infinity;
+  let minC = Infinity;
+  let maxC = -Infinity;
+  for (let i = 0; i < scrap.shape.length; i++) {
+    const dr = scrap.shape[i][0];
+    const dc = scrap.shape[i][1];
+    if (dr < minR) minR = dr;
+    if (dr > maxR) maxR = dr;
+    if (dc < minC) minC = dc;
+    if (dc > maxC) maxC = dc;
+  }
+  const rStart = Math.max(0, -minR);
+  const rEnd = Math.min(rows - 1, rows - 1 - maxR);
+  const cStart = Math.max(0, -minC);
+  const cEnd = Math.min(cols - 1, cols - 1 - maxC);
+  for (let r = rStart; r <= rEnd; r++) {
+    for (let c = cStart; c <= cEnd; c++) {
+      anchors.push([r, c]);
     }
   }
   return anchors;
@@ -88,15 +112,64 @@ export function getLegalScrapAnchors(level, scrap) {
  * (in-bounds, non-wall, non-target).
  */
 export function getLegalArrowCells(level) {
+  const rows = level.rows;
+  const cols = level.cols;
+  const blocked = new Uint8Array(rows * cols);
+  const walls = level.walls || [];
+  for (let i = 0; i < walls.length; i++) {
+    const r = walls[i][0];
+    const c = walls[i][1];
+    if (r >= 0 && r < rows && c >= 0 && c < cols) blocked[r * cols + c] = 1;
+  }
+  const targets = level.targets || [];
+  for (let i = 0; i < targets.length; i++) {
+    const r = targets[i][0];
+    const c = targets[i][1];
+    if (r >= 0 && r < rows && c >= 0 && c < cols) blocked[r * cols + c] = 1;
+  }
   const cells = [];
-  for (let r = 0; r < level.rows; r++) {
-    for (let c = 0; c < level.cols; c++) {
-      if (isValidArrowPlacement(level, r, c)) {
-        cells.push([r, c]);
-      }
+  for (let r = 0; r < rows; r++) {
+    const rowOff = r * cols;
+    for (let c = 0; c < cols; c++) {
+      if (!blocked[rowOff + c]) cells.push([r, c]);
     }
   }
   return cells;
+}
+
+/**
+ * Enumerate all legal symmetry-broken single-blink scrap placements for a standard level.
+ */
+export function enumerateSingleBlinkPlacements(level) {
+  const scraps = level.scraps || [];
+  if (scraps.length === 0) return [[]];
+  const anchorsPerScrap = scraps.map((s) => getLegalScrapAnchors(level, s));
+  if (anchorsPerScrap.some((list) => list.length === 0)) return [];
+
+  const sigs = scraps.map(scrapSignature);
+  const prevSame = sigs.map((sig, i) => {
+    for (let j = i - 1; j >= 0; j--) if (sigs[j] === sig) return j;
+    return -1;
+  });
+
+  const placements = [];
+  const chosen = new Int32Array(scraps.length);
+  function dfs(idx) {
+    if (idx === scraps.length) {
+      const tuple = new Array(scraps.length);
+      for (let i = 0; i < scraps.length; i++) tuple[i] = anchorsPerScrap[i][chosen[i]];
+      placements.push(tuple);
+      return;
+    }
+    const start = prevSame[idx] !== -1 ? chosen[prevSame[idx]] : 0;
+    const list = anchorsPerScrap[idx];
+    for (let a = start; a < list.length; a++) {
+      chosen[idx] = a;
+      dfs(idx + 1);
+    }
+  }
+  dfs(0);
+  return placements;
 }
 
 /**
@@ -155,7 +228,7 @@ export function formatTickTrace(simResult) {
           if (a.action === 'TURN') return `${a.id}:turn(${a.toDir})`;
           return `${a.id}:OOB`;
         });
-      const tickEvs = br.eventLog
+      const tickEvs = (br.eventLog || [])
         .filter((e) => e.tick === f.tick)
         .map((e) => e.event);
       const uniqueTickEvs = [...new Set(tickEvs)];
@@ -271,7 +344,8 @@ export function formatAsciiBoard(level) {
 
 /**
  * Core single-mode search (no ablations), with optional browser-safe budget guards.
- * Also computes nearMissCount, offBoardCount, loopCount, and naiveCoverCount on the main exhaustive pass.
+ * Uses precompiled level geometry, zero-allocation typed-array mask stacks, and
+ * deferred eventLog recording for winning representatives only.
  */
 export function runSearch(
   level,
@@ -281,11 +355,20 @@ export function runSearch(
     computeMetrics = false,
     maxStates = Infinity,
     maxMs = Infinity,
+    compiled = null,
+    includeEventLog = true,
+    earlyAbortOutsideKeys = null,
+    earlyAbortMaxRaw = Infinity,
   } = {}
 ) {
   const mode = level.mode || 'standard';
   const numBlinks = level.blinks || 1;
-  const targets = level.targets || [];
+  const comp = compiled || compileLevel(level);
+  const rows = comp.rows;
+  const cols = comp.cols;
+  const size = comp.size;
+  const numTargets = comp.numTargets;
+  const targetCells = comp.targetCells;
   const startTime = typeof performance !== 'undefined' ? performance.now() : Date.now();
   const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 
@@ -296,8 +379,10 @@ export function runSearch(
   let nearMissCount = 0;
   let offBoardCount = 0;
   let loopCount = 0;
+  let foundNonOverlappingWin = false;
   let aborted = false;
   let abortReason = null;
+  let earlyDiverged = false;
 
   const trackNaiveCover = computeMetrics && isMonochromeOpaqueStandard(level);
   let naiveCoverCount = trackNaiveCover ? 0 : null;
@@ -330,28 +415,49 @@ export function runSearch(
       }
       return -1;
     });
-    const pinnedPlacements = (level.scraps || []).map((s) => s.pinnedAt ?? null);
+
+    // Stamp pinned scraps & pocket zones ONCE for all switcheroo placements
+    const pinnedCoverMask = new Uint8Array(size);
+    const pinnedStamped = stampCoverageMask(rows, cols, comp.scraps, null, pinnedCoverMask);
+    const pinnedHasOverlap = pinnedStamped.hasScrapOverlap;
+    const pinnedHasPocket = pinnedStamped.hasOpaquePocket;
+    let pinnedPocketZones = null;
+    if (pinnedHasPocket) {
+      pinnedPocketZones = new Int16Array(size);
+      computeOpaquePocketZonesFlat(pinnedCoverMask, rows, cols, pinnedPocketZones);
+    }
+
     const usedCellIdx = new Uint8Array(legalCells.length);
     const chosenIndices = new Int32Array(trayArrows.length);
+    // Reusable arrow object buffer (zero allocation per leaf)
+    const placedArrowsBuf = trayArrows.map((ta) => ({
+      id: ta.id,
+      r: 0,
+      c: 0,
+      dir: ta.dir,
+      turn: ta.turn || 'CW',
+      color: ta.color || 'black',
+    }));
+
+    const simOpts = {
+      compiled: comp,
+      coverMask: pinnedCoverMask,
+      hasScrapOverlap: pinnedHasOverlap,
+      hasOpaquePocket: pinnedHasPocket,
+      pocketZones: pinnedPocketZones,
+      recordFrames: false,
+      recordEventLog: false,
+      skipFinalArrows: true,
+      skipEventsArray: true,
+    };
 
     function dfsArrow(idx) {
-      if (aborted || (stopOnFirst && rawSolutions > 0)) return;
+      if (aborted || earlyDiverged || (stopOnFirst && rawSolutions > 0)) return;
       if (idx === trayArrows.length) {
         if (checkBudget()) return;
         totalPlacements++;
         evaluatedStates++;
-        const placedArrows = trayArrows.map((ta, i) => {
-          const [r, c] = legalCells[chosenIndices[i]];
-          return {
-            id: ta.id,
-            r,
-            c,
-            dir: ta.dir,
-            turn: ta.turn || 'CW',
-            color: ta.color || 'black',
-          };
-        });
-        const res = simulateBlink(level, placedArrows, pinnedPlacements, { recordFrames: false });
+        const res = simulateBlink(level, placedArrowsBuf, null, simOpts);
         if (res.status === 'OFF_BOARD') offBoardCount++;
         else if (res.status === 'LOOP') loopCount++;
 
@@ -360,42 +466,51 @@ export function runSearch(
           if (res.ticks < minTicks) minTicks = res.ticks;
           if (res.ticks > maxTicks) maxTicks = res.ticks;
 
-          const effKey = placedArrows
+          const effKey = placedArrowsBuf
             .map((a) => `${a.dir}:${a.turn}:${a.color}@${a.r},${a.c}`)
             .sort()
             .join('|');
+          if ((earlyAbortOutsideKeys && !earlyAbortOutsideKeys.has(effKey)) || rawSolutions > earlyAbortMaxRaw) {
+            earlyDiverged = true;
+            return;
+          }
           if (!effectiveMap.has(effKey)) {
+            const clonedArrows = placedArrowsBuf.map((a) => ({ ...a }));
             effectiveMap.set(effKey, {
               effectiveKey: effKey,
-              placedArrows,
+              placedArrows: clonedArrows,
               ticks: res.ticks,
-              events: res.events,
-              eventLog: res.eventLog,
-              hasScrapOverlap: res.hasScrapOverlap,
+              eventMask: res.eventMask,
+              events: eventMaskToArray(res.eventMask),
+              eventLog: null,
+              hasScrapOverlap: pinnedHasOverlap,
             });
           }
         } else if (
           computeMetrics &&
           res.status === 'SETTLED' &&
           res.ticks > 0 &&
-          targets.length > 0 &&
-          res.filledTargets === targets.length - 1
+          numTargets > 0 &&
+          res.filledTargets === numTargets - 1
         ) {
           nearMissCount++;
         }
         return;
       }
 
-      // Symmetry breaking: if any earlier trayArrow has identical signature, start after its cell index
       const prevSame = prevSameArrowIdx[idx];
       const startCell = prevSame !== -1 ? chosenIndices[prevSame] + 1 : 0;
+      const arrowObj = placedArrowsBuf[idx];
       for (let cIdx = startCell; cIdx < legalCells.length; cIdx++) {
         if (usedCellIdx[cIdx]) continue;
         usedCellIdx[cIdx] = 1;
         chosenIndices[idx] = cIdx;
+        const cell = legalCells[cIdx];
+        arrowObj.r = cell[0];
+        arrowObj.c = cell[1];
         dfsArrow(idx + 1);
         usedCellIdx[cIdx] = 0;
-        if (aborted || (stopOnFirst && rawSolutions > 0)) return;
+        if (aborted || earlyDiverged || (stopOnFirst && rawSolutions > 0)) return;
       }
     }
 
@@ -405,6 +520,7 @@ export function runSearch(
   } else {
     // mode === 'standard'
     const scraps = level.scraps || [];
+    const numScraps = scraps.length;
     const anchorsPerScrap = scraps.map((s) => getLegalScrapAnchors(level, s));
     const sigs = scraps.map(scrapSignature);
     const prevSameScrapIdx = sigs.map((sig, i) => {
@@ -413,252 +529,418 @@ export function runSearch(
       }
       return -1;
     });
-    const cellMasksPerScrap = scraps.map((s, sIdx) =>
-      anchorsPerScrap[sIdx].map(([ar, ac]) => {
-        const cells = [];
-        for (const [dr, dc] of s.shape) {
-          cells.push((ar + dr) * level.cols + (ac + dc));
-        }
-        return cells;
-      })
-    );
 
-    // Pre-enumerate all legal single-blink placements (respecting symmetry & optional forbidOverlap)
-    const singleBlinkPlacements = [];
-    const chosenIdx = new Int32Array(scraps.length);
-    const occupied = forbidOverlap ? new Uint8Array(level.rows * level.cols) : null;
-    const maxSingleEnum = Number.isFinite(maxStates) ? Math.max(maxStates * 2, 100000) : Infinity;
-
-    function enumSingleBlink(idx) {
-      if (aborted) return;
-      if (idx === scraps.length) {
-        if (singleBlinkPlacements.length >= maxSingleEnum) {
-          aborted = true;
-          abortReason = `placement space exceeds budget (${maxSingleEnum})`;
-          return;
+    // Precompute flat cell indices for every (scrap, anchor) pair
+    const anchorCellsPerScrap = scraps.map((s, sIdx) => {
+      const shape = s.shape;
+      const slen = shape.length;
+      const list = anchorsPerScrap[sIdx];
+      const out = new Array(list.length);
+      for (let aIdx = 0; aIdx < list.length; aIdx++) {
+        const ar = list[aIdx][0];
+        const ac = list[aIdx][1];
+        const cells = new Int16Array(slen);
+        for (let k = 0; k < slen; k++) {
+          cells[k] = (ar + shape[k][0]) * cols + (ac + shape[k][1]);
         }
-        const anchors = scraps.map((_, i) => anchorsPerScrap[i][chosenIdx[i]]);
-        singleBlinkPlacements.push(anchors);
-        return;
+        out[aIdx] = cells;
       }
-      const list = anchorsPerScrap[idx];
-      const prevSame = prevSameScrapIdx[idx];
-      const start = prevSame !== -1 ? chosenIdx[prevSame] : 0;
-      for (let aIdx = start; aIdx < list.length; aIdx++) {
-        if (forbidOverlap) {
-          const cells = cellMasksPerScrap[idx][aIdx];
-          let conflict = false;
-          for (let k = 0; k < cells.length; k++) {
-            if (occupied[cells[k]]) {
-              conflict = true;
-              break;
-            }
-          }
-          if (conflict) continue;
-          for (let k = 0; k < cells.length; k++) occupied[cells[k]] = 1;
-          chosenIdx[idx] = aIdx;
-          enumSingleBlink(idx + 1);
-          for (let k = 0; k < cells.length; k++) occupied[cells[k]] = 0;
-        } else {
-          chosenIdx[idx] = aIdx;
-          enumSingleBlink(idx + 1);
-        }
-        if (aborted) return;
-      }
-    }
+      return out;
+    });
 
-    if (scraps.length === 0 || anchorsPerScrap.every((list) => list.length > 0)) {
-      enumSingleBlink(0);
-    }
+    const scrapKindBits = comp.scraps.map((s) => s.kindBit);
+    const canHavePocket = comp.canHaveOpaquePocket;
+    const hasLegalSpace = numScraps === 0 || anchorsPerScrap.every((list) => list.length > 0);
 
-    // Prepare off-target arrows list if computing naiveCoverCount
-    const targetSet = new Set(targets.map(([r, c]) => r * level.cols + c));
-    const offTargetArrows = trackNaiveCover
-      ? (level.arrows || []).filter((a) => !targetSet.has(a.r * level.cols + a.c))
-      : [];
+    if (hasLegalSpace && numBlinks === 1) {
+      // Zero-allocation direct DFS with incremental flat coverage-mask stack
+      const baseArrows = level.arrows || [];
+      const maskStack = Array.from({ length: numScraps + 1 }, () => new Uint8Array(size));
+      const overlapStack = new Uint8Array(numScraps + 1);
+      const chosenIdx = new Int32Array(numScraps);
 
-    // Precompute effective optical hash for each single-blink placement (and naiveCoverCount)
-    const singleBlinkEffHashes = new Array(singleBlinkPlacements.length);
-    for (let pIdx = 0; pIdx < singleBlinkPlacements.length; pIdx++) {
-      const anchors = singleBlinkPlacements[pIdx];
-      const { grid } = computeVisibilityGrid(level.rows, level.cols, scraps, anchors);
-      singleBlinkEffHashes[pIdx] = hashOpticalGrid(grid);
-
+      // Precompute off-target arrow flat cells for naiveCoverCount
+      let offTargetArrowCells = null;
       if (trackNaiveCover) {
-        let allOffTargetCovered = true;
-        for (let i = 0; i < offTargetArrows.length; i++) {
-          const a = offTargetArrows[i];
-          if (!isArrowHidden(grid[a.r][a.c], a.color || 'black')) {
-            allOffTargetCovered = false;
-            break;
-          }
+        const list = [];
+        for (let i = 0; i < baseArrows.length; i++) {
+          const idx = baseArrows[i].r * cols + baseArrows[i].c;
+          if (!comp.targetMask[idx]) list.push(idx);
         }
-        if (allOffTargetCovered) {
-          let allTargetsUncovered = true;
-          for (let t = 0; t < targets.length; t++) {
-            const [tr, tc] = targets[t];
-            if (grid[tr][tc].scrapCount > 0) {
-              allTargetsUncovered = false;
-              break;
-            }
-          }
-          if (allTargetsUncovered) {
-            naiveCoverCount++;
-          }
-        }
+        offTargetArrowCells = Int16Array.from(list);
       }
-    }
 
-    if (!aborted && numBlinks === 1) {
-      const baseArrows = (level.arrows || []).map((a) => ({ ...a }));
-      for (let pIdx = 0; pIdx < singleBlinkPlacements.length; pIdx++) {
-        if (stopOnFirst && rawSolutions > 0) break;
-        if (checkBudget()) break;
-        const anchors = singleBlinkPlacements[pIdx];
-        totalPlacements++;
-        evaluatedStates++;
-        const res = simulateBlink(level, baseArrows, anchors, { recordFrames: false });
-        if (res.status === 'OFF_BOARD') offBoardCount++;
-        else if (res.status === 'LOOP') loopCount++;
+      const simOpts = {
+        compiled: comp,
+        coverMask: null,
+        hasScrapOverlap: false,
+        hasOpaquePocket: undefined,
+        recordFrames: false,
+        recordEventLog: false,
+        skipFinalArrows: true,
+        skipEventsArray: true,
+      };
 
-        if (res.won) {
-          rawSolutions++;
-          if (res.ticks < minTicks) minTicks = res.ticks;
-          if (res.ticks > maxTicks) maxTicks = res.ticks;
+      function dfsSingle(idx) {
+        if (aborted || earlyDiverged || (stopOnFirst && rawSolutions > 0)) return;
+        if (idx === numScraps) {
+          if (checkBudget()) return;
+          totalPlacements++;
+          evaluatedStates++;
+          const leafMask = maskStack[numScraps];
+          const hasOverlap = overlapStack[numScraps] !== 0;
 
-          const effKey = singleBlinkEffHashes[pIdx];
-          if (!effectiveMap.has(effKey)) {
-            effectiveMap.set(effKey, {
-              effectiveKey: effKey,
-              blinkPlacements: [anchors],
-              ticks: res.ticks,
-              events: res.events,
-              eventLog: res.eventLog,
-              hasScrapOverlap: res.hasScrapOverlap,
-            });
-          }
-        } else if (
-          computeMetrics &&
-          res.status === 'SETTLED' &&
-          res.ticks > 0 &&
-          targets.length > 0 &&
-          res.filledTargets === targets.length - 1
-        ) {
-          nearMissCount++;
-        }
-      }
-    } else if (!aborted) {
-      // Multi-blink breadth-first stage search with intermediate arrow-state grouping & no-op pruning
-      const baseArrows = (level.arrows || []).map((a) => ({ ...a }));
-      totalPlacements = Math.pow(singleBlinkPlacements.length, numBlinks);
-
-      let frontier = new Map();
-      frontier.set(hashArrowState(baseArrows), {
-        arrows: baseArrows,
-        prefixes: [
-          {
-            placements: [],
-            effTuplePrefix: '',
-            ticks: 0,
-            events: [],
-            eventLog: [],
-            hasOverlap: false,
-          },
-        ],
-      });
-
-      for (let blinkIdx = 0; blinkIdx < numBlinks; blinkIdx++) {
-        if (aborted) break;
-        const isLastBlink = blinkIdx === numBlinks - 1;
-        const nextFrontier = isLastBlink ? null : new Map();
-        const remainingFactor = Math.pow(singleBlinkPlacements.length, numBlinks - 1 - blinkIdx);
-
-        for (const stateGroup of frontier.values()) {
-          if (aborted || (stopOnFirst && rawSolutions > 0)) break;
-
-          for (let pIdx = 0; pIdx < singleBlinkPlacements.length; pIdx++) {
-            if (aborted || (stopOnFirst && rawSolutions > 0)) break;
-            if (checkBudget()) break;
-            evaluatedStates++;
-
-            const anchors = singleBlinkPlacements[pIdx];
-            const effHash = singleBlinkEffHashes[pIdx];
-            const res = simulateBlink(level, stateGroup.arrows, anchors, { recordFrames: false });
-
-            if (res.status === 'OFF_BOARD') {
-              offBoardCount += stateGroup.prefixes.length * remainingFactor;
-              continue;
+          if (trackNaiveCover) {
+            let ok = true;
+            for (let i = 0; i < offTargetArrowCells.length; i++) {
+              if ((leafMask[offTargetArrowCells[i]] & 1) === 0) {
+                ok = false;
+                break;
+              }
             }
-            if (res.status === 'LOOP') {
-              loopCount += stateGroup.prefixes.length * remainingFactor;
-              continue;
-            }
-
-            // Discard no-op (ticks === 0) runs
-            if (res.ticks === 0) continue;
-
-            if (!isLastBlink) {
-              if (res.won) {
-                fewerBlinkWins += stateGroup.prefixes.length;
-              }
-              const nextStateKey = hashArrowState(res.finalArrows);
-              let bucket = nextFrontier.get(nextStateKey);
-              if (!bucket) {
-                bucket = { arrows: res.finalArrows, prefixes: [] };
-                nextFrontier.set(nextStateKey, bucket);
-              }
-
-              for (const pref of stateGroup.prefixes) {
-                const mergedEvents = new Set(pref.events);
-                for (const ev of res.events) mergedEvents.add(ev);
-                const nextTuple = pref.effTuplePrefix
-                  ? `${pref.effTuplePrefix}/${effHash}@${nextStateKey}`
-                  : `${effHash}@${nextStateKey}`;
-                bucket.prefixes.push({
-                  placements: [...pref.placements, anchors],
-                  effTuplePrefix: nextTuple,
-                  ticks: pref.ticks + res.ticks,
-                  events: Array.from(mergedEvents),
-                  eventLog: [...pref.eventLog, ...res.eventLog.map((e) => ({ blink: blinkIdx + 1, ...e }))],
-                  hasOverlap: pref.hasOverlap || res.hasScrapOverlap,
-                });
-              }
-            } else if (res.won) {
-              // Final blink won!
-              for (const pref of stateGroup.prefixes) {
-                rawSolutions++;
-                const totalTicks = pref.ticks + res.ticks;
-                if (totalTicks < minTicks) minTicks = totalTicks;
-                if (totalTicks > maxTicks) maxTicks = totalTicks;
-
-                const fullEffKey = `${pref.effTuplePrefix}/${effHash}`;
-                if (!effectiveMap.has(fullEffKey)) {
-                  const mergedEvents = new Set(pref.events);
-                  for (const ev of res.events) mergedEvents.add(ev);
-                  effectiveMap.set(fullEffKey, {
-                    effectiveKey: fullEffKey,
-                    blinkPlacements: [...pref.placements, anchors],
-                    ticks: totalTicks,
-                    events: Array.from(mergedEvents),
-                    eventLog: [...pref.eventLog, ...res.eventLog.map((e) => ({ blink: blinkIdx + 1, ...e }))],
-                    hasOverlap: pref.hasOverlap || res.hasScrapOverlap,
-                  });
+            if (ok) {
+              for (let t = 0; t < numTargets; t++) {
+                if ((leafMask[targetCells[t]] & COV_ANY) !== 0) {
+                  ok = false;
+                  break;
                 }
               }
-            } else if (
-              computeMetrics &&
-              targets.length > 0 &&
-              res.filledTargets === targets.length - 1
-            ) {
-              nearMissCount += stateGroup.prefixes.length;
+              if (ok) naiveCoverCount++;
             }
           }
+
+          simOpts.coverMask = leafMask;
+          simOpts.hasScrapOverlap = hasOverlap;
+          if (!canHavePocket) {
+            simOpts.hasOpaquePocket = false;
+          } else {
+            let hasP = false;
+            if (hasOverlap) {
+              for (let ci = 0; ci < size; ci++) {
+                if ((leafMask[ci] & 7) === 6) {
+                  hasP = true;
+                  break;
+                }
+              }
+            }
+            simOpts.hasOpaquePocket = hasP;
+          }
+
+          const res = simulateBlink(level, baseArrows, null, simOpts);
+          if (res.status === 'OFF_BOARD') offBoardCount++;
+          else if (res.status === 'LOOP') loopCount++;
+
+          if (res.won) {
+            rawSolutions++;
+            if (!hasOverlap) foundNonOverlappingWin = true;
+            if (res.ticks < minTicks) minTicks = res.ticks;
+            if (res.ticks > maxTicks) maxTicks = res.ticks;
+
+            const effKey = hashCoverageMask(leafMask, size);
+            if ((earlyAbortOutsideKeys && !earlyAbortOutsideKeys.has(effKey)) || rawSolutions > earlyAbortMaxRaw) {
+              earlyDiverged = true;
+              return;
+            }
+            if (!effectiveMap.has(effKey)) {
+              const anchors = new Array(numScraps);
+              for (let s = 0; s < numScraps; s++) anchors[s] = anchorsPerScrap[s][chosenIdx[s]];
+              effectiveMap.set(effKey, {
+                effectiveKey: effKey,
+                blinkPlacements: [anchors],
+                ticks: res.ticks,
+                eventMask: res.eventMask,
+                events: eventMaskToArray(res.eventMask),
+                eventLog: null,
+                hasScrapOverlap: hasOverlap,
+              });
+            }
+          } else if (
+            computeMetrics &&
+            res.status === 'SETTLED' &&
+            res.ticks > 0 &&
+            numTargets > 0 &&
+            res.filledTargets === numTargets - 1
+          ) {
+            nearMissCount++;
+          }
+          return;
         }
 
-        if (!isLastBlink) {
-          frontier = nextFrontier;
+        const list = anchorsPerScrap[idx];
+        const cellLists = anchorCellsPerScrap[idx];
+        const prevSame = prevSameScrapIdx[idx];
+        const start = prevSame !== -1 ? chosenIdx[prevSame] : 0;
+        const parentMask = maskStack[idx];
+        const childMask = maskStack[idx + 1];
+        const parentOv = overlapStack[idx];
+        const kb = scrapKindBits[idx];
+
+        for (let aIdx = start; aIdx < list.length; aIdx++) {
+          const cells = cellLists[aIdx];
+          if (forbidOverlap) {
+            let conflict = false;
+            for (let k = 0; k < cells.length; k++) {
+              if (parentMask[cells[k]] & COV_ANY) {
+                conflict = true;
+                break;
+              }
+            }
+            if (conflict) continue;
+          }
+          childMask.set(parentMask);
+          let ov = parentOv;
+          for (let k = 0; k < cells.length; k++) {
+            const ci = cells[k];
+            const prev = childMask[ci];
+            if (prev & COV_ANY) ov = 1;
+            childMask[ci] = prev | COV_ANY | kb;
+          }
+          overlapStack[idx + 1] = ov;
+          chosenIdx[idx] = aIdx;
+          dfsSingle(idx + 1);
+          if (aborted || earlyDiverged || (stopOnFirst && rawSolutions > 0)) return;
         }
       }
+
+      dfsSingle(0);
+    } else if (hasLegalSpace) {
+      // Multi-blink breadth-first stage search with precomputed flat cover masks & integer event masks
+      const singleBlinkPlacements = [];
+      const singleMasksList = [];
+      const singleOverlapList = [];
+      const singlePocketList = [];
+      const maskStack = Array.from({ length: numScraps + 1 }, () => new Uint8Array(size));
+      const overlapStack = new Uint8Array(numScraps + 1);
+      const chosenIdx = new Int32Array(numScraps);
+      const maxSingleEnum = Number.isFinite(maxStates) ? Math.max(maxStates * 2, 100000) : Infinity;
+
+      function enumSingleBlink(idx) {
+        if (aborted) return;
+        if (idx === numScraps) {
+          if (singleBlinkPlacements.length >= maxSingleEnum) {
+            aborted = true;
+            abortReason = `placement space exceeds budget (${maxSingleEnum})`;
+            return;
+          }
+          const anchors = new Array(numScraps);
+          for (let i = 0; i < numScraps; i++) anchors[i] = anchorsPerScrap[i][chosenIdx[i]];
+          const leafMask = new Uint8Array(maskStack[numScraps]);
+          const ov = overlapStack[numScraps];
+          let hasP = 0;
+          if (canHavePocket && ov) {
+            for (let ci = 0; ci < size; ci++) {
+              if ((leafMask[ci] & 7) === 6) {
+                hasP = 1;
+                break;
+              }
+            }
+          }
+          singleBlinkPlacements.push(anchors);
+          singleMasksList.push(leafMask);
+          singleOverlapList.push(ov);
+          singlePocketList.push(hasP);
+          return;
+        }
+        const list = anchorsPerScrap[idx];
+        const cellLists = anchorCellsPerScrap[idx];
+        const prevSame = prevSameScrapIdx[idx];
+        const start = prevSame !== -1 ? chosenIdx[prevSame] : 0;
+        const parentMask = maskStack[idx];
+        const childMask = maskStack[idx + 1];
+        const parentOv = overlapStack[idx];
+        const kb = scrapKindBits[idx];
+
+        for (let aIdx = start; aIdx < list.length; aIdx++) {
+          const cells = cellLists[aIdx];
+          if (forbidOverlap) {
+            let conflict = false;
+            for (let k = 0; k < cells.length; k++) {
+              if (parentMask[cells[k]] & COV_ANY) {
+                conflict = true;
+                break;
+              }
+            }
+            if (conflict) continue;
+          }
+          childMask.set(parentMask);
+          let ov = parentOv;
+          for (let k = 0; k < cells.length; k++) {
+            const ci = cells[k];
+            const prev = childMask[ci];
+            if (prev & COV_ANY) ov = 1;
+            childMask[ci] = prev | COV_ANY | kb;
+          }
+          overlapStack[idx + 1] = ov;
+          chosenIdx[idx] = aIdx;
+          enumSingleBlink(idx + 1);
+          if (aborted) return;
+        }
+      }
+
+      enumSingleBlink(0);
+
+      if (!aborted) {
+        const P = singleBlinkPlacements.length;
+        const effHashes = new Array(P);
+        const getEffHash = (pIdx) => {
+          let h = effHashes[pIdx];
+          if (h === undefined) {
+            h = hashCoverageMask(singleMasksList[pIdx], size);
+            effHashes[pIdx] = h;
+          }
+          return h;
+        };
+
+        const baseArrows = (level.arrows || []).map((a) => ({ ...a }));
+        totalPlacements = Math.pow(P, numBlinks);
+
+        let frontier = new Map();
+        frontier.set(hashArrowState(baseArrows), {
+          arrows: baseArrows,
+          prefixes: [
+            {
+              placements: [],
+              effTuplePrefix: '',
+              ticks: 0,
+              eventMask: 0,
+              hasOverlap: false,
+            },
+          ],
+        });
+
+        const simOpts = {
+          compiled: comp,
+          coverMask: null,
+          hasScrapOverlap: false,
+          hasOpaquePocket: false,
+          recordFrames: false,
+          recordEventLog: false,
+          skipFinalArrows: false,
+          skipEventsArray: true,
+        };
+
+        for (let blinkIdx = 0; blinkIdx < numBlinks; blinkIdx++) {
+          if (aborted || earlyDiverged) break;
+          const isLastBlink = blinkIdx === numBlinks - 1;
+          simOpts.skipFinalArrows = isLastBlink;
+          const nextFrontier = isLastBlink ? null : new Map();
+          const remainingFactor = Math.pow(P, numBlinks - 1 - blinkIdx);
+
+          for (const stateGroup of frontier.values()) {
+            if (aborted || earlyDiverged || (stopOnFirst && rawSolutions > 0)) break;
+
+            for (let pIdx = 0; pIdx < P; pIdx++) {
+              if (aborted || earlyDiverged || (stopOnFirst && rawSolutions > 0)) break;
+              if (checkBudget()) break;
+              evaluatedStates++;
+
+              simOpts.coverMask = singleMasksList[pIdx];
+              simOpts.hasScrapOverlap = singleOverlapList[pIdx] !== 0;
+              simOpts.hasOpaquePocket = singlePocketList[pIdx] !== 0;
+
+              const res = simulateBlink(level, stateGroup.arrows, null, simOpts);
+
+              if (res.status === 'OFF_BOARD') {
+                offBoardCount += stateGroup.prefixes.length * remainingFactor;
+                continue;
+              }
+              if (res.status === 'LOOP') {
+                loopCount += stateGroup.prefixes.length * remainingFactor;
+                continue;
+              }
+
+              // Discard no-op (ticks === 0) runs
+              if (res.ticks === 0) continue;
+
+              const anchors = singleBlinkPlacements[pIdx];
+              const hasOv = singleOverlapList[pIdx] !== 0;
+
+              if (!isLastBlink) {
+                if (res.won) {
+                  fewerBlinkWins += stateGroup.prefixes.length;
+                }
+                const effHash = getEffHash(pIdx);
+                const nextStateKey = hashArrowState(res.finalArrows);
+                let bucket = nextFrontier.get(nextStateKey);
+                if (!bucket) {
+                  bucket = { arrows: res.finalArrows, prefixes: [] };
+                  nextFrontier.set(nextStateKey, bucket);
+                }
+
+                for (let pi = 0; pi < stateGroup.prefixes.length; pi++) {
+                  const pref = stateGroup.prefixes[pi];
+                  const nextTuple = pref.effTuplePrefix
+                    ? `${pref.effTuplePrefix}/${effHash}@${nextStateKey}`
+                    : `${effHash}@${nextStateKey}`;
+                  bucket.prefixes.push({
+                    placements: [...pref.placements, anchors],
+                    effTuplePrefix: nextTuple,
+                    ticks: pref.ticks + res.ticks,
+                    eventMask: pref.eventMask | res.eventMask,
+                    hasOverlap: pref.hasOverlap || hasOv,
+                  });
+                }
+              } else if (res.won) {
+                const effHash = getEffHash(pIdx);
+                for (let pi = 0; pi < stateGroup.prefixes.length; pi++) {
+                  const pref = stateGroup.prefixes[pi];
+                  rawSolutions++;
+                  const totalOv = pref.hasOverlap || hasOv;
+                  if (!totalOv) foundNonOverlappingWin = true;
+                  const totalTicks = pref.ticks + res.ticks;
+                  if (totalTicks < minTicks) minTicks = totalTicks;
+                  if (totalTicks > maxTicks) maxTicks = totalTicks;
+
+                  const fullEffKey = `${pref.effTuplePrefix}/${effHash}`;
+                  if (
+                    (earlyAbortOutsideKeys && !earlyAbortOutsideKeys.has(fullEffKey)) ||
+                    rawSolutions > earlyAbortMaxRaw
+                  ) {
+                    earlyDiverged = true;
+                    break;
+                  }
+                  if (!effectiveMap.has(fullEffKey)) {
+                    const mergedMask = pref.eventMask | res.eventMask;
+                    effectiveMap.set(fullEffKey, {
+                      effectiveKey: fullEffKey,
+                      blinkPlacements: [...pref.placements, anchors],
+                      ticks: totalTicks,
+                      eventMask: mergedMask,
+                      events: eventMaskToArray(mergedMask),
+                      eventLog: null,
+                      hasScrapOverlap: totalOv,
+                    });
+                  }
+                }
+              } else if (
+                computeMetrics &&
+                numTargets > 0 &&
+                res.filledTargets === numTargets - 1
+              ) {
+                nearMissCount += stateGroup.prefixes.length;
+              }
+            }
+          }
+
+          if (!isLastBlink) {
+            frontier = nextFrontier;
+          }
+        }
+      }
+    }
+  }
+
+  const effectiveSolutions = Array.from(effectiveMap.values());
+
+  // Populate detailed eventLog on winning representatives only when requested
+  if (includeEventLog && effectiveSolutions.length > 0) {
+    for (let i = 0; i < effectiveSolutions.length; i++) {
+      const sol = effectiveSolutions[i];
+      const simRes =
+        mode === 'switcheroo'
+          ? simulateLevel(level, { placedArrows: sol.placedArrows, recordFrames: false, compiled: comp })
+          : simulateLevel(level, { blinkPlacements: sol.blinkPlacements, recordFrames: false, compiled: comp });
+      sol.eventLog = simRes.eventLog;
     }
   }
 
@@ -667,8 +949,10 @@ export function runSearch(
     evaluatedStates,
     rawSolutions,
     fewerBlinkWins,
+    foundNonOverlappingWin,
+    earlyDiverged,
     uniqueEffectiveSolutions: effectiveMap.size,
-    effectiveSolutions: Array.from(effectiveMap.values()),
+    effectiveSolutions,
     minTicks: rawSolutions > 0 ? minTicks : 0,
     maxTicks: rawSolutions > 0 ? maxTicks : 0,
     naiveCoverCount,
@@ -712,11 +996,13 @@ export function auditInternalEdgeWalls(
       forbidOverlap: false,
       stopOnFirst: false,
       computeMetrics: false,
+      includeEventLog: false,
       maxStates,
       maxMs,
     });
 
-  const baseKeys = base.effectiveSolutions.map((s) => s.effectiveKey).sort().join('||');
+  const baseKeySet = new Set(base.effectiveSolutions.map((s) => s.effectiveKey));
+  const baseKeys = Array.from(baseKeySet).sort().join('||');
   const redundantInternalEdgeWalls = [];
   const loadBearingInternalEdgeWalls = [];
 
@@ -730,9 +1016,16 @@ export function auditInternalEdgeWalls(
       forbidOverlap: false,
       stopOnFirst: false,
       computeMetrics: false,
+      includeEventLog: false,
+      earlyAbortOutsideKeys: baseKeySet,
+      earlyAbortMaxRaw: base.rawSolutions,
       maxStates,
       maxMs,
     });
+    if (subRes.earlyDiverged) {
+      loadBearingInternalEdgeWalls.push(ew);
+      continue;
+    }
     if (subRes.aborted) continue;
     const subKeys = subRes.effectiveSolutions.map((s) => s.effectiveKey).sort().join('||');
     if (
@@ -802,27 +1095,24 @@ export function solveLevel(level, { maxStates = Infinity, maxMs = Infinity } = {
   const numBlinks = level.blinks || 1;
   const edgeValidation = validateEdgeWalls(level);
   const perimeterSealed = isPerimeterSealed(level);
+  const comp = compileLevel(level);
 
   const base = runSearch(level, {
     forbidOverlap: false,
     stopOnFirst: false,
     computeMetrics: true,
+    includeEventLog: false,
+    compiled: comp,
     maxStates,
     maxMs,
   });
 
-  // 1. Ablation: OVERLAP_REQUIRED (standard mode only, >= 2 scraps; forbids overlap in EVERY blink)
+  // 1. Ablation: OVERLAP_REQUIRED (standard mode only, >= 2 scraps)
+  // Exact O(1) derivation from exhaustive base pass: forbidding overlap searches a strict subset
+  // of base's placements, so requiresOverlap holds iff base found >= 1 win and zero non-overlapping wins.
   let requiresOverlap = false;
   if (!base.aborted && mode === 'standard' && base.rawSolutions > 0 && (level.scraps || []).length >= 2) {
-    const noOverlap = runSearch(level, {
-      forbidOverlap: true,
-      stopOnFirst: true,
-      maxStates,
-      maxMs,
-    });
-    if (!noOverlap.aborted) {
-      requiresOverlap = noOverlap.rawSolutions === 0;
-    }
+    requiresOverlap = !base.foundNonOverlappingWin;
   }
 
   // 2. Ablation: MULTI_BLINK_REQUIRED (blinks > 1, wins >= 1, and 0 wins in fewer blinks)
@@ -849,6 +1139,7 @@ export function solveLevel(level, { maxStates = Infinity, maxMs = Infinity } = {
         const subRes = runSearch(subLevel, {
           forbidOverlap: false,
           stopOnFirst: true,
+          includeEventLog: false,
           maxStates,
           maxMs,
         });
@@ -866,6 +1157,7 @@ export function solveLevel(level, { maxStates = Infinity, maxMs = Infinity } = {
         const subRes = runSearch(subLevel, {
           forbidOverlap: false,
           stopOnFirst: true,
+          includeEventLog: false,
           maxStates,
           maxMs,
         });
@@ -882,18 +1174,19 @@ export function solveLevel(level, { maxStates = Infinity, maxMs = Infinity } = {
       ? auditInternalEdgeWalls(level, { baseResult: base, maxStates, maxMs })
       : { internalCount: 0, redundantInternalEdgeWalls: [], loadBearingInternalEdgeWalls: [] };
 
-  // 4. Enrich effective solutions with full tick traces & solver ablation events
+  // 4. Enrich effective solutions with full tick traces, eventLog & solver ablation events
   const enrichedSolutions = base.effectiveSolutions.map((sol) => {
     const simRes =
       mode === 'switcheroo'
-        ? simulateLevel(level, { placedArrows: sol.placedArrows, recordFrames: true })
-        : simulateLevel(level, { blinkPlacements: sol.blinkPlacements, recordFrames: true });
+        ? simulateLevel(level, { placedArrows: sol.placedArrows, recordFrames: true, compiled: comp })
+        : simulateLevel(level, { blinkPlacements: sol.blinkPlacements, recordFrames: true, compiled: comp });
     const events = new Set(sol.events);
     if (requiresOverlap) events.add('OVERLAP_REQUIRED');
     if (requiresMultiBlink) events.add('MULTI_BLINK_REQUIRED');
     return {
       ...sol,
       events: Array.from(events),
+      eventLog: simRes.eventLog,
       placementText: formatPlacement(level, sol),
       traceText: formatTickTrace(simRes),
       frames: simRes.blinkResults.flatMap((b) => b.frames || []),

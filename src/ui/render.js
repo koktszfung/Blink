@@ -1,12 +1,18 @@
 /**
- * BLINK— SVG Rendering Helpers
- * - Arbitrary polyomino / peephole outline tracer for crisp cardstock & acetate scraps
+ * BLINK— Shared SVG Rendering Helpers
+ * - Cached polyomino / peephole outline tracer for crisp cardstock & acetate scraps
  * - Human-facing scrap naming (zero raw JSON dev IDs)
  * - Brass corner tacks for Switcheroo pinned scraps
- * - Unambiguous filled-triangle heading + bold full-opacity CW/CCW turn-hook arrows (no tail dot)
+ * - Unambiguous filled-triangle heading + bold full-opacity CW/CCW turn-hook arrows
+ * - Multi-instance-safe board layers (grid, walls, targets, edge walls, overlap, ghost, footprint, FX)
  */
 
-import { isPerimeterEdgeWall, isPerimeterSealed, isValidEdgeWall } from '../engine.js?v=17';
+import {
+  isOpaquePocket,
+  isPerimeterEdgeWall,
+  isPerimeterSealed,
+  isValidEdgeWall,
+} from '../engine.js?v=18';
 
 export const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -24,6 +30,8 @@ export const DIR_DEG = {
 };
 
 let dartMaskCounter = 0;
+const shapePathCache = new WeakMap();
+const shapeBoundsCache = new WeakMap();
 
 export function svgEl(tag, attrs = {}, parent = null) {
   const node = document.createElementNS(SVG_NS, tag);
@@ -36,13 +44,19 @@ export function svgEl(tag, attrs = {}, parent = null) {
  * Compute bounding box { rows, cols } of a scrap shape [[dr, dc], ...].
  */
 export function scrapBounds(shape) {
+  if (shape && typeof shape === 'object') {
+    const cached = shapeBoundsCache.get(shape);
+    if (cached) return cached;
+  }
   let maxR = 0;
   let maxC = 0;
   for (const [r, c] of shape) {
     if (r > maxR) maxR = r;
     if (c > maxC) maxC = c;
   }
-  return { rows: maxR + 1, cols: maxC + 1 };
+  const res = { rows: maxR + 1, cols: maxC + 1 };
+  if (shape && typeof shape === 'object') shapeBoundsCache.set(shape, res);
+  return res;
 }
 
 /**
@@ -107,6 +121,10 @@ export function humanScrapLabel(scrap) {
  * T-shapes, rectangles, and peepholes with inner cutouts) as an evenodd SVG path.
  */
 export function shapeToSvgPath(shape) {
+  if (shape && typeof shape === 'object') {
+    const cached = shapePathCache.get(shape);
+    if (cached !== undefined) return cached;
+  }
   const cellSet = new Set(shape.map(([r, c]) => `${r},${c}`));
   const edges = new Map(); // "x,y" -> Array<[nx, ny]>
 
@@ -148,7 +166,9 @@ export function shapeToSvgPath(shape) {
     }
   }
 
-  return parts.join(' ');
+  const d = parts.join(' ');
+  if (shape && typeof shape === 'object') shapePathCache.set(shape, d);
+  return d;
 }
 
 /**
@@ -181,11 +201,8 @@ export function createScrapSVG(
   const clip = svgEl('clipPath', { id: clipId }, defs);
   svgEl('path', { d, 'clip-rule': 'evenodd' }, clip);
 
-  // Clipped group guarantees 0.0px outward stroke overhang on outer & inner Keyhole edges
   const g = svgEl('g', { 'clip-path': `url(#${clipId})` }, svg);
 
-  // Desired visible inset outline width in px; doubled because half is clipped outside the boundary.
-  // Kept deliberately thinner/softer than fixed edge walls so movable scraps never mimic barriers.
   const isMini = cellPx <= 24;
   const insetPx = vellum ? 1.2 : isMini ? 1.1 : 1.35;
   const doubledStroke = String((insetPx * 2) / cellPx);
@@ -217,18 +234,7 @@ export function createScrapSVG(
         pat
       );
 
-      // Cardstock hatched interior
-      svgEl(
-        'path',
-        {
-          d,
-          'fill-rule': 'evenodd',
-          fill: `url(#card_${uid})`,
-        },
-        g
-      );
-
-      // Softer warm-umber cut edge: cleanly outranks grid hairlines without competing with dark edge walls
+      svgEl('path', { d, 'fill-rule': 'evenodd', fill: `url(#card_${uid})` }, g);
       svgEl(
         'path',
         {
@@ -242,15 +248,7 @@ export function createScrapSVG(
         g
       );
     } else {
-      svgEl(
-        'path',
-        {
-          d,
-          'fill-rule': 'evenodd',
-          fill: 'rgba(36, 33, 30, 0.11)',
-        },
-        g
-      );
+      svgEl('path', { d, 'fill-rule': 'evenodd', fill: 'rgba(36, 33, 30, 0.11)' }, g);
       svgEl(
         'path',
         {
@@ -266,7 +264,6 @@ export function createScrapSVG(
       );
     }
   } else {
-    // Translucent Red or Blue acetate gel
     const isRed = scrap.kind === 'red';
     const fill = vellum
       ? isRed
@@ -283,17 +280,7 @@ export function createScrapSVG(
         ? 'rgba(35, 78, 122, 0.48)'
         : 'rgba(35, 78, 122, 0.74)';
 
-    svgEl(
-      'path',
-      {
-        d,
-        'fill-rule': 'evenodd',
-        fill,
-      },
-      g
-    );
-
-    // Firm continuous inset perimeter outline outranking grid hairlines
+    svgEl('path', { d, 'fill-rule': 'evenodd', fill }, g);
     svgEl(
       'path',
       {
@@ -327,7 +314,6 @@ export function createScrapSVG(
     }
   }
 
-  // Brass corner tacks for pinned Switcheroo scraps
   if (pinned) {
     const first = scrap.shape[0];
     const last = scrap.shape[scrap.shape.length - 1];
@@ -357,9 +343,6 @@ export function createScrapSVG(
 
 /**
  * Stencil Dart (Carved 90°) (`dart-knockout-l`) in viewBox="0 0 100 100".
- * Default heading: RIGHT (0°).
- * - CW: turns DOWN (+Y).
- * - CCW: mirrored vertically via translate(0 100) scale(1 -1), so facing RIGHT turns UP (-Y).
  * Every rendered arrow receives a unique SVG mask ID to prevent cross-arrow mask collisions.
  */
 export function arrowGlyphMarkup(color = 'black', turn = 'CW') {
@@ -382,9 +365,7 @@ export function arrowGlyphMarkup(color = 'black', turn = 'CW') {
 
 /**
  * Render static thin edge walls into a dedicated SVG layer above scrap fills & grid hairlines.
- * Drawn once per level load (zero pointermove cost), seated on exact inner-grid coordinates 0..cols, 0..rows.
- * - Uses stroke-linecap: square & vector-effect: non-scaling-stroke so T-junctions miter seamlessly.
- * - When the outer perimeter is fully sealed (Clockwork Box), renders a bolder continuous outer frame.
+ * Drawn once per level load (zero pointermove cost).
  */
 export function renderEdgeWallsSVG(level, svgNode) {
   svgNode.innerHTML = '';
@@ -400,7 +381,6 @@ export function renderEdgeWallsSVG(level, svgNode) {
   const coreGroup = svgEl('g', { class: 'edge-walls-core' }, svgNode);
 
   if (sealed) {
-    // Paper separation halo behind the continuous sealed frame
     svgEl(
       'rect',
       {
@@ -416,7 +396,6 @@ export function renderEdgeWallsSVG(level, svgNode) {
       },
       haloGroup
     );
-    // Bold solid Clockwork Box outer casing
     svgEl(
       'rect',
       {
@@ -432,7 +411,6 @@ export function renderEdgeWallsSVG(level, svgNode) {
       },
       frameGroup
     );
-    // Crisp inset archival double-rail groove so sealed frames are unmistakable vs internal walls & scrap edges
     svgEl(
       'rect',
       {
@@ -461,7 +439,6 @@ export function renderEdgeWallsSVG(level, svgNode) {
     const x2 = orient === 'H' ? c + 1 : c;
     const y2 = orient === 'H' ? r : r + 1;
 
-    // High-contrast archival paper halo cuts cleanly through scraps, acetate gels, and plum overlap pockets
     svgEl(
       'line',
       {
@@ -476,8 +453,6 @@ export function renderEdgeWallsSVG(level, svgNode) {
       },
       haloGroup
     );
-
-    // Heavy solid-ink architectural barrier beam
     svgEl(
       'line',
       {
@@ -492,8 +467,6 @@ export function renderEdgeWallsSVG(level, svgNode) {
       },
       inkGroup
     );
-
-    // Subtle machined hairline core gives fixed barriers physical depth distinct from flat scrap strokes
     svgEl(
       'line',
       {
@@ -511,4 +484,419 @@ export function renderEdgeWallsSVG(level, svgNode) {
   }
 
   return { hasEdgeWalls: true, sealed };
+}
+
+/**
+ * Render static board layers (grid lines, walls, target rings, edge walls) once per level load.
+ */
+export function renderBaseGridSVG(lvl, layers, boardFrame) {
+  const { rows, cols } = lvl;
+  const vb = `0 0 ${cols} ${rows}`;
+  boardFrame.style.setProperty('--board-cols', String(cols));
+  boardFrame.style.setProperty('--board-rows', String(rows));
+  boardFrame.style.aspectRatio = `${cols} / ${rows}`;
+
+  layers.svgBase.setAttribute('viewBox', vb);
+  layers.svgTrails.setAttribute('viewBox', vb);
+  layers.svgOverlap.setAttribute('viewBox', vb);
+  layers.svgScrapGrid.setAttribute('viewBox', vb);
+  layers.svgGhostOverlay.setAttribute('viewBox', vb);
+  layers.svgEdgeWalls.setAttribute('viewBox', vb);
+  layers.svgFootprint.setAttribute('viewBox', vb);
+  layers.svgFx.setAttribute('viewBox', vb);
+  layers.svgBase.innerHTML = '';
+
+  for (let r = 1; r < rows; r++) {
+    svgEl('line', { x1: 0, y1: r, x2: cols, y2: r, stroke: '#C4B8A5', 'stroke-width': 0.024 }, layers.svgBase);
+  }
+  for (let c = 1; c < cols; c++) {
+    svgEl('line', { x1: c, y1: 0, x2: c, y2: rows, stroke: '#C4B8A5', 'stroke-width': 0.024 }, layers.svgBase);
+  }
+
+  for (const [wr, wc] of lvl.walls || []) {
+    svgEl(
+      'rect',
+      { x: wc + 0.06, y: wr + 0.06, width: 0.88, height: 0.88, rx: 0.05, fill: '#201D1A' },
+      layers.svgBase
+    );
+  }
+
+  for (const [tr, tc] of lvl.targets || []) {
+    svgEl(
+      'circle',
+      { cx: tc + 0.5, cy: tr + 0.5, r: 0.34, fill: 'none', stroke: '#24211E', 'stroke-width': 0.052, opacity: 0.62 },
+      layers.svgBase
+    );
+    svgEl(
+      'circle',
+      {
+        cx: tc + 0.5,
+        cy: tr + 0.5,
+        r: 0.24,
+        fill: 'none',
+        stroke: '#24211E',
+        'stroke-width': 0.024,
+        'stroke-dasharray': '0.08 0.07',
+        opacity: 0.48,
+      },
+      layers.svgBase
+    );
+  }
+
+  const { hasEdgeWalls, sealed } = renderEdgeWallsSVG(lvl, layers.svgEdgeWalls);
+  boardFrame.classList.toggle('has-edge-walls', hasEdgeWalls);
+  boardFrame.classList.toggle('is-sealed-box', sealed);
+}
+
+/**
+ * Render subtle grid hairlines above placed scraps.
+ */
+export function renderScrapGridSVG(lvl, grid, svgNode, vellum) {
+  svgNode.innerHTML = '';
+  if (vellum) return;
+
+  const { rows, cols } = lvl;
+  for (let r = 1; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      if (grid[r - 1][c].scrapCount > 0 && grid[r][c].scrapCount > 0) {
+        const isDark = isOpaquePocket(grid[r - 1][c]) && isOpaquePocket(grid[r][c]);
+        svgEl(
+          'line',
+          {
+            x1: c,
+            y1: r,
+            x2: c + 1,
+            y2: r,
+            stroke: isDark ? 'rgba(252, 248, 240, 0.2)' : 'rgba(36, 33, 30, 0.12)',
+            'stroke-width': 0.016,
+          },
+          svgNode
+        );
+      }
+    }
+  }
+  for (let r = 0; r < rows; r++) {
+    for (let c = 1; c < cols; c++) {
+      if (grid[r][c - 1].scrapCount > 0 && grid[r][c].scrapCount > 0) {
+        const isDark = isOpaquePocket(grid[r][c - 1]) && isOpaquePocket(grid[r][c]);
+        svgEl(
+          'line',
+          {
+            x1: c,
+            y1: r,
+            x2: c,
+            y2: r + 1,
+            stroke: isDark ? 'rgba(252, 248, 240, 0.2)' : 'rgba(36, 33, 30, 0.12)',
+            'stroke-width': 0.016,
+          },
+          svgNode
+        );
+      }
+    }
+  }
+  for (let r = 1; r < rows; r++) {
+    for (let c = 1; c < cols; c++) {
+      if (
+        grid[r - 1][c - 1].scrapCount > 0 &&
+        grid[r - 1][c].scrapCount > 0 &&
+        grid[r][c - 1].scrapCount > 0 &&
+        grid[r][c].scrapCount > 0
+      ) {
+        svgEl('circle', { cx: c, cy: r, r: 0.022, fill: 'rgba(36, 33, 30, 0.18)' }, svgNode);
+      }
+    }
+  }
+}
+
+/**
+ * Render ghosted overlays above scraps for covered walls & covered targets.
+ * Uses per-instance pattern IDs (`uid`) so multiple mounted boards never collide.
+ */
+export function renderGhostOverlaySVG(lvl, grid, svgNode, vellum, uid = 'main') {
+  svgNode.innerHTML = '';
+  if (vellum) return;
+
+  const coveredWalls = (lvl.walls || []).filter(([wr, wc]) => grid[wr]?.[wc]?.scrapCount > 0);
+  if (coveredWalls.length > 0) {
+    const patId = `ghostWallHatch_${uid}`;
+    const defs = svgEl('defs', {}, svgNode);
+    const pat = svgEl(
+      'pattern',
+      {
+        id: patId,
+        width: '0.2',
+        height: '0.2',
+        patternUnits: 'userSpaceOnUse',
+        patternTransform: 'rotate(45)',
+      },
+      defs
+    );
+    svgEl('line', { x1: 0, y1: 0, x2: 0, y2: 0.2, stroke: 'rgba(252, 248, 240, 0.26)', 'stroke-width': 0.045 }, pat);
+
+    for (const [wr, wc] of coveredWalls) {
+      const isPlum = isOpaquePocket(grid[wr][wc]);
+      svgEl(
+        'rect',
+        {
+          x: wc + 0.06,
+          y: wr + 0.06,
+          width: 0.88,
+          height: 0.88,
+          rx: 0.05,
+          fill: isPlum ? 'rgba(24, 20, 18, 0.44)' : 'rgba(36, 33, 30, 0.36)',
+          stroke: isPlum ? 'rgba(252, 248, 240, 0.5)' : 'rgba(36, 33, 30, 0.52)',
+          'stroke-width': 0.036,
+        },
+        svgNode
+      );
+      svgEl(
+        'rect',
+        {
+          x: wc + 0.14,
+          y: wr + 0.14,
+          width: 0.72,
+          height: 0.72,
+          rx: 0.03,
+          fill: `url(#${patId})`,
+          stroke: isPlum ? 'rgba(252, 248, 240, 0.28)' : 'rgba(36, 33, 30, 0.26)',
+          'stroke-width': 0.022,
+        },
+        svgNode
+      );
+    }
+  }
+
+  for (const [tr, tc] of lvl.targets || []) {
+    const cell = grid[tr]?.[tc];
+    if (!cell) continue;
+    const isPlum = isOpaquePocket(cell);
+    if (!cell.hasOpaque && !isPlum) continue;
+
+    const stroke = isPlum ? '#FCF8F0' : '#24211E';
+    svgEl(
+      'circle',
+      {
+        cx: tc + 0.5,
+        cy: tr + 0.5,
+        r: 0.34,
+        fill: 'none',
+        stroke,
+        'stroke-width': 0.048,
+        'stroke-dasharray': '0.12 0.08',
+        opacity: isPlum ? 0.5 : 0.36,
+      },
+      svgNode
+    );
+    svgEl(
+      'circle',
+      {
+        cx: tc + 0.5,
+        cy: tr + 0.5,
+        r: 0.24,
+        fill: 'none',
+        stroke,
+        'stroke-width': 0.024,
+        opacity: isPlum ? 0.38 : 0.28,
+      },
+      svgNode
+    );
+  }
+}
+
+/**
+ * Render opaque-pocket overlap tint, scrap grid hairlines, and covered wall/target ghosts.
+ */
+export function renderOverlapLayerSVG(lvl, grid, layers, vellum, uid = 'main') {
+  layers.svgOverlap.innerHTML = '';
+  for (let r = 0; r < lvl.rows; r++) {
+    for (let c = 0; c < lvl.cols; c++) {
+      if (isOpaquePocket(grid[r][c])) {
+        svgEl(
+          'rect',
+          {
+            x: c,
+            y: r,
+            width: 1,
+            height: 1,
+            fill: vellum ? 'rgba(43, 30, 56, 0.14)' : 'rgba(43, 30, 56, 0.34)',
+          },
+          layers.svgOverlap
+        );
+      }
+    }
+  }
+  renderScrapGridSVG(lvl, grid, layers.svgScrapGrid, vellum);
+  renderGhostOverlaySVG(lvl, grid, layers.svgGhostOverlay, vellum, uid);
+}
+
+/**
+ * Update or build reusable scrap drag footprint inside `svgFootprint` (zero rebuild across cells).
+ * Returns the updated activeFootprint handle.
+ */
+export function updateScrapFootprintSVG(svgFootprint, activeFootprint, def, sr, sc, valid, uid = 'main') {
+  if (sr === null || sc === null) {
+    if (activeFootprint?.kind === 'scrap' && activeFootprint.g) {
+      activeFootprint.g.style.display = 'none';
+      return activeFootprint;
+    }
+    svgFootprint.innerHTML = '';
+    return null;
+  }
+
+  const stroke = valid
+    ? def.kind === 'red'
+      ? '#9E2F24'
+      : def.kind === 'blue'
+        ? '#234E7A'
+        : '#4E463D'
+    : '#B85A3A';
+  const fill = valid ? 'rgba(36, 33, 30, 0.04)' : 'rgba(184, 90, 58, 0.16)';
+
+  if (activeFootprint && activeFootprint.kind === 'scrap' && activeFootprint.def === def) {
+    const tr = `translate(${sc}, ${sr})`;
+    activeFootprint.clipPathEl.setAttribute('transform', tr);
+    activeFootprint.strokePathEl.setAttribute('transform', tr);
+    activeFootprint.strokePathEl.setAttribute('fill', fill);
+    activeFootprint.strokePathEl.setAttribute('stroke', stroke);
+    activeFootprint.g.style.display = '';
+    return activeFootprint;
+  }
+
+  svgFootprint.innerHTML = '';
+  const clipId = `fpClip_${uid}`;
+  const d = shapeToSvgPath(def.shape);
+  const tr = `translate(${sc}, ${sr})`;
+  const defs = svgEl('defs', {}, svgFootprint);
+  const clip = svgEl('clipPath', { id: clipId }, defs);
+  const clipPathEl = svgEl('path', { d, transform: tr, 'clip-rule': 'evenodd' }, clip);
+  const g = svgEl('g', { 'clip-path': `url(#${clipId})` }, svgFootprint);
+  const strokePathEl = svgEl(
+    'path',
+    {
+      d,
+      transform: tr,
+      'fill-rule': 'evenodd',
+      fill,
+      stroke,
+      'stroke-width': 0.09,
+      'stroke-dasharray': '0.16 0.1',
+      'stroke-linejoin': 'miter',
+    },
+    g
+  );
+  return { kind: 'scrap', def, g, clipPathEl, strokePathEl };
+}
+
+/**
+ * Update or build reusable arrow drag footprint inside `svgFootprint`.
+ */
+export function updateArrowFootprintSVG(svgFootprint, activeFootprint, r, c, valid) {
+  if (r === null || c === null) {
+    if (activeFootprint?.kind === 'arrow') {
+      activeFootprint.validEl.style.display = 'none';
+      activeFootprint.invalidEl.style.display = 'none';
+      return activeFootprint;
+    }
+    svgFootprint.innerHTML = '';
+    return null;
+  }
+
+  let fp = activeFootprint;
+  if (!fp || fp.kind !== 'arrow') {
+    svgFootprint.innerHTML = '';
+    const validEl = svgEl(
+      'rect',
+      {
+        x: 0.08,
+        y: 0.08,
+        width: 0.84,
+        height: 0.84,
+        rx: 0.08,
+        fill: 'rgba(46, 111, 78, 0.12)',
+        stroke: '#2E6F4E',
+        'stroke-width': 0.055,
+        'stroke-dasharray': '0.14 0.1',
+      },
+      svgFootprint
+    );
+    const invalidEl = svgEl('g', {}, svgFootprint);
+    svgEl(
+      'circle',
+      { cx: 0.5, cy: 0.5, r: 0.36, fill: 'rgba(184, 90, 58, 0.14)', stroke: '#B85A3A', 'stroke-width': 0.055 },
+      invalidEl
+    );
+    svgEl(
+      'line',
+      { x1: 0.27, y1: 0.73, x2: 0.73, y2: 0.27, stroke: '#B85A3A', 'stroke-width': 0.05, 'stroke-linecap': 'round' },
+      invalidEl
+    );
+    fp = { kind: 'arrow', validEl, invalidEl };
+  }
+
+  const tr = `translate(${c}, ${r})`;
+  if (valid) {
+    fp.validEl.setAttribute('transform', tr);
+    fp.validEl.style.display = '';
+    fp.invalidEl.style.display = 'none';
+  } else {
+    fp.invalidEl.setAttribute('transform', tr);
+    fp.invalidEl.style.display = '';
+    fp.validEl.style.display = 'none';
+  }
+  return fp;
+}
+
+// =====================================================================
+// SHARED FX SVG HELPERS
+// =====================================================================
+export function addTrailSVG(svgTrails, r1, c1, r2, c2, color) {
+  return svgEl(
+    'line',
+    {
+      x1: c1 + 0.5,
+      y1: r1 + 0.5,
+      x2: c2 + 0.5,
+      y2: r2 + 0.5,
+      stroke: INK_HEX[color] || INK_HEX.black,
+      class: 'trail-line',
+    },
+    svgTrails
+  );
+}
+
+export function emitBumpSVG(svgFx, r, c) {
+  const ring = svgEl('circle', { cx: c + 0.5, cy: r + 0.5, r: 0.34, class: 'bump-ripple' }, svgFx);
+  setTimeout(() => ring.remove(), 460);
+}
+
+export function emitClashMarkSVG(svgFx, r, c) {
+  const g = svgEl('g', {}, svgFx);
+  const cx = c + 0.5;
+  const cy = r + 0.5;
+  const s = 0.16;
+  svgEl('line', { x1: cx - s, y1: cy - s, x2: cx + s, y2: cy + s, stroke: '#B85A3A', 'stroke-width': 0.065, 'stroke-linecap': 'round' }, g);
+  svgEl('line', { x1: cx + s, y1: cy - s, x2: cx - s, y2: cy + s, stroke: '#B85A3A', 'stroke-width': 0.065, 'stroke-linecap': 'round' }, g);
+  return g;
+}
+
+export function emitFreezeRingSVG(svgFx, r, c) {
+  const ring = svgEl('circle', { cx: c + 0.5, cy: r + 0.5, r: 0.36, class: 'freeze-ring' }, svgFx);
+  setTimeout(() => ring.remove(), 440);
+}
+
+export function emitInvalidDropCueSVG(svgFx, r, c) {
+  const g = svgEl('g', { class: 'invalid-drop-cue' }, svgFx);
+  const cx = c + 0.5;
+  const cy = r + 0.5;
+  svgEl(
+    'circle',
+    { cx, cy, r: 0.34, fill: 'rgba(184, 90, 58, 0.14)', stroke: '#B85A3A', 'stroke-width': 0.06 },
+    g
+  );
+  svgEl(
+    'line',
+    { x1: cx - 0.22, y1: cy + 0.22, x2: cx + 0.22, y2: cy - 0.22, stroke: '#B85A3A', 'stroke-width': 0.055, 'stroke-linecap': 'round' },
+    g
+  );
+  setTimeout(() => g.remove(), 380);
 }
