@@ -3,7 +3,7 @@
  * Imports solver logic strictly from ../solver_core.js (single source of truth).
  */
 
-import { evaluateAudit, solveLevel } from '../solver_core.js?v=17';
+import { evaluateAudit, solveLevel } from '../solver_core.js?v=18';
 
 const DEFAULT_MAX_STATES = 250000;
 const DEFAULT_MAX_MS = 5000;
