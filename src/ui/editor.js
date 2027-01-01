@@ -12,12 +12,12 @@ import {
   isPerimeterSealed,
   isValidEdgeWall,
   isValidScrapPlacement,
-} from '../engine.js?v=18';
+} from '../engine.js?v=22';
 import {
   evaluateAudit as mainEvaluateAudit,
   solveLevel as mainSolveLevel,
   validateEdgeWalls,
-} from '../solver_core.js?v=18';
+} from '../solver_core.js?v=22';
 import {
   DIR_DEG,
   INK_HEX,
@@ -26,11 +26,12 @@ import {
   humanScrapLabel,
   scrapBounds,
   svgEl,
-} from './render.js?v=18';
+} from './render.js?v=22';
 
 const ALL_REQUIRED_EVENTS = [...RUNTIME_EVENTS, 'OVERLAP_REQUIRED', 'MULTI_BLINK_REQUIRED'];
 const ROLES = ['lesson', 'exercise', 'exam', 'surprise'];
 const ARROW_COLORS = ['black', 'red', 'blue'];
+const ARROW_POLARITIES = ['dark', 'light'];
 const ARROW_DIRS = ['U', 'R', 'D', 'L'];
 const DIR_ARROWS = { U: '↑', R: '→', D: '↓', L: '←' };
 const ARROW_TURNS = ['CW', 'CCW'];
@@ -198,6 +199,7 @@ function normalizeDraft(raw) {
           dir: ARROW_DIRS.includes(a.dir) ? a.dir : 'R',
           turn: a.turn === 'CCW' ? 'CCW' : 'CW',
           color: ARROW_COLORS.includes(a.color) ? a.color : 'black',
+          polarity: a.polarity === 'light' ? 'light' : 'dark',
         }))
         .filter((a) => a.r >= 0 && a.r < rows && a.c >= 0 && a.c < cols)
     : [];
@@ -210,6 +212,7 @@ function normalizeDraft(raw) {
           dir: ARROW_DIRS.includes(a.dir) ? a.dir : 'R',
           turn: a.turn === 'CCW' ? 'CCW' : 'CW',
           color: ARROW_COLORS.includes(a.color) ? a.color : 'black',
+          polarity: a.polarity === 'light' ? 'light' : 'dark',
         }))
     : [];
 
@@ -279,14 +282,18 @@ function toCleanLevelJson(draft) {
   clean.targets = draft.targets.map(([r, c]) => [r, c]);
 
   if (draft.mode === 'standard') {
-    clean.arrows = draft.arrows.map((a) => ({
-      id: a.id,
-      r: a.r,
-      c: a.c,
-      dir: a.dir,
-      turn: a.turn,
-      color: a.color,
-    }));
+    clean.arrows = draft.arrows.map((a) => {
+      const out = {
+        id: a.id,
+        r: a.r,
+        c: a.c,
+        dir: a.dir,
+        turn: a.turn,
+        color: a.color,
+      };
+      if (a.polarity === 'light') out.polarity = 'light';
+      return out;
+    });
   }
 
   clean.scraps = draft.scraps.map((s) => {
@@ -302,12 +309,16 @@ function toCleanLevelJson(draft) {
   });
 
   if (draft.mode === 'switcheroo') {
-    clean.trayArrows = draft.trayArrows.map((a) => ({
-      id: a.id,
-      dir: a.dir,
-      turn: a.turn,
-      color: a.color,
-    }));
+    clean.trayArrows = draft.trayArrows.map((a) => {
+      const out = {
+        id: a.id,
+        dir: a.dir,
+        turn: a.turn,
+        color: a.color,
+      };
+      if (a.polarity === 'light') out.polarity = 'light';
+      return out;
+    });
   }
 
   clean.intent = draft.intent;
@@ -428,7 +439,7 @@ class SolverRunner {
     if (this.workerBroken || typeof Worker === 'undefined') return null;
     if (this.worker) return this.worker;
     try {
-      const w = new Worker(new URL('./solver_worker.js?v=18', import.meta.url), { type: 'module' });
+      const w = new Worker(new URL('./solver_worker.js?v=22', import.meta.url), { type: 'module' });
       w.addEventListener('message', (e) => {
         const msg = e.data || {};
         if (!this.pending || msg.jobId !== this.pending.jobId) return;
@@ -512,9 +523,10 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
   const swarmCandidates = [];
   const seenCandIds = new Set();
   for (const src of [
-    { url: './src/levels/expansion_prototypes.json?v=18', group: 'proto' },
-    { url: './src/levels/swarm_candidates_ch6.json?v=18', group: 'swarm' },
-    { url: './src/levels/swarm_candidates.json?v=18', group: 'swarm' },
+    { url: './src/levels/light_prototypes.json?v=22', group: 'proto' },
+    { url: './src/levels/expansion_prototypes.json?v=22', group: 'proto' },
+    { url: './src/levels/swarm_candidates_ch6.json?v=22', group: 'swarm' },
+    { url: './src/levels/swarm_candidates.json?v=22', group: 'swarm' },
   ]) {
     try {
       const resp = await fetch(src.url, { cache: 'no-cache' });
@@ -549,7 +561,7 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
 
     // Paint tools
     paintTool: 'wall', // 'wall' | 'edge' | 'target' | 'arrow' | 'pin' | 'erase'
-    arrowBrush: { color: 'black', dir: 'R', turn: 'CW' },
+    arrowBrush: { color: 'black', polarity: 'dark', dir: 'R', turn: 'CW' },
     pinScrapIdx: 0,
     hoverCell: null,
     hoverEdge: null,
@@ -563,7 +575,7 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
     editingScrapIdx: null,
 
     // Tray arrow builder (switcheroo)
-    trayArrowBrush: { color: 'black', dir: 'R', turn: 'CW' },
+    trayArrowBrush: { color: 'black', polarity: 'dark', dir: 'R', turn: 'CW' },
 
     // Audit & solution preview
     auditRunning: false,
@@ -992,15 +1004,18 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
       }
     } else if (tool === 'arrow' && d.mode === 'standard') {
       const existingIdx = d.arrows.findIndex((a) => a.r === r && a.c === c);
-      const { color, dir, turn } = state.arrowBrush;
+      const { color, polarity, dir, turn } = state.arrowBrush;
+      const effColor = polarity === 'light' ? 'black' : color;
       if (existingIdx !== -1) {
         if (!isInitialClick) return false;
         const cur = d.arrows[existingIdx];
-        if (cur.color === color && cur.dir === dir && cur.turn === turn) {
+        const curPol = cur.polarity === 'light' ? 'light' : 'dark';
+        if (cur.color === effColor && curPol === polarity && cur.dir === dir && cur.turn === turn) {
           d.arrows.splice(existingIdx, 1);
           changed = true;
         } else {
-          cur.color = color;
+          cur.color = effColor;
+          cur.polarity = polarity;
           cur.dir = dir;
           cur.turn = turn;
           changed = true;
@@ -1017,7 +1032,7 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
           }
         }
         nextId = uniqueId(nextId, usedIds);
-        d.arrows.push({ id: nextId, r, c, dir, turn, color });
+        d.arrows.push({ id: nextId, r, c, dir, turn, color: effColor, polarity });
         changed = true;
       }
     } else if (tool === 'pin' && d.mode === 'switcheroo') {
@@ -1307,12 +1322,37 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
     } else if (state.paintTool === 'arrow' && !isSwitch) {
       const prevBox = document.createElement('div');
       prevBox.className = 'ed-arrow-preview-box';
-      prevBox.innerHTML = arrowGlyphMarkup(state.arrowBrush.color, state.arrowBrush.turn);
+      prevBox.innerHTML = arrowGlyphMarkup(
+        state.arrowBrush.color,
+        state.arrowBrush.turn,
+        state.arrowBrush.polarity
+      );
       const glyph = prevBox.querySelector('.arrow-glyph');
       if (glyph) glyph.style.transform = `rotate(${DIR_DEG[state.arrowBrush.dir]}deg)`;
       ui.paintSub.appendChild(prevBox);
 
-      // Color selector
+      // Polarity selector (Dark / Light)
+      const polSeg = document.createElement('div');
+      polSeg.className = 'ed-seg-mini';
+      polSeg.setAttribute('role', 'group');
+      polSeg.setAttribute('aria-label', 'Arrow polarity');
+      for (const pol of ARROW_POLARITIES) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'ed-seg-btn' + (state.arrowBrush.polarity === pol ? ' active' : '');
+        b.dataset.polarity = pol;
+        b.textContent = pol === 'light' ? 'Light' : 'Dark';
+        b.title = pol === 'light' ? 'Light-mover (awake in open light, monochrome)' : 'Dark-mover (awake in shadow)';
+        b.addEventListener('click', () => {
+          state.arrowBrush.polarity = pol;
+          if (pol === 'light') state.arrowBrush.color = 'black';
+          renderPaintDock();
+        });
+        polSeg.appendChild(b);
+      }
+      ui.paintSub.appendChild(polSeg);
+
+      // Color selector (monochrome enforced when polarity === 'light')
       const colorSeg = document.createElement('div');
       colorSeg.className = 'ed-seg-mini';
       for (const col of ARROW_COLORS) {
@@ -1320,10 +1360,15 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
         b.type = 'button';
         b.className = 'ed-seg-btn' + (state.arrowBrush.color === col ? ' active' : '');
         b.dataset.color = col;
-        b.title = `Ink color: ${col}`;
+        b.disabled = state.arrowBrush.polarity === 'light' && col !== 'black';
+        b.title =
+          b.disabled
+            ? 'Light-movers are strictly monochrome (charcoal only)'
+            : `Ink color: ${col}`;
         b.innerHTML = `<span class="ed-swatch-dot" style="background:${INK_HEX[col]};"></span>`;
         b.addEventListener('click', () => {
           state.arrowBrush.color = col;
+          if (col !== 'black') state.arrowBrush.polarity = 'dark';
           renderPaintDock();
         });
         colorSeg.appendChild(b);
@@ -1579,6 +1624,7 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
           dir: a.dir,
           turn: a.turn,
           color: a.color,
+          polarity: a.polarity === 'light' ? 'light' : 'dark',
         }));
       }
       // Ensure scraps without pinnedAt can be pinned cleanly (auto-pin valid [0,0] if none pinned)
@@ -1860,6 +1906,7 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
         </div>
         <div class="ed-paint-sub" style="border-top:none;padding-top:0;">
           <div class="ed-arrow-preview-box" id="edTaPreview"></div>
+          <div class="ed-seg-mini" id="edTaPolarity"></div>
           <div class="ed-seg-mini" id="edTaColor"></div>
           <div class="ed-seg-mini" id="edTaDir"></div>
           <div class="ed-seg-mini" id="edTaTurn"></div>
@@ -1869,9 +1916,24 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
       `;
 
       const prevBox = taCard.querySelector('#edTaPreview');
-      prevBox.innerHTML = arrowGlyphMarkup(b.color, b.turn);
+      prevBox.innerHTML = arrowGlyphMarkup(b.color, b.turn, b.polarity);
       const pg = prevBox.querySelector('.arrow-glyph');
       if (pg) pg.style.transform = `rotate(${DIR_DEG[b.dir]}deg)`;
+
+      const polBox = taCard.querySelector('#edTaPolarity');
+      for (const pol of ARROW_POLARITIES) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ed-seg-btn' + (b.polarity === pol ? ' active' : '');
+        btn.dataset.polarity = pol;
+        btn.textContent = pol === 'light' ? 'Light' : 'Dark';
+        btn.addEventListener('click', () => {
+          b.polarity = pol;
+          if (pol === 'light') b.color = 'black';
+          renderPiecesTab();
+        });
+        polBox.appendChild(btn);
+      }
 
       const colBox = taCard.querySelector('#edTaColor');
       for (const col of ARROW_COLORS) {
@@ -1879,9 +1941,11 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
         btn.type = 'button';
         btn.className = 'ed-seg-btn' + (b.color === col ? ' active' : '');
         btn.dataset.color = col;
+        btn.disabled = b.polarity === 'light' && col !== 'black';
         btn.innerHTML = `<span class="ed-swatch-dot" style="background:${INK_HEX[col]};"></span>`;
         btn.addEventListener('click', () => {
           b.color = col;
+          if (col !== 'black') b.polarity = 'dark';
           renderPiecesTab();
         });
         colBox.appendChild(btn);
@@ -1915,7 +1979,8 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
 
       taCard.querySelector('#edBtnAddTrayArrow').addEventListener('click', () => {
         const id = uniqueId(`A${d.trayArrows.length + 1}`, d.trayArrows.map((x) => x.id));
-        d.trayArrows.push({ id, dir: b.dir, turn: b.turn, color: b.color });
+        const effColor = b.polarity === 'light' ? 'black' : b.color;
+        d.trayArrows.push({ id, dir: b.dir, turn: b.turn, color: effColor, polarity: b.polarity || 'dark' });
         markDraftChanged({ renderSetup: true, renderPieces: true, renderJson: true });
       });
 
@@ -1924,12 +1989,13 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
         listEl.innerHTML = '<div class="ed-empty-note">Add tray arrows for players to place onto the board.</div>';
       } else {
         d.trayArrows.forEach((ta, idx) => {
+          const taPol = ta.polarity === 'light' ? 'light' : 'dark';
           const row = document.createElement('div');
           row.className = 'ed-piece-row';
 
           const thumb = document.createElement('div');
           thumb.className = 'ed-piece-thumb';
-          thumb.innerHTML = arrowGlyphMarkup(ta.color, ta.turn);
+          thumb.innerHTML = arrowGlyphMarkup(ta.color, ta.turn, taPol);
           const g = thumb.querySelector('.arrow-glyph');
           if (g) g.style.transform = `rotate(${DIR_DEG[ta.dir]}deg)`;
           row.appendChild(thumb);
@@ -1939,7 +2005,7 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
           info.innerHTML = `
             <div class="ed-piece-title">
               <input type="text" class="ed-piece-id-input" value="${escapeHtml(ta.id)}" aria-label="Tray arrow ID" />
-              <span class="ed-card-sub">${ta.color} · ${ta.dir} · ${ta.turn}</span>
+              <span class="ed-card-sub">${taPol === 'light' ? 'light' : ta.color} · ${ta.dir} · ${ta.turn}</span>
             </div>
           `;
           info.querySelector('input').addEventListener('change', (e) => {
@@ -1950,6 +2016,18 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
 
           const acts = document.createElement('div');
           acts.className = 'ed-piece-actions';
+
+          const polBtn = document.createElement('button');
+          polBtn.type = 'button';
+          polBtn.className = 'ed-btn ed-btn-sm' + (taPol === 'light' ? ' active' : '');
+          polBtn.title = 'Toggle Dark / Light polarity';
+          polBtn.textContent = taPol === 'light' ? 'Light' : 'Dark';
+          polBtn.addEventListener('click', () => {
+            ta.polarity = taPol === 'light' ? 'dark' : 'light';
+            if (ta.polarity === 'light') ta.color = 'black';
+            markDraftChanged({ renderPieces: true, renderJson: true });
+          });
+          acts.appendChild(polBtn);
 
           const rotBtn = document.createElement('button');
           rotBtn.type = 'button';
@@ -1976,10 +2054,12 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
           const colBtn = document.createElement('button');
           colBtn.type = 'button';
           colBtn.className = 'ed-btn ed-btn-icon';
-          colBtn.title = 'Cycle ink color';
+          colBtn.disabled = taPol === 'light';
+          colBtn.title = taPol === 'light' ? 'Light-movers are strictly monochrome' : 'Cycle ink color';
           colBtn.innerHTML = `<span class="ed-swatch-dot" style="background:${INK_HEX[ta.color]};"></span>`;
           colBtn.addEventListener('click', () => {
             ta.color = ARROW_COLORS[(ARROW_COLORS.indexOf(ta.color) + 1) % ARROW_COLORS.length];
+            if (ta.color !== 'black') ta.polarity = 'dark';
             markDraftChanged({ renderPieces: true, renderJson: true });
           });
           acts.appendChild(colBtn);
@@ -2334,12 +2414,13 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
         aList.innerHTML = '<div class="ed-empty-note">Select the Arrow tool below the board and click cells to place arrows.</div>';
       } else {
         d.arrows.forEach((a, idx) => {
+          const aPol = a.polarity === 'light' ? 'light' : 'dark';
           const row = document.createElement('div');
           row.className = 'ed-piece-row';
 
           const thumb = document.createElement('div');
           thumb.className = 'ed-piece-thumb';
-          thumb.innerHTML = arrowGlyphMarkup(a.color, a.turn);
+          thumb.innerHTML = arrowGlyphMarkup(a.color, a.turn, aPol);
           const g = thumb.querySelector('.arrow-glyph');
           if (g) g.style.transform = `rotate(${DIR_DEG[a.dir]}deg)`;
           row.appendChild(thumb);
@@ -2350,7 +2431,7 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
             <div class="ed-piece-title">
               <input type="text" class="ed-piece-id-input" style="width:54px;" value="${escapeHtml(a.id)}" aria-label="Arrow ID" />
               <span class="ed-chip">[${a.r},${a.c}]</span>
-              <span class="ed-card-sub">${a.dir} ${a.turn}</span>
+              <span class="ed-card-sub">${aPol === 'light' ? 'light · ' : ''}${a.dir} ${a.turn}</span>
             </div>
           `;
           info.querySelector('input').addEventListener('change', (e) => {
@@ -2361,6 +2442,18 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
 
           const acts = document.createElement('div');
           acts.className = 'ed-piece-actions';
+
+          const polBtn = document.createElement('button');
+          polBtn.type = 'button';
+          polBtn.className = 'ed-btn ed-btn-sm' + (aPol === 'light' ? ' active' : '');
+          polBtn.title = 'Toggle Dark / Light polarity';
+          polBtn.textContent = aPol === 'light' ? 'Light' : 'Dark';
+          polBtn.addEventListener('click', () => {
+            a.polarity = aPol === 'light' ? 'dark' : 'light';
+            if (a.polarity === 'light') a.color = 'black';
+            markDraftChanged({ renderPieces: true, renderJson: true });
+          });
+          acts.appendChild(polBtn);
 
           const rotBtn = document.createElement('button');
           rotBtn.type = 'button';
@@ -2386,10 +2479,12 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
           const colBtn = document.createElement('button');
           colBtn.type = 'button';
           colBtn.className = 'ed-btn ed-btn-icon';
-          colBtn.title = 'Cycle ink color';
+          colBtn.disabled = aPol === 'light';
+          colBtn.title = aPol === 'light' ? 'Light-movers are strictly monochrome' : 'Cycle ink color';
           colBtn.innerHTML = `<span class="ed-swatch-dot" style="background:${INK_HEX[a.color]};"></span>`;
           colBtn.addEventListener('click', () => {
             a.color = ARROW_COLORS[(ARROW_COLORS.indexOf(a.color) + 1) % ARROW_COLORS.length];
+            if (a.color !== 'black') a.polarity = 'dark';
             markDraftChanged({ renderPieces: true, renderJson: true });
           });
           acts.appendChild(colBtn);

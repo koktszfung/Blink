@@ -12,7 +12,7 @@ import {
   isValidArrowPlacement,
   isValidScrapPlacement,
   simulateBlink,
-} from '../engine.js?v=18';
+} from '../engine.js?v=22';
 import {
   DIR_DEG,
   addTrailSVG,
@@ -28,7 +28,7 @@ import {
   scrapBounds,
   updateArrowFootprintSVG,
   updateScrapFootprintSVG,
-} from './render.js?v=18';
+} from './render.js?v=22';
 
 const TOUCH_DRAG_OFFSET_Y = 48;
 const DRAG_MOVE_THRESHOLD_PX = 6;
@@ -418,10 +418,13 @@ export function createBoardPlayer({
     for (const a of arrows) {
       if (!a.placed) continue;
       const node = document.createElement('div');
-      node.className = 'arrow-node no-anim' + (a.draggable ? ' draggable-arrow' : '');
+      node.className =
+        'arrow-node no-anim' +
+        (a.draggable ? ' draggable-arrow' : '') +
+        (a.polarity === 'light' ? ' polarity-light' : '');
       node.style.width = `${100 / level.cols}%`;
       node.style.height = `${100 / level.rows}%`;
-      node.innerHTML = arrowGlyphMarkup(a.color, a.turn);
+      node.innerHTML = arrowGlyphMarkup(a.color, a.turn, a.polarity);
       const glyph = node.querySelector('.arrow-glyph');
 
       if (a.draggable) {
@@ -455,11 +458,13 @@ export function createBoardPlayer({
 
       const rr = Math.round(a.r);
       const cc = Math.round(a.c);
-      const hidden =
+      const isLight = a.polarity === 'light';
+      const awakeNow =
         !a.failed && rr >= 0 && rr < level.rows && cc >= 0 && cc < level.cols
-          ? isArrowHidden(grid[rr][cc], a.color)
+          ? isArrowHidden(grid[rr][cc], a.color, a.polarity)
           : false;
-      node.classList.toggle('hidden-under', !vellum && hidden);
+      node.classList.toggle('hidden-under', !vellum && !isLight && awakeNow);
+      node.classList.toggle('light-covered', isLight && !a.failed && !awakeNow);
 
       node.style.transform = `translate(${a.c * 100}%, ${a.r * 100}%)`;
       if (glyph) glyph.style.transform = `rotate(${a.rotDeg}deg)`;
@@ -487,8 +492,8 @@ export function createBoardPlayer({
         const item = document.createElement('div');
         item.className = 'tray-item';
         const tile = document.createElement('div');
-        tile.className = 'tray-arrow-tile';
-        tile.innerHTML = arrowGlyphMarkup(a.color, a.turn);
+        tile.className = 'tray-arrow-tile' + (a.polarity === 'light' ? ' polarity-light' : '');
+        tile.innerHTML = arrowGlyphMarkup(a.color, a.turn, a.polarity);
         const glyph = tile.querySelector('.arrow-glyph');
         if (glyph) glyph.style.transform = `rotate(${DIR_DEG[a.dir]}deg)`;
         item.appendChild(tile);
@@ -617,6 +622,7 @@ export function createBoardPlayer({
         rotDeg: DIR_DEG[a.dir],
         turn: a.turn || 'CW',
         color: a.color || 'black',
+        polarity: a.polarity || 'dark',
         placed: false,
         draggable: true,
         failed: false,
@@ -631,6 +637,7 @@ export function createBoardPlayer({
         rotDeg: DIR_DEG[a.dir],
         turn: a.turn || 'CW',
         color: a.color || 'black',
+        polarity: a.polarity || 'dark',
         placed: true,
         draggable: false,
         failed: false,
@@ -794,6 +801,7 @@ export function createBoardPlayer({
       dir: a.dir,
       turn: a.turn,
       color: a.color,
+      polarity: a.polarity || 'dark',
     }));
 
     const sim = simulateBlink(level, initialArrows, placements, { recordFrames: true });
@@ -1051,7 +1059,7 @@ export function createBoardPlayer({
     box.style.display = 'flex';
     box.style.alignItems = 'center';
     box.style.justifyContent = 'center';
-    box.innerHTML = arrowGlyphMarkup(a.color, a.turn);
+    box.innerHTML = arrowGlyphMarkup(a.color, a.turn, a.polarity);
     const glyph = box.querySelector('.arrow-glyph');
     if (glyph) glyph.style.transform = `rotate(${DIR_DEG[a.dir]}deg)`;
     dragGhostEl.appendChild(box);

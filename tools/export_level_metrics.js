@@ -55,7 +55,7 @@ function computeWakeExactWinSet(level, primarySol) {
   if (!winAnchors) return null;
 
   const { grid: winGrid } = computeVisibilityGrid(level.rows, level.cols, scraps, winAnchors);
-  const winWoken = arrows.map((a) => isArrowHidden(winGrid[a.r][a.c], a.color || 'black'));
+  const winWoken = arrows.map((a) => isArrowHidden(winGrid[a.r][a.c], a.color || 'black', a.polarity || 'dark'));
 
   const placements = enumerateSingleBlinkPlacements(level);
   let count = 0;
@@ -64,7 +64,7 @@ function computeWakeExactWinSet(level, primarySol) {
     let same = true;
     for (let i = 0; i < arrows.length; i++) {
       const a = arrows[i];
-      if (isArrowHidden(grid[a.r][a.c], a.color || 'black') !== winWoken[i]) {
+      if (isArrowHidden(grid[a.r][a.c], a.color || 'black', a.polarity || 'dark') !== winWoken[i]) {
         same = false;
         break;
       }
@@ -274,6 +274,10 @@ export function computeLevelMetrics(level, source = 'campaign') {
     wallCount: (level.walls || []).length,
     internalEdgeWallCount,
     isPerimeterSealed: Boolean(audit.isPerimeterSealed),
+    hasLightArrows: Boolean(audit.hasLightArrows),
+    isPureLight: Boolean(audit.isPureLight),
+    isMixedPolarity: Boolean(audit.isMixedPolarity),
+    hasDeadDumpOverlap: Boolean(audit.hasDeadDumpOverlap),
 
     // Axiom-Ablation Win Counts
     ablationOverlapDisabled,

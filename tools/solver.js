@@ -6,6 +6,7 @@
 export {
   arrowSignature,
   auditInternalEdgeWalls,
+  computeHasDeadDumpOverlap,
   enumerateSingleBlinkPlacements,
   evaluateAudit,
   formatAsciiBoard,
@@ -19,4 +20,5 @@ export {
   scrapSignature,
   solveLevel,
   validateEdgeWalls,
+  validatePolarityConstraints,
 } from '../src/solver_core.js';

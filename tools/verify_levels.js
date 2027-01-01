@@ -25,6 +25,13 @@ function parseArgs(argv) {
 function buildFixSuggestions(level, audit) {
   const suggestions = [];
 
+  if (audit.polarityErrors && audit.polarityErrors.length > 0) {
+    suggestions.push(
+      'Strictly monochrome rule: levels with polarity: "light" arrows must use only kind: "opaque" scraps and color: "black" arrows.'
+    );
+    return suggestions;
+  }
+
   if (audit.rawSolutions === 0) {
     suggestions.push(
       'Verify target coordinates and arrow starting headings—no legal placement settles all targets.'
@@ -33,6 +40,12 @@ function buildFixSuggestions(level, audit) {
       'Try expanding a scrap by 1 cell or adding a wall to redirect an arrow that currently walks off-board.'
     );
     return suggestions;
+  }
+
+  if (audit.hasDeadDumpOverlap) {
+    suggestions.push(
+      'DEAD-DUMP OVERLAP: at least one scrap in the winning placement is 100% buried inside the union of the other scraps; adjust scrap shapes or target coordinates so every scrap contributes >= 1 unique shadow cell.'
+    );
   }
 
   if (audit.visualFitRisk) {
