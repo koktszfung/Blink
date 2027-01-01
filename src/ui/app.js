@@ -10,7 +10,7 @@ import {
   isValidArrowPlacement,
   isValidScrapPlacement,
   simulateBlink,
-} from '../engine.js?v=18';
+} from '../engine.js?v=19';
 import {
   DIR_DEG,
   addTrailSVG,
@@ -26,8 +26,8 @@ import {
   scrapBounds,
   updateArrowFootprintSVG,
   updateScrapFootprintSVG,
-} from './render.js?v=18';
-import { SoundEngine } from './sound.js?v=18';
+} from './render.js?v=19';
+import { SoundEngine } from './sound.js?v=19';
 
 const STORAGE_KEY = 'blink_solved_ids_v1';
 const HIGHEST_KEY = 'blink_highest_reached_v1';
@@ -57,12 +57,12 @@ const CHAPTER_NAMES = {
 const FIELD_GUIDE_ENTRIES = [
   {
     unlockChapter: 1,
-    sealedLabel: 'Chapter I — Sealed',
+    sealedLabel: 'Chapter I: Sealed',
     title: 'Shadows',
     icon: `
       <svg viewBox="0 0 36 36" width="32" height="32">
-        <rect x="3" y="7" width="18" height="14" rx="1.5" fill="#FCF8F0" stroke="#4E463D" stroke-width="1.6" />
-        <rect x="13" y="14" width="18" height="14" rx="1.5" fill="#FCF8F0" stroke="#4E463D" stroke-width="1.6" stroke-dasharray="3 2" />
+        <rect x="3" y="7" width="18" height="14" rx="1.5" fill="#FCFBF7" stroke="#4A4640" stroke-width="1.6" />
+        <rect x="13" y="14" width="18" height="14" rx="1.5" fill="#FCFBF7" stroke="#4A4640" stroke-width="1.6" stroke-dasharray="3 2" />
       </svg>
     `,
     bullets: [
@@ -74,13 +74,13 @@ const FIELD_GUIDE_ENTRIES = [
   },
   {
     unlockLevelId: 'ch1-04-canal',
-    sealedLabel: 'Chapter I (Entry 2) — Sealed',
+    sealedLabel: 'Chapter I (Entry 2): Sealed',
     title: 'Collisions',
     icon: `
       <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
-        <path d="M 6 18 L 15 18" stroke="#24211E" stroke-width="2.4" stroke-linecap="round" />
-        <path d="M 30 18 L 21 18" stroke="#24211E" stroke-width="2.4" stroke-linecap="round" />
-        <path d="M 15 15 L 21 21 M 21 15 L 15 21" stroke="#B85A3A" stroke-width="2.4" stroke-linecap="round" />
+        <path d="M 6 18 L 15 18" stroke="#181715" stroke-width="2.4" stroke-linecap="round" />
+        <path d="M 30 18 L 21 18" stroke="#181715" stroke-width="2.4" stroke-linecap="round" />
+        <path d="M 15 15 L 21 21 M 21 15 L 15 21" stroke="#A33920" stroke-width="2.4" stroke-linecap="round" />
       </svg>
     `,
     bullets: [
@@ -88,16 +88,16 @@ const FIELD_GUIDE_ENTRIES = [
       '<strong>Contested Cell:</strong> If 2+ awake arrows target the exact same open cell on the same tick, all of them clash in place and rotate 90° toward their carved turns (regardless of color).',
       '<strong>Head-On Swap:</strong> If 2 awake arrows try to exchange cells on the same tick, both clash in place and rotate 90° toward their carved turns (regardless of color).',
       '<strong>Following / Vacating:</strong> Moving into a cell that another arrow successfully vacates on the same tick is legal (regardless of color). If the leading arrow turns instead of moving, the trailing arrow is chain-blocked and also turns.',
-      '<strong>Infinite Loops:</strong> If arrows enter a repeating cycle, the Blink stops automatically (“The ink loops — rewind and rearrange.”).',
+      '<strong>Infinite Loops:</strong> If arrows enter a repeating cycle, the Blink stops automatically ("The ink loops. Rewind and rearrange.").',
     ],
   },
   {
     unlockChapter: 2,
-    sealedLabel: 'Chapter II — Sealed',
+    sealedLabel: 'Chapter II: Sealed',
     title: 'Switcheroo',
     icon: `
       <svg viewBox="0 0 36 36" width="32" height="32">
-        <rect x="5" y="7" width="26" height="22" rx="1.5" fill="#FCF8F0" stroke="#4E463D" stroke-width="1.6" />
+        <rect x="5" y="7" width="26" height="22" rx="1.5" fill="#FCFBF7" stroke="#4A4640" stroke-width="1.6" />
         <circle cx="9.5" cy="11.5" r="2.6" fill="#C99B44" stroke="#7A5820" stroke-width="1" />
         <circle cx="26.5" cy="24.5" r="2.6" fill="#C99B44" stroke="#7A5820" stroke-width="1" />
       </svg>
@@ -109,12 +109,12 @@ const FIELD_GUIDE_ENTRIES = [
   },
   {
     unlockChapter: 3,
-    sealedLabel: 'Chapter III — Sealed',
+    sealedLabel: 'Chapter III: Sealed',
     title: 'Hook & Turn',
     icon: `
       <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
-        <path d="M 6 10 L 30 18 L 6 26 L 10 18 Z" fill="#24211E" />
-        <path d="M 12 16 L 17 16 L 17 20" stroke="#FCF8F0" stroke-width="1.8" fill="none" />
+        <path d="M 6 10 L 30 18 L 6 26 L 10 18 Z" fill="#181715" />
+        <path d="M 12 16 L 17 16 L 17 20" stroke="#FCFBF7" stroke-width="1.8" fill="none" />
       </svg>
     `,
     bullets: [
@@ -124,7 +124,7 @@ const FIELD_GUIDE_ENTRIES = [
   },
   {
     unlockChapter: 4,
-    sealedLabel: 'Chapter IV — Sealed',
+    sealedLabel: 'Chapter IV: Sealed',
     title: 'Optics',
     icon: `
       <svg viewBox="0 0 36 36" width="32" height="32">
@@ -140,14 +140,14 @@ const FIELD_GUIDE_ENTRIES = [
   },
   {
     unlockChapter: 5,
-    sealedLabel: 'Chapter V — Sealed',
+    sealedLabel: 'Chapter V: Sealed',
     title: 'Double Blink',
     icon: `
       <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
-        <circle cx="12" cy="18" r="7" stroke="#24211E" stroke-width="1.8" />
-        <circle cx="24" cy="18" r="7" stroke="#24211E" stroke-width="1.8" stroke-dasharray="3 2" />
-        <text x="12" y="21" text-anchor="middle" font-size="9" font-weight="700" fill="#24211E">1</text>
-        <text x="24" y="21" text-anchor="middle" font-size="9" font-weight="700" fill="#24211E">2</text>
+        <circle cx="12" cy="18" r="7" stroke="#181715" stroke-width="1.8" />
+        <circle cx="24" cy="18" r="7" stroke="#181715" stroke-width="1.8" stroke-dasharray="3 2" />
+        <text x="12" y="21" text-anchor="middle" font-size="9" font-weight="700" fill="#181715">1</text>
+        <text x="24" y="21" text-anchor="middle" font-size="9" font-weight="700" fill="#181715">2</text>
       </svg>
     `,
     bullets: [
@@ -693,8 +693,21 @@ function updateActionBar() {
   dom.btnReset.disabled = phase === 'RUNNING' || isUntouched;
   dom.btnClear.disabled = !anyPlaced || phase === 'RUNNING';
 
+  const clearLabel = totalBlinks > 1 && currentBlink > 1 ? `Clear B${currentBlink}` : 'Clear';
+  const clearSpan = dom.btnClear.querySelector('span');
+  if (clearSpan) clearSpan.textContent = clearLabel;
+  else dom.btnClear.textContent = clearLabel;
+  dom.btnClear.setAttribute(
+    'aria-label',
+    totalBlinks > 1 ? `Clear Blink ${currentBlink} placements` : 'Clear current Blink placements'
+  );
+
   const showRewindStep = totalBlinks > 1 && currentBlink > 1 && phase === 'SETUP';
   dom.btnRewindStep.hidden = !showRewindStep;
+  if (showRewindStep) {
+    dom.btnRewindStep.textContent = `← Blink ${currentBlink - 1}`;
+    dom.btnRewindStep.setAttribute('aria-label', `Rewind to Blink ${currentBlink - 1}`);
+  }
   dom.actionBar.classList.toggle('has-rewind-step', showRewindStep);
 
   const sp = SPEED_MODES[speedIdx];
@@ -707,17 +720,18 @@ function updateActionBar() {
     dom.btnBlink.classList.add('skip-mode');
     dom.btnBlink.disabled = false;
   } else if (phase === 'SETUP') {
-    dom.btnBlink.textContent = totalBlinks > 1 ? `Blink ${currentBlink}/${totalBlinks}` : 'Blink';
+    dom.btnBlink.textContent = totalBlinks > 1 ? `Blink ${currentBlink} / ${totalBlinks}` : 'Blink';
     dom.btnBlink.disabled = !allTrayItemsPlaced();
   } else {
-    dom.btnBlink.textContent = 'Rewind';
+    dom.btnBlink.textContent =
+      totalBlinks > 1 && currentBlink > 1 ? `Rewind Blink ${currentBlink}` : 'Rewind';
     dom.btnBlink.classList.add('rewind-mode');
     dom.btnBlink.disabled = false;
   }
 
   if (isSolved) {
     if (overrideLevel) {
-      dom.solvedEyebrow.textContent = 'SEALED';
+      dom.solvedEyebrow.textContent = 'Sealed';
       dom.solvedTitle.textContent = lvl.title || 'Untitled';
       dom.btnSolvedChapters.hidden = true;
       if (editorHooks?.onSolvedBackToEdit) {
@@ -732,17 +746,17 @@ function updateActionBar() {
       const isPortfolioComplete = LEVELS.length > 0 && activeSolvedCount === LEVELS.length;
       const isFinalLevel = levelIdx === LEVELS.length - 1;
       if (isPortfolioComplete) {
-        dom.solvedEyebrow.textContent = 'PORTFOLIO SEALED';
+        dom.solvedEyebrow.textContent = 'Portfolio sealed';
         dom.solvedTitle.textContent = `${activeSolvedCount} / ${LEVELS.length}`;
         dom.btnSolvedChapters.hidden = false;
         dom.btnSolvedNext.textContent = 'Replay';
       } else if (isFinalLevel) {
-        dom.solvedEyebrow.textContent = 'SEALED';
+        dom.solvedEyebrow.textContent = 'Sealed';
         dom.solvedTitle.textContent = `${activeSolvedCount} / ${LEVELS.length}`;
         dom.btnSolvedChapters.hidden = false;
         dom.btnSolvedNext.textContent = 'Next Unsealed →';
       } else {
-        dom.solvedEyebrow.textContent = 'SEALED';
+        dom.solvedEyebrow.textContent = 'Sealed';
         dom.solvedTitle.textContent = lvl.title;
         dom.btnSolvedChapters.hidden = true;
         dom.btnSolvedNext.textContent = 'Next Level →';
@@ -1087,7 +1101,7 @@ function startBlink() {
     if (sim.status === 'LOOP') {
       phase = 'AFTER';
       renderPlacedScraps();
-      setTrayFeedback('The ink loops — rewind and rearrange.', 'err');
+      setTrayFeedback('The ink loops. Rewind and rearrange.', 'err');
       updateActionBar();
       return;
     }
@@ -1099,7 +1113,7 @@ function startBlink() {
       phase = 'SETUP';
       pendingBlinkTransition = true;
       renderPlacedScraps();
-      setTrayFeedback(`Blink ${currentBlink - 1} settled — rearrange for Blink ${currentBlink}`, 'info');
+      setTrayFeedback(`Blink ${currentBlink - 1} settled. Rearrange for Blink ${currentBlink}.`, 'info');
       updateActionBar();
       return;
     }
@@ -1746,7 +1760,45 @@ function openFieldGuide() {
     dom.rulesGrid.appendChild(row);
   }
 
-  dom.rulesModal.hidden = false;
+  openModalDialog(dom.rulesModal);
+}
+
+// =====================================================================
+// NATIVE <dialog> HELPERS + SAFARI closedby FALLBACK
+// =====================================================================
+function openModalDialog(dialog) {
+  if (!dialog) return;
+  if (typeof dialog.showModal === 'function') {
+    if (!dialog.open) dialog.showModal();
+  } else {
+    dialog.hidden = false;
+  }
+}
+
+function closeModalDialog(dialog) {
+  if (!dialog) return;
+  if (typeof dialog.close === 'function') {
+    if (dialog.open) dialog.close();
+  } else {
+    dialog.hidden = true;
+  }
+}
+
+if (typeof HTMLDialogElement !== 'undefined' && !('closedBy' in HTMLDialogElement.prototype)) {
+  const isOutsideDialog = (e, dialog) => {
+    const r = dialog.getBoundingClientRect();
+    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+  };
+  for (const dialog of document.querySelectorAll('dialog[closedby="any"]')) {
+    let pressedOutside = false;
+    dialog.addEventListener('pointerdown', (e) => {
+      pressedOutside = isOutsideDialog(e, dialog);
+    });
+    dialog.addEventListener('pointerup', (e) => {
+      if (pressedOutside && isOutsideDialog(e, dialog)) closeModalDialog(dialog);
+      pressedOutside = false;
+    });
+  }
 }
 
 // =====================================================================
@@ -1807,7 +1859,7 @@ function renderChapterDrawerContent() {
         </span>
       `;
       btn.addEventListener('click', () => {
-        dom.levelModal.hidden = true;
+        closeModalDialog(dom.levelModal);
         if (editorHooks?.onPickCampaignLevel) {
           editorHooks.onPickCampaignLevel(idx);
         } else {
@@ -1824,7 +1876,7 @@ function renderChapterDrawerContent() {
 
 function openChapterDrawer() {
   renderChapterDrawerContent();
-  dom.levelModal.hidden = false;
+  openModalDialog(dom.levelModal);
 }
 
 // =====================================================================
@@ -1852,14 +1904,10 @@ dom.btnNext.addEventListener('click', () => {
 
 dom.btnLevelDrawer.addEventListener('click', openChapterDrawer);
 dom.btnCloseLevels.addEventListener('click', () => {
-  resetProgressConfirmUI();
-  dom.levelModal.hidden = true;
+  closeModalDialog(dom.levelModal);
 });
-dom.levelModal.addEventListener('click', (e) => {
-  if (e.target === dom.levelModal) {
-    resetProgressConfirmUI();
-    dom.levelModal.hidden = true;
-  }
+dom.levelModal.addEventListener('close', () => {
+  resetProgressConfirmUI();
 });
 
 dom.btnResetProgress.addEventListener('click', () => {
@@ -1882,14 +1930,13 @@ dom.btnConfirmResetProgress.addEventListener('click', () => {
 });
 
 dom.btnRules.addEventListener('click', openFieldGuide);
-dom.btnCloseRules.addEventListener('click', () => (dom.rulesModal.hidden = true));
-dom.rulesModal.addEventListener('click', (e) => {
-  if (e.target === dom.rulesModal) dom.rulesModal.hidden = true;
-});
+dom.btnCloseRules.addEventListener('click', () => closeModalDialog(dom.rulesModal));
 
 dom.btnSound.addEventListener('click', () => {
   sound.enabled = !sound.enabled;
   dom.btnSound.classList.toggle('muted', !sound.enabled);
+  dom.btnSound.setAttribute('aria-pressed', String(!sound.enabled));
+  dom.btnSound.setAttribute('aria-label', sound.enabled ? 'Mute sound' : 'Unmute sound');
   dom.iconSoundOn.hidden = !sound.enabled;
   dom.iconSoundOff.hidden = sound.enabled;
 });
@@ -1989,7 +2036,7 @@ window.addEventListener('keydown', (e) => {
     if (editorMode || dragState) return;
     const tag = e.target?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return;
-    if (!dom.levelModal.hidden || !dom.rulesModal.hidden) return;
+    if (dom.levelModal.open || dom.rulesModal.open) return;
     e.preventDefault();
     performUndo();
   }
@@ -2151,9 +2198,9 @@ async function fetchCandidatePool() {
   const pool = [];
   const seen = new Set();
   for (const url of [
-    './src/levels/expansion_prototypes.json?v=18',
-    './src/levels/swarm_candidates_ch6.json?v=18',
-    './src/levels/swarm_candidates.json?v=18',
+    './src/levels/expansion_prototypes.json?v=19',
+    './src/levels/swarm_candidates_ch6.json?v=19',
+    './src/levels/swarm_candidates.json?v=19',
   ]) {
     try {
       const resp = await fetch(url, { cache: 'no-cache' });
@@ -2177,13 +2224,13 @@ async function fetchCandidatePool() {
 async function init() {
   if (IS_RANK_QUERY) {
     dom.appRoot.hidden = true;
-    await loadStylesheet('./src/ui/ranker.css?v=18');
-    const { initRanker } = await import('./ranker.js?v=18');
+    await loadStylesheet('./src/ui/ranker.css?v=19');
+    const { initRanker } = await import('./ranker.js?v=19');
     await initRanker({ sound, CHAPTER_NAMES });
     return;
   }
 
-  const resp = await fetch('./src/levels/campaign.json?v=18');
+  const resp = await fetch('./src/levels/campaign.json?v=19');
   LEVELS = await resp.json();
 
   const params = _INIT_PARAMS;
@@ -2202,10 +2249,10 @@ async function init() {
   }
 
   if (IS_EDITOR_QUERY) {
-    await loadStylesheet('./src/ui/editor.css?v=18');
+    await loadStylesheet('./src/ui/editor.css?v=19');
     const appApi = buildEditorAppApi();
     window.__BLINK_APP__ = appApi;
-    const { initEditor } = await import('./editor.js?v=18');
+    const { initEditor } = await import('./editor.js?v=19');
     await initEditor(appApi, { initialCampaignIdx: startIdx });
     return;
   }
