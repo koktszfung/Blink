@@ -2224,8 +2224,8 @@ async function fetchCandidatePool() {
 async function init() {
   if (IS_RANK_QUERY) {
     dom.appRoot.hidden = true;
-    await loadStylesheet('./src/ui/ranker.css?v=20');
-    const { initRanker } = await import('./ranker.js?v=20');
+    await loadStylesheet('./src/ui/ranker.css?v=21');
+    const { initRanker } = await import('./ranker.js?v=21');
     await initRanker({ sound, CHAPTER_NAMES });
     return;
   }

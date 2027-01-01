@@ -177,7 +177,15 @@ body.is-dragging {
 
 .rank-check-chip input {
   margin: 0;
+  inline-size: 1.1em;
+  aspect-ratio: 1;
   accent-color: var(--ink);
+  cursor: pointer;
+}
+
+.rank-check-chip input:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
 
 /* =====================================================================
@@ -543,6 +551,38 @@ body.is-dragging {
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+}
+
+.rank-import-status {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--sage);
+  background: rgba(74, 117, 86, 0.1);
+  border: 1px solid rgba(74, 117, 86, 0.28);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+}
+
+.rank-import-status.is-error {
+  color: #9e2a2b;
+  background: rgba(158, 42, 43, 0.08);
+  border-color: rgba(158, 42, 43, 0.28);
+}
+
+.rank-dup-badge {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 5px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  border-radius: 3px;
+  background: var(--tray-band);
+  border: 1px solid var(--border-subtle);
+  color: var(--ink-muted);
+  vertical-align: middle;
 }
 
 .rank-table-wrap {
