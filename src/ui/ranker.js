@@ -13,8 +13,8 @@ import {
   pairKey,
   pickNextPair,
   recomputeRatings,
-} from '../elo_core.js?v=18';
-import { createBoardPlayer } from './board_player.js?v=18';
+} from '../elo_core.js?v=20';
+import { createBoardPlayer } from './board_player.js?v=20';
 
 const RANKER_STORAGE_KEY = 'blink_elo_ranker_v1';
 
@@ -159,17 +159,18 @@ export async function initRanker({ sound, CHAPTER_NAMES }) {
         <a class="wordmark ranker-wordmark" href="./" title="Back to main game">BLINK—</a>
         <span class="ranker-progress" id="rankProgress">0 matches · min 0/level</span>
       </div>
-      <div class="ranker-tools">
-        <button type="button" class="rank-pill-btn" id="btnRankPool" aria-expanded="false">Pool (<span id="rankPoolCount">0</span>)</button>
-        <button type="button" class="rank-pill-btn" id="btnRankReveal" aria-pressed="false">Reveal</button>
-        <button type="button" class="rank-pill-btn" id="btnRankDrawer">Rankings</button>
-        <button type="button" class="util-btn speed-btn" id="btnRankSpeed" aria-label="Cycle playback speed">1×</button>
-        <button type="button" class="util-btn" id="btnRankSound" aria-label="Toggle sound">
-          <svg id="rankIconSoundOn" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <div class="ranker-tools" role="toolbar" aria-label="Ranker controls">
+        <button type="button" class="rank-tool-btn" id="btnRankPool" aria-expanded="false">Pool (<span id="rankPoolCount">0</span>)</button>
+        <button type="button" class="rank-tool-btn" id="btnRankReveal" aria-pressed="false">Reveal</button>
+        <button type="button" class="rank-tool-btn" id="btnRankDrawer">Rankings</button>
+        <span class="util-sep" role="separator" aria-orientation="vertical"></span>
+        <button type="button" class="util-btn speed-btn" id="btnRankSpeed" aria-label="Cycle playback speed" title="Playback speed">1×</button>
+        <button type="button" class="util-btn" id="btnRankSound" aria-label="Mute sound" aria-pressed="false" title="Toggle sound">
+          <svg id="rankIconSoundOn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
             <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
           </svg>
-          <svg id="rankIconSoundOff" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" hidden>
+          <svg id="rankIconSoundOff" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
             <line x1="23" y1="9" x2="17" y2="15" />
             <line x1="17" y1="9" x2="23" y2="15" />
@@ -195,11 +196,11 @@ export async function initRanker({ sound, CHAPTER_NAMES }) {
 
     <div class="rank-mobile-tabs" id="rankMobileTabs" role="tablist">
       <button type="button" class="rank-tab-btn active" id="tabBtnA" role="tab" aria-selected="true">
-        <span class="rank-tab-letter">A</span>
+        <span class="rank-tab-letter">Puzzle A</span>
         <span class="rank-tab-meta" id="tabMetaA"></span>
       </button>
       <button type="button" class="rank-tab-btn" id="tabBtnB" role="tab" aria-selected="false">
-        <span class="rank-tab-letter">B</span>
+        <span class="rank-tab-letter">Puzzle B</span>
         <span class="rank-tab-meta" id="tabMetaB"></span>
       </button>
     </div>
@@ -207,18 +208,36 @@ export async function initRanker({ sound, CHAPTER_NAMES }) {
     <section class="rank-arena" id="rankArena">
       <article class="rank-pane active-mobile" id="paneA">
         <div class="rank-pane-head">
-          <span class="rank-side-badge">A</span>
-          <span class="rank-pane-title" id="paneTitleA">Puzzle A</span>
-          <span class="rank-pane-solved" id="paneSolvedA" hidden>SEALED</span>
+          <div class="rank-pane-ident">
+            <span class="rank-side-badge">A</span>
+            <span class="rank-pane-title" id="paneTitleA">Puzzle A</span>
+            <span class="rank-pane-solved" id="paneSolvedA" hidden>✓ Sealed</span>
+          </div>
+          <button type="button" class="util-btn restart-btn rank-pane-restart" id="btnResetA" aria-label="Restart Puzzle A from Blink 1" title="Restart Puzzle A" disabled>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+            <span>Restart</span>
+          </button>
         </div>
         <div class="rank-board-host" id="boardHostA"></div>
       </article>
 
       <article class="rank-pane" id="paneB">
         <div class="rank-pane-head">
-          <span class="rank-side-badge">B</span>
-          <span class="rank-pane-title" id="paneTitleB">Puzzle B</span>
-          <span class="rank-pane-solved" id="paneSolvedB" hidden>SEALED</span>
+          <div class="rank-pane-ident">
+            <span class="rank-side-badge">B</span>
+            <span class="rank-pane-title" id="paneTitleB">Puzzle B</span>
+            <span class="rank-pane-solved" id="paneSolvedB" hidden>✓ Sealed</span>
+          </div>
+          <button type="button" class="util-btn restart-btn rank-pane-restart" id="btnResetB" aria-label="Restart Puzzle B from Blink 1" title="Restart Puzzle B" disabled>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+            <span>Restart</span>
+          </button>
         </div>
         <div class="rank-board-host" id="boardHostB"></div>
       </article>
@@ -253,22 +272,22 @@ export async function initRanker({ sound, CHAPTER_NAMES }) {
       </div>
     </footer>
 
-    <div class="rank-toast" id="rankToast" hidden></div>
+    <div class="rank-toast" id="rankToast" role="status" aria-live="polite" hidden></div>
 
-    <!-- Collapsible Rankings Drawer Modal -->
-    <div class="modal-backdrop" id="rankingsModal" hidden>
+    <!-- Native <dialog> Elo Rankings Drawer -->
+    <dialog class="modal-dialog rank-drawer-dialog" id="rankingsModal" closedby="any" aria-labelledby="rankingsModalTitle">
       <div class="modal-sheet rank-drawer-sheet">
         <div class="modal-header">
           <div class="rank-drawer-title-wrap">
-            <h2>Elo Rankings</h2>
+            <h2 id="rankingsModalTitle">Elo Rankings</h2>
             <span class="ranker-progress" id="drawerProgress">0 matches · min 0/level</span>
           </div>
           <button type="button" class="modal-close" id="btnCloseRankings" aria-label="Close rankings">✕</button>
         </div>
 
         <div class="rank-drawer-actions">
-          <button type="button" class="rank-pill-btn" id="btnExportJson">Export JSON</button>
-          <button type="button" class="rank-pill-btn" id="btnExportCsv">Export CSV</button>
+          <button type="button" class="rank-tool-btn" id="btnExportJson">Export JSON</button>
+          <button type="button" class="rank-tool-btn" id="btnExportCsv">Export CSV</button>
         </div>
 
         <div class="rank-table-wrap">
@@ -295,7 +314,7 @@ export async function initRanker({ sound, CHAPTER_NAMES }) {
           </div>
         </div>
       </div>
-    </div>
+    </dialog>
   `;
 
   document.body.appendChild(root);
@@ -328,6 +347,8 @@ export async function initRanker({ sound, CHAPTER_NAMES }) {
     paneTitleB: root.querySelector('#paneTitleB'),
     paneSolvedA: root.querySelector('#paneSolvedA'),
     paneSolvedB: root.querySelector('#paneSolvedB'),
+    btnResetA: root.querySelector('#btnResetA'),
+    btnResetB: root.querySelector('#btnResetB'),
     boardHostA: root.querySelector('#boardHostA'),
     boardHostB: root.querySelector('#boardHostB'),
     voteBar: root.querySelector('#rankVoteBar'),
@@ -356,6 +377,7 @@ export async function initRanker({ sound, CHAPTER_NAMES }) {
     sound,
     getTickMs,
     dragGhostEl,
+    resetBtnEl: rdom.btnResetA,
     onSolved: () => {
       solvedInMatch.A = true;
       updatePaneHeaders();
@@ -368,6 +390,7 @@ export async function initRanker({ sound, CHAPTER_NAMES }) {
     sound,
     getTickMs,
     dragGhostEl,
+    resetBtnEl: rdom.btnResetB,
     onSolved: () => {
       solvedInMatch.B = true;
       updatePaneHeaders();
@@ -649,22 +672,42 @@ export async function initRanker({ sound, CHAPTER_NAMES }) {
     updatePaneHeaders();
   });
 
-  rdom.btnDrawer.addEventListener('click', () => {
+  function openRankingsDialog() {
     renderRankingsTable();
-    rdom.rankingsModal.hidden = false;
-  });
-
-  rdom.btnCloseRankings.addEventListener('click', () => {
-    resetRatingsConfirmUI();
-    rdom.rankingsModal.hidden = true;
-  });
-
-  rdom.rankingsModal.addEventListener('click', (e) => {
-    if (e.target === rdom.rankingsModal) {
-      resetRatingsConfirmUI();
-      rdom.rankingsModal.hidden = true;
+    if (typeof rdom.rankingsModal.showModal === 'function') {
+      if (!rdom.rankingsModal.open) rdom.rankingsModal.showModal();
+    } else {
+      rdom.rankingsModal.hidden = false;
     }
-  });
+  }
+
+  function closeRankingsDialog() {
+    if (typeof rdom.rankingsModal.close === 'function') {
+      if (rdom.rankingsModal.open) rdom.rankingsModal.close();
+    } else {
+      rdom.rankingsModal.hidden = true;
+      resetRatingsConfirmUI();
+    }
+  }
+
+  if (typeof HTMLDialogElement !== 'undefined' && !('closedBy' in HTMLDialogElement.prototype)) {
+    const isOutside = (e) => {
+      const r = rdom.rankingsModal.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    };
+    let pressedOutside = false;
+    rdom.rankingsModal.addEventListener('pointerdown', (e) => {
+      pressedOutside = isOutside(e);
+    });
+    rdom.rankingsModal.addEventListener('pointerup', (e) => {
+      if (pressedOutside && isOutside(e)) closeRankingsDialog();
+      pressedOutside = false;
+    });
+  }
+
+  rdom.btnDrawer.addEventListener('click', openRankingsDialog);
+  rdom.btnCloseRankings.addEventListener('click', closeRankingsDialog);
+  rdom.rankingsModal.addEventListener('close', resetRatingsConfirmUI);
 
   rdom.btnExportJson.addEventListener('click', () => {
     const payload = buildExportPayload(allLevels, matches, ratings);
@@ -708,6 +751,8 @@ export async function initRanker({ sound, CHAPTER_NAMES }) {
   rdom.btnSound.addEventListener('click', () => {
     sound.enabled = !sound.enabled;
     rdom.btnSound.classList.toggle('muted', !sound.enabled);
+    rdom.btnSound.setAttribute('aria-pressed', String(!sound.enabled));
+    rdom.btnSound.setAttribute('aria-label', sound.enabled ? 'Mute sound' : 'Unmute sound');
     rdom.iconSoundOn.hidden = !sound.enabled;
     rdom.iconSoundOff.hidden = sound.enabled;
   });
@@ -725,13 +770,7 @@ export async function initRanker({ sound, CHAPTER_NAMES }) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const tag = e.target?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return;
-    if (!rdom.rankingsModal.hidden) {
-      if (e.key === 'Escape') {
-        resetRatingsConfirmUI();
-        rdom.rankingsModal.hidden = true;
-      }
-      return;
-    }
+    if (rdom.rankingsModal.open) return;
 
     const key = e.key;
     const low = key.toLowerCase();

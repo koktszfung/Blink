@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" />
-  <link rel="stylesheet" href="./src/ui/styles.css?v=19" />
+  <link rel="stylesheet" href="./src/ui/styles.css?v=20" />
 </head>
 <body>
   <!-- Subtle archival rag-paper grain overlay (cached static tile, zero live SVG filter) -->
@@ -58,8 +58,10 @@
           </svg>
         </button>
         <button type="button" class="title-picker-btn" id="btnLevelDrawer" aria-label="Open portfolio index">
-          <span class="title-num" id="levelNumText">1 / 56</span>
-          <span class="title-name" id="levelNameText">Shade</span>
+          <span class="title-picker-inner">
+            <span class="title-num" id="levelNumText">1 / 56</span>
+            <span class="title-name" id="levelNameText">Shade</span>
+          </span>
         </button>
         <button type="button" class="nav-chevron" id="btnNext" aria-label="Next level">
           <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -164,6 +166,6 @@
     </div>
   </dialog>
 
-  <script type="module" src="./src/ui/app.js?v=19"></script>
+  <script type="module" src="./src/ui/app.js?v=20"></script>
 </body>
 </html>

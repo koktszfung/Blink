@@ -77,7 +77,15 @@ function tryReleasePointer(el, pointerId) {
 /**
  * Mount a self-contained playable BLINK board inside `container`.
  */
-export function createBoardPlayer({ container, uid, sound, getTickMs, dragGhostEl, onSolved = null }) {
+export function createBoardPlayer({
+  container,
+  uid,
+  sound,
+  getTickMs,
+  dragGhostEl,
+  onSolved = null,
+  resetBtnEl = null,
+}) {
   container.innerHTML = `
     <div class="board-stage rank-board-stage">
       <div class="board-frame" data-role="boardFrame">
@@ -99,29 +107,36 @@ export function createBoardPlayer({ container, uid, sound, getTickMs, dragGhostE
       <div class="tray-band" data-role="trayBand">
         <div class="tray-top-bar">
           <div class="placed-tabs" data-role="placedPills"></div>
-          <button type="button" class="btn-undo-inline" data-role="btnUndo" aria-label="Undo last placement" disabled>
-            <span aria-hidden="true">↩</span>
-            <span>Undo</span>
-          </button>
+          <div class="tray-edit-group" role="group" aria-label="Current Blink arrangement">
+            <button type="button" class="tray-tool-btn" data-role="btnUndo" aria-label="Undo last placement" disabled>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 14 4 9l5-5" />
+                <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" />
+              </svg>
+              <span>Undo</span>
+            </button>
+            <button type="button" class="tray-tool-btn" data-role="btnClear" aria-label="Clear current Blink placements" disabled>
+              <span>Clear</span>
+            </button>
+          </div>
         </div>
-        <div class="tray-notice" data-role="trayNotice" hidden></div>
+        <div class="tray-notice" data-role="trayNotice" role="status" aria-live="polite" hidden></div>
         <div class="scrap-tray" data-role="scrapTray"></div>
       </div>
-      <div class="solved-strip rank-solved-strip" data-role="solvedStrip" hidden>
+      <div class="solved-strip rank-solved-strip" data-role="solvedStrip" role="status" aria-live="polite" hidden>
         <div class="solved-stamp-row">
-          <span class="solved-stamp">SEALED</span>
+          <span class="solved-check-mark" aria-hidden="true">✓</span>
+          <span class="solved-stamp">Sealed</span>
         </div>
         <div class="solved-actions">
           <button type="button" class="btn-solved-ghost" data-role="btnSolvedRewind">Rewind</button>
-          <button type="button" class="btn-solved-ghost" data-role="btnSolvedReset">↺ Reset</button>
+          <button type="button" class="btn-solved-ghost" data-role="btnSolvedReset">Restart</button>
         </div>
       </div>
     </div>
     <div class="action-bar rank-action-bar" data-role="actionBar">
-      <button type="button" class="btn-ghost" data-role="btnReset">↺ Reset</button>
-      <button type="button" class="btn-ghost btn-rewind-step" data-role="btnRewindStep" hidden aria-label="Rewind one blink">Rewind</button>
+      <button type="button" class="btn-rewind-step" data-role="btnRewindStep" hidden aria-label="Rewind to Blink 1">← Blink 1</button>
       <button type="button" class="btn-primary" data-role="btnBlink">Blink</button>
-      <button type="button" class="btn-ghost" data-role="btnClear">Clear</button>
     </div>
   `;
 
@@ -148,7 +163,7 @@ export function createBoardPlayer({ container, uid, sound, getTickMs, dragGhostE
     btnSolvedRewind: q('btnSolvedRewind'),
     btnSolvedReset: q('btnSolvedReset'),
     actionBar: q('actionBar'),
-    btnReset: q('btnReset'),
+    btnReset: resetBtnEl,
     btnRewindStep: q('btnRewindStep'),
     btnBlink: q('btnBlink'),
     btnClear: q('btnClear'),
@@ -528,11 +543,24 @@ export function createBoardPlayer({ container, uid, sound, getTickMs, dragGhostE
 
     els.btnUndo.disabled = phase === 'RUNNING' || undoStack.length === 0;
     const isUntouched = currentBlink === 1 && phase === 'SETUP' && !anyPlaced;
-    els.btnReset.disabled = phase === 'RUNNING' || isUntouched;
+    if (els.btnReset) els.btnReset.disabled = phase === 'RUNNING' || isUntouched;
     els.btnClear.disabled = !anyPlaced || phase === 'RUNNING';
+
+    const clearLabel = totalBlinks > 1 && currentBlink > 1 ? `Clear B${currentBlink}` : 'Clear';
+    const clearSpan = els.btnClear.querySelector('span');
+    if (clearSpan) clearSpan.textContent = clearLabel;
+    else els.btnClear.textContent = clearLabel;
+    els.btnClear.setAttribute(
+      'aria-label',
+      totalBlinks > 1 ? `Clear Blink ${currentBlink} placements` : 'Clear current Blink placements'
+    );
 
     const showRewindStep = totalBlinks > 1 && currentBlink > 1 && phase === 'SETUP';
     els.btnRewindStep.hidden = !showRewindStep;
+    if (showRewindStep) {
+      els.btnRewindStep.textContent = `← Blink ${currentBlink - 1}`;
+      els.btnRewindStep.setAttribute('aria-label', `Rewind to Blink ${currentBlink - 1}`);
+    }
     els.actionBar.classList.toggle('has-rewind-step', showRewindStep);
 
     els.btnBlink.classList.remove('rewind-mode', 'skip-mode');
@@ -541,10 +569,11 @@ export function createBoardPlayer({ container, uid, sound, getTickMs, dragGhostE
       els.btnBlink.classList.add('skip-mode');
       els.btnBlink.disabled = false;
     } else if (phase === 'SETUP') {
-      els.btnBlink.textContent = totalBlinks > 1 ? `Blink ${currentBlink}/${totalBlinks}` : 'Blink';
+      els.btnBlink.textContent = totalBlinks > 1 ? `Blink ${currentBlink} / ${totalBlinks}` : 'Blink';
       els.btnBlink.disabled = !allTrayItemsPlaced();
     } else {
-      els.btnBlink.textContent = 'Rewind';
+      els.btnBlink.textContent =
+        totalBlinks > 1 && currentBlink > 1 ? `Rewind Blink ${currentBlink}` : 'Rewind';
       els.btnBlink.classList.add('rewind-mode');
       els.btnBlink.disabled = false;
     }
@@ -790,7 +819,7 @@ export function createBoardPlayer({ container, uid, sound, getTickMs, dragGhostE
       if (sim.status === 'LOOP') {
         phase = 'AFTER';
         renderPlacedScraps();
-        setTrayFeedback('The ink loops — rewind and rearrange.', 'err');
+        setTrayFeedback('The ink loops. Rewind and rearrange.', 'err');
         updateActionBar();
         return;
       }
@@ -801,7 +830,7 @@ export function createBoardPlayer({ container, uid, sound, getTickMs, dragGhostE
         phase = 'SETUP';
         pendingBlinkTransition = true;
         renderPlacedScraps();
-        setTrayFeedback(`Blink ${currentBlink - 1} settled — rearrange for Blink ${currentBlink}`, 'info');
+        setTrayFeedback(`Blink ${currentBlink - 1} settled. Rearrange for Blink ${currentBlink}.`, 'info');
         updateActionBar();
         return;
       }
@@ -1253,9 +1282,11 @@ export function createBoardPlayer({ container, uid, sound, getTickMs, dragGhostE
 
   // Wire buttons
   els.btnUndo.addEventListener('click', performUndo);
-  els.btnReset.addEventListener('click', () => {
-    if (phase !== 'RUNNING') resetLevelToInitial(false);
-  });
+  if (els.btnReset) {
+    els.btnReset.addEventListener('click', () => {
+      if (phase !== 'RUNNING') resetLevelToInitial(false);
+    });
+  }
   els.btnBlink.addEventListener('click', startBlink);
   els.boardFrame.addEventListener('click', () => {
     if (phase === 'RUNNING') skipActivePlayback();

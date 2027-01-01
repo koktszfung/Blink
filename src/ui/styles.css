@@ -292,11 +292,18 @@ html, body {
   border-radius: var(--radius-sm);
   cursor: pointer;
   display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  transition: background-color 150ms ease-out, border-color 150ms ease-out;
+}
+
+.title-picker-inner {
+  display: inline-flex;
   align-items: baseline;
   justify-content: center;
   gap: 8px;
-  white-space: nowrap;
-  transition: background-color 150ms ease-out, border-color 150ms ease-out;
+  line-height: 1;
 }
 
 @media (hover: hover) {
@@ -314,6 +321,7 @@ html, body {
   font-size: var(--text-sm);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
+  line-height: 1;
   color: var(--ink-muted);
 }
 
@@ -321,6 +329,7 @@ html, body {
   font-family: var(--font-serif);
   font-size: 1.25rem;
   font-weight: 600;
+  line-height: 1;
   color: var(--ink);
   letter-spacing: -0.01em;
 }
@@ -1456,12 +1465,12 @@ html, body {
 }
 
 @media (min-width: 960px) and (min-height: 580px) {
-  body:not(.editor-active) {
+  body:not(.editor-active):not(.rank-mode) {
     --board-max-w: 580px;
     --cell-max-px: 108px;
   }
 
-  body:not(.editor-active) .app {
+  body:not(.editor-active):not(.rank-mode) .app {
     max-width: 1080px;
     padding: 14px 32px 24px;
     display: grid;
@@ -1480,7 +1489,7 @@ html, body {
   }
 
   /* Single compact desktop navigation line */
-  body:not(.editor-active) .masthead {
+  body:not(.editor-active):not(.rank-mode) .masthead {
     grid-area: header;
     display: grid;
     grid-template-columns: 1fr auto 1fr;
@@ -1490,17 +1499,17 @@ html, body {
     border-bottom: 1px solid var(--hairline);
   }
 
-  body:not(.editor-active) .utility-rail {
+  body:not(.editor-active):not(.rank-mode) .utility-rail {
     display: contents;
   }
 
-  body:not(.editor-active) .wordmark {
+  body:not(.editor-active):not(.rank-mode) .wordmark {
     grid-area: brand;
     font-size: 1.5rem;
     justify-self: start;
   }
 
-  body:not(.editor-active) .title-row {
+  body:not(.editor-active):not(.rank-mode) .title-row {
     grid-area: nav;
     border-top: none;
     padding-top: 0;
@@ -1508,18 +1517,18 @@ html, body {
     justify-self: center;
   }
 
-  body:not(.editor-active) .title-name {
+  body:not(.editor-active):not(.rank-mode) .title-name {
     font-size: 1.375rem;
   }
 
-  body:not(.editor-active) .top-actions {
+  body:not(.editor-active):not(.rank-mode) .top-actions {
     grid-area: actions;
     justify-self: end;
     margin-right: 0;
   }
 
   /* Generous left-column hero board */
-  body:not(.editor-active) .board-stage {
+  body:not(.editor-active):not(.rank-mode) .board-stage {
     grid-area: board;
     padding: 8px 4px;
     height: 100%;
@@ -1527,30 +1536,30 @@ html, body {
   }
 
   /* Right-column tactile drafting console (vertically centered beside board) */
-  body:not(.editor-active) .tray-section {
+  body:not(.editor-active):not(.rank-mode) .tray-section {
     grid-area: tray;
     width: 100%;
     min-height: 0;
   }
 
-  body:not(.editor-active) .tray-band {
+  body:not(.editor-active):not(.rank-mode) .tray-band {
     padding: 4px 12px 14px;
     justify-content: flex-start;
   }
 
-  body:not(.editor-active) .scrap-tray {
+  body:not(.editor-active):not(.rank-mode) .scrap-tray {
     min-block-size: 156px;
     align-content: center;
     gap: 20px;
     padding: 18px 6px 10px;
   }
 
-  body:not(.editor-active) .solved-strip {
+  body:not(.editor-active):not(.rank-mode) .solved-strip {
     padding: 20px 16px;
     gap: 14px;
   }
 
-  body:not(.editor-active) .action-bar {
+  body:not(.editor-active):not(.rank-mode) .action-bar {
     grid-area: actions;
     width: 100%;
   }

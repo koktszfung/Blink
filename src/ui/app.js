@@ -2224,13 +2224,13 @@ async function fetchCandidatePool() {
 async function init() {
   if (IS_RANK_QUERY) {
     dom.appRoot.hidden = true;
-    await loadStylesheet('./src/ui/ranker.css?v=19');
-    const { initRanker } = await import('./ranker.js?v=19');
+    await loadStylesheet('./src/ui/ranker.css?v=20');
+    const { initRanker } = await import('./ranker.js?v=20');
     await initRanker({ sound, CHAPTER_NAMES });
     return;
   }
 
-  const resp = await fetch('./src/levels/campaign.json?v=19');
+  const resp = await fetch('./src/levels/campaign.json?v=20');
   LEVELS = await resp.json();
 
   const params = _INIT_PARAMS;
@@ -2249,10 +2249,10 @@ async function init() {
   }
 
   if (IS_EDITOR_QUERY) {
-    await loadStylesheet('./src/ui/editor.css?v=19');
+    await loadStylesheet('./src/ui/editor.css?v=20');
     const appApi = buildEditorAppApi();
     window.__BLINK_APP__ = appApi;
-    const { initEditor } = await import('./editor.js?v=19');
+    const { initEditor } = await import('./editor.js?v=20');
     await initEditor(appApi, { initialCampaignIdx: startIdx });
     return;
   }
