@@ -135,13 +135,14 @@ test('mergeMatches deduplicates exact keys and sorts chronologically', () => {
   assert.equal(res.matches[3].timestamp, '2026-05-01T11:00:00Z');
 });
 
-test('detectDuplicatePrototypes identifies all 11 campaign duplicates (76 -> 65 unique)', () => {
+test('detectDuplicatePrototypes identifies all 9 campaign duplicates (71 -> 62 unique)', () => {
   const { campaignLevels, protoLevels, dupInfo } = loadLevelCatalog();
-  assert.equal(campaignLevels.length, 56);
+  assert.equal(campaignLevels.length, 51);
   assert.equal(protoLevels.length, 20);
-  assert.equal(dupInfo.duplicateProtoIds.size, 11);
-  assert.equal(campaignLevels.length + protoLevels.length - dupInfo.duplicateProtoIds.size, 65);
-  assert.equal(dupInfo.protoToCampaign.get('proto-r1-01-sluice'), 'ch3-07-sluice');
+  assert.equal(dupInfo.duplicateProtoIds.size, 9);
+  assert.equal(campaignLevels.length + protoLevels.length - dupInfo.duplicateProtoIds.size, 62);
+  assert.equal(dupInfo.protoToCampaign.get('proto-b2-03-pinhole'), 'ch4-07-pinhole');
+  assert.equal(dupInfo.protoToCampaign.get('proto-b3-03-ratchet'), 'ch3-07-ratchet');
   assert.equal(dupInfo.protoToCampaign.get('proto-b3-01-escapement'), 'ch6-05-escapement');
 });
 
@@ -182,10 +183,10 @@ test('Shuffled Elo, Bradley-Terry MLE, and repeat/alias consistency work accurat
   assert.equal(rc.agreementRate, 0.5);
 });
 
-test('Precomputed docs/level_metrics.json covers all 76 levels with complete schema', () => {
+test('Precomputed docs/level_metrics.json covers all 71 levels with complete schema', () => {
   const { catalog } = loadLevelCatalog();
   const metrics = loadPrecomputedMetrics();
-  assert.equal(metrics.size, 76);
+  assert.equal(metrics.size, 71);
   for (const id of catalog.keys()) {
     const rec = metrics.get(id);
     assert.ok(rec, `Missing precomputed metrics for ${id}`);
