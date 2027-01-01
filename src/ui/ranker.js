@@ -10,10 +10,13 @@ import {
   buildExportPayload,
   buildLeaderboard,
   computeMatchDeltas,
+  detectDuplicatePrototypes,
+  extractMatchesFromPayload,
+  mergeMatches,
   pairKey,
   pickNextPair,
   recomputeRatings,
-} from '../elo_core.js?v=20';
+} from '../elo_core.js?v=21';
 import { createBoardPlayer } from './board_player.js?v=20';
 
 const RANKER_STORAGE_KEY = 'blink_elo_ranker_v1';
@@ -80,6 +83,9 @@ export async function initRanker({ sound, CHAPTER_NAMES }) {
     levelById.set(item.id, item);
   }
 
+  // Auto-detect prototype entries that duplicate a campaign level (by normalized title or geometry)
+  const { duplicateProtoIds, protoToCampaign } = detectDuplicatePrototypes(campRaw, protoRaw);
+
   const allIds = allLevels.map((l) => l.id);
   const chapterKeys = [...new Set(allLevels.map((l) => l._chapterKey))];
 
@@ -99,6 +105,7 @@ export async function initRanker({ sound, CHAPTER_NAMES }) {
     sources: { campaign: true, prototypes: true },
     chapters: Object.fromEntries(chapterKeys.map((k) => [k, true])),
     roles: Object.fromEntries(ROLES.map((r) => [r, true])),
+    hideDuplicatePrototypes: true,
   };
 
   // Restore persisted state from localStorage
@@ -123,6 +130,9 @@ export async function initRanker({ sound, CHAPTER_NAMES }) {
           for (const r of ROLES) {
             if (r in raw.filters.roles) filters.roles[r] = Boolean(raw.filters.roles[r]);
           }
+        }
+        if (typeof raw.filters.hideDuplicatePrototypes === 'boolean') {
+          filters.hideDuplicatePrototypes = raw.filters.hideDuplicatePrototypes;
         }
       }
       ratings = recomputeRatings(allIds, matches);
@@ -183,6 +193,10 @@ export async function initRanker({ sound, CHAPTER_NAMES }) {
       <div class="rank-filter-group">
         <span class="rank-filter-label">Source</span>
         <div class="rank-filter-checks" id="filterSources"></div>
+      </div>
+      <div class="rank-filter-group">
+        <span class="rank-filter-label">Dedupe</span>
+        <div class="rank-filter-checks" id="filterDedupe"></div>
       </div>
       <div class="rank-filter-group">
         <span class="rank-filter-label">Chapter</span>
@@ -288,7 +302,10 @@ export async function initRanker({ sound, CHAPTER_NAMES }) {
         <div class="rank-drawer-actions">
           <button type="button" class="rank-tool-btn" id="btnExportJson">Export JSON</button>
           <button type="button" class="rank-tool-btn" id="btnExportCsv">Export CSV</button>
+          <button type="button" class="rank-tool-btn" id="btnImportJson">Import / Merge JSON</button>
+          <input type="file" id="inputImportJson" accept=".json,application/json" multiple hidden />
         </div>
+        <div class="rank-import-status" id="rankImportStatus" role="status" aria-live="polite" hidden></div>
 
         <div class="rank-table-wrap">
           <table class="rank-table">
@@ -327,6 +344,7 @@ export async function initRanker({ sound, CHAPTER_NAMES }) {
     btnPool: root.querySelector('#btnRankPool'),
     poolPanel: root.querySelector('#rankPoolPanel'),
     filterSources: root.querySelector('#filterSources'),
+    filterDedupe: root.querySelector('#filterDedupe'),
     filterChapters: root.querySelector('#filterChapters'),
     filterRoles: root.querySelector('#filterRoles'),
     btnReveal: root.querySelector('#btnRankReveal'),
@@ -362,6 +380,9 @@ export async function initRanker({ sound, CHAPTER_NAMES }) {
     btnCloseRankings: root.querySelector('#btnCloseRankings'),
     btnExportJson: root.querySelector('#btnExportJson'),
     btnExportCsv: root.querySelector('#btnExportCsv'),
+    btnImportJson: root.querySelector('#btnImportJson'),
+    inputImportJson: root.querySelector('#inputImportJson'),
+    importStatus: root.querySelector('#rankImportStatus'),
     rankingsBody: root.querySelector('#rankingsBody'),
     btnResetRatings: root.querySelector('#btnResetRatings'),
     resetConfirmRow: root.querySelector('#resetRatingsConfirmRow'),
@@ -402,7 +423,8 @@ export async function initRanker({ sound, CHAPTER_NAMES }) {
       (l) =>
         filters.sources[l._source] &&
         filters.chapters[l._chapterKey] &&
-        filters.roles[l.role || 'exercise']
+        filters.roles[l.role || 'exercise'] &&
+        !(filters.hideDuplicatePrototypes && duplicateProtoIds.has(l.id))
     );
   }
 
@@ -577,11 +599,13 @@ export async function initRanker({ sound, CHAPTER_NAMES }) {
 
   // Render Pool filter checkboxes
   function renderFilterControls() {
-    const makeCheck = (label, checked, onChange) => {
+    const makeCheck = (label, checked, onChange, { id = null, title = null } = {}) => {
       const wrap = document.createElement('label');
       wrap.className = 'rank-check-chip' + (checked ? ' checked' : '');
+      if (title) wrap.title = title;
       const input = document.createElement('input');
       input.type = 'checkbox';
+      if (id) input.id = id;
       input.checked = checked;
       input.addEventListener('change', () => {
         wrap.classList.toggle('checked', input.checked);
@@ -594,6 +618,7 @@ export async function initRanker({ sound, CHAPTER_NAMES }) {
         } else {
           updateProgressCounters();
         }
+        if (rdom.rankingsModal.open) renderRankingsTable();
       });
       const span = document.createElement('span');
       span.textContent = label;
@@ -611,6 +636,21 @@ export async function initRanker({ sound, CHAPTER_NAMES }) {
       makeCheck(`Prototypes (${protoRaw.length})`, filters.sources.prototypes, (v) => {
         filters.sources.prototypes = v;
       })
+    );
+
+    rdom.filterDedupe.innerHTML = '';
+    rdom.filterDedupe.appendChild(
+      makeCheck(
+        'Hide prototypes already in campaign',
+        filters.hideDuplicatePrototypes,
+        (v) => {
+          filters.hideDuplicatePrototypes = v;
+        },
+        {
+          id: 'chkHideDuplicateProtos',
+          title: `${duplicateProtoIds.size} prototype entries match a campaign level by title or board geometry`,
+        }
+      )
     );
 
     rdom.filterChapters.innerHTML = '';
@@ -633,6 +673,18 @@ export async function initRanker({ sound, CHAPTER_NAMES }) {
   }
 
   // Rankings Drawer
+  function setImportStatus(text, isError = false) {
+    if (!text) {
+      rdom.importStatus.textContent = '';
+      rdom.importStatus.classList.remove('is-error');
+      rdom.importStatus.hidden = true;
+      return;
+    }
+    rdom.importStatus.textContent = text;
+    rdom.importStatus.classList.toggle('is-error', isError);
+    rdom.importStatus.hidden = false;
+  }
+
   function resetRatingsConfirmUI() {
     rdom.btnResetRatings.hidden = false;
     rdom.btnResetRatings.disabled = matches.length === 0;
@@ -642,20 +694,74 @@ export async function initRanker({ sound, CHAPTER_NAMES }) {
   function renderRankingsTable() {
     resetRatingsConfirmUI();
     updateProgressCounters();
-    const board = buildLeaderboard(allLevels, ratings);
+    // Show active non-duplicate levels, plus any hidden duplicate prototype that already has matches
+    const displayLevels = allLevels.filter(
+      (l) =>
+        !filters.hideDuplicatePrototypes ||
+        !duplicateProtoIds.has(l.id) ||
+        (ratings[l.id]?.games || 0) > 0
+    );
+    const board = buildLeaderboard(displayLevels, ratings);
     rdom.rankingsBody.innerHTML = board
-      .map(
-        (row) => `
+      .map((row) => {
+        const dupTarget = protoToCampaign.get(row.id);
+        const dupTag = dupTarget
+          ? ` <span class="rank-dup-badge" title="Duplicate of ${escapeHtml(dupTarget)}">dup</span>`
+          : '';
+        return `
       <tr class="${row.games === 0 ? 'unplayed-row' : ''}">
         <td class="num">${row.rank}</td>
-        <td class="mono">${escapeHtml(row.id)}</td>
+        <td class="mono">${escapeHtml(row.id)}${dupTag}</td>
         <td class="serif-cell">${escapeHtml(row.title)}</td>
         <td class="num elo-cell">${row.elo.toFixed(1)}</td>
         <td class="num mono">${row.wins}–${row.losses}–${row.ties}</td>
         <td class="num">${row.games}</td>
-      </tr>`
-      )
+      </tr>`;
+      })
       .join('');
+  }
+
+  async function handleImportFiles(fileList) {
+    const files = Array.from(fileList || []);
+    if (files.length === 0) return;
+
+    const incoming = [];
+    let parsedFiles = 0;
+    let failedFiles = 0;
+
+    for (const file of files) {
+      try {
+        const text = await file.text();
+        const raw = JSON.parse(text);
+        const extracted = extractMatchesFromPayload(raw);
+        incoming.push(...extracted);
+        parsedFiles++;
+      } catch (_) {
+        failedFiles++;
+      }
+    }
+
+    if (parsedFiles === 0) {
+      setImportStatus('Could not parse selected JSON file(s).', true);
+      return;
+    }
+
+    const merged = mergeMatches(matches, incoming);
+    matches = merged.matches;
+    for (const m of matches) {
+      seenPairs.add(pairKey(m.idA, m.idB));
+    }
+    ratings = recomputeRatings(allIds, matches);
+    saveState();
+    renderRankingsTable();
+
+    const addedLabel = `+${merged.addedCount} new ${merged.addedCount === 1 ? 'match' : 'matches'}`;
+    const dupLabel = `${merged.duplicateCount} ${merged.duplicateCount === 1 ? 'duplicate' : 'duplicates'} skipped`;
+    const errSuffix = failedFiles > 0 ? ` · ${failedFiles} invalid ${failedFiles === 1 ? 'file' : 'files'}` : '';
+    const summary = `${addedLabel} · ${dupLabel}${errSuffix}`;
+    setImportStatus(summary, false);
+    showToast(summary);
+    if (merged.addedCount > 0) sound.playPlaceArrow();
   }
 
   // Wire UI Events
@@ -707,7 +813,10 @@ export async function initRanker({ sound, CHAPTER_NAMES }) {
 
   rdom.btnDrawer.addEventListener('click', openRankingsDialog);
   rdom.btnCloseRankings.addEventListener('click', closeRankingsDialog);
-  rdom.rankingsModal.addEventListener('close', resetRatingsConfirmUI);
+  rdom.rankingsModal.addEventListener('close', () => {
+    resetRatingsConfirmUI();
+    setImportStatus('');
+  });
 
   rdom.btnExportJson.addEventListener('click', () => {
     const payload = buildExportPayload(allLevels, matches, ratings);
@@ -719,6 +828,15 @@ export async function initRanker({ sound, CHAPTER_NAMES }) {
     const csv = buildExportCsv(allLevels, ratings);
     downloadBlob('blink-elo-rankings.csv', csv, 'text/csv;charset=utf-8');
     showToast('Exported CSV');
+  });
+
+  rdom.btnImportJson.addEventListener('click', () => {
+    rdom.inputImportJson.click();
+  });
+
+  rdom.inputImportJson.addEventListener('change', async () => {
+    await handleImportFiles(rdom.inputImportJson.files);
+    rdom.inputImportJson.value = '';
   });
 
   rdom.btnResetRatings.addEventListener('click', () => {
@@ -735,6 +853,7 @@ export async function initRanker({ sound, CHAPTER_NAMES }) {
     lastPairKey = null;
     ratings = recomputeRatings(allIds, []);
     saveState();
+    setImportStatus('');
     renderRankingsTable();
     sound.playReturn();
     showToast('Ratings reset');

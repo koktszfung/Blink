@@ -3,17 +3,22 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
   INITIAL_ELO,
+  analyzeRepeatConsistency,
   buildExportCsv,
   buildExportPayload,
+  computeBradleyTerry,
   computeMatchDeltas,
+  computeShuffledElo,
+  detectDuplicatePrototypes,
   kFactor,
+  mergeMatches,
   pairKey,
   pearsonR,
   pickNextPair,
   recomputeRatings,
   spearmanRho,
 } from '../src/elo_core.js';
-import { analyzeEloDataset } from '../tools/elo_analyze.js';
+import { analyzeEloDataset, loadLevelCatalog, loadPrecomputedMetrics } from '../tools/elo_analyze.js';
 
 test('Elo K-factor, updates, tie handling, and exact Undo recomputation', () => {
   assert.equal(kFactor(0), 32);
@@ -105,4 +110,94 @@ test('Pearson r, Spearman rho, CSV/JSON export, and elo_analyze integration', ()
   assert.ok(analysis.correlations.length > 0);
   assert.ok(analysis.correlations.some((c) => c.feature === 'legalSpace'));
   assert.ok(analysis.correlations.some((c) => c.feature === 'ticks'));
+});
+
+test('mergeMatches deduplicates exact keys and sorts chronologically', () => {
+  const existing = [
+    { timestamp: '2026-05-01T10:05:00Z', idA: 'L1', idB: 'L2', outcome: 'A' },
+    { timestamp: '2026-05-01T10:10:00Z', idA: 'L2', idB: 'L3', outcome: 'B' },
+  ];
+  const incoming = [
+    // Duplicate of existing[0]
+    { timestamp: '2026-05-01T10:05:00Z', idA: 'L1', idB: 'L2', outcome: 'A' },
+    // Earlier timestamp from mobile device
+    { timestamp: '2026-05-01T09:00:00Z', idA: 'L1', idB: 'L3', outcome: 'TIE' },
+    // Duplicate within incoming itself
+    { timestamp: '2026-05-01T09:00:00Z', idA: 'L1', idB: 'L3', outcome: 'TIE' },
+    // Same pair & outcome but distinct timestamp -> NOT a duplicate
+    { timestamp: '2026-05-01T11:00:00Z', idA: 'L1', idB: 'L2', outcome: 'A' },
+  ];
+  const res = mergeMatches(existing, incoming);
+  assert.equal(res.addedCount, 2);
+  assert.equal(res.duplicateCount, 2);
+  assert.equal(res.matches.length, 4);
+  assert.equal(res.matches[0].timestamp, '2026-05-01T09:00:00Z');
+  assert.equal(res.matches[3].timestamp, '2026-05-01T11:00:00Z');
+});
+
+test('detectDuplicatePrototypes identifies all 11 campaign duplicates (76 -> 65 unique)', () => {
+  const { campaignLevels, protoLevels, dupInfo } = loadLevelCatalog();
+  assert.equal(campaignLevels.length, 56);
+  assert.equal(protoLevels.length, 20);
+  assert.equal(dupInfo.duplicateProtoIds.size, 11);
+  assert.equal(campaignLevels.length + protoLevels.length - dupInfo.duplicateProtoIds.size, 65);
+  assert.equal(dupInfo.protoToCampaign.get('proto-r1-01-sluice'), 'ch3-07-sluice');
+  assert.equal(dupInfo.protoToCampaign.get('proto-b3-01-escapement'), 'ch6-05-escapement');
+});
+
+test('Shuffled Elo, Bradley-Terry MLE, and repeat/alias consistency work accurately', () => {
+  const ids = ['ch1-04-canal', 'ch3-07-sluice', 'ch4-07-tintgate', 'proto-r1-01-sluice'];
+  const matches = [
+    { timestamp: '2026-05-01T10:00:00Z', idA: 'ch1-04-canal', idB: 'ch3-07-sluice', outcome: 'A' },
+    { timestamp: '2026-05-01T10:01:00Z', idA: 'ch3-07-sluice', idB: 'ch4-07-tintgate', outcome: 'A' },
+    { timestamp: '2026-05-01T10:02:00Z', idA: 'ch1-04-canal', idB: 'ch4-07-tintgate', outcome: 'A' },
+    // Repeat via prototype alias (proto-r1-01-sluice === ch3-07-sluice), reversing earlier outcome!
+    { timestamp: '2026-05-01T10:03:00Z', idA: 'proto-r1-01-sluice', idB: 'ch1-04-canal', outcome: 'A' },
+    // Direct consistent repeat
+    { timestamp: '2026-05-01T10:04:00Z', idA: 'ch1-04-canal', idB: 'ch4-07-tintgate', outcome: 'A' },
+  ];
+
+  // Deterministic 500-pass Shuffled Elo
+  const shuf1 = computeShuffledElo(ids, matches, { passes: 500, seed: 42 });
+  const shuf2 = computeShuffledElo(ids, matches, { passes: 500, seed: 42 });
+  assert.equal(shuf1['ch1-04-canal'].meanElo, shuf2['ch1-04-canal'].meanElo);
+  assert.ok(shuf1['ch1-04-canal'].meanElo > shuf1['ch4-07-tintgate'].meanElo);
+
+  // Regularized Bradley-Terry MLE stays finite even for undefeated/winless levels
+  const bt = computeBradleyTerry(ids, matches, { priorDraws: 0.5 });
+  assert.equal(bt.converged, true);
+  assert.ok(Number.isFinite(bt.ratings['proto-r1-01-sluice'].theta));
+  assert.ok(Number.isFinite(bt.ratings['ch4-07-tintgate'].theta));
+  assert.ok(bt.ratings['ch1-04-canal'].theta > bt.ratings['ch4-07-tintgate'].theta);
+
+  // Repeat & alias consistency check
+  const aliasMap = new Map([['proto-r1-01-sluice', 'ch3-07-sluice']]);
+  const rc = analyzeRepeatConsistency(matches, aliasMap);
+  assert.equal(rc.totalRepeatedPairs, 2);
+  assert.equal(rc.aliasRepeatedPairs, 1);
+  assert.equal(rc.consistentPairs, 1);
+  assert.equal(rc.flipFlops.length, 1);
+  assert.equal(rc.flipFlops[0].viaAlias, true);
+  assert.equal(rc.flipFlops[0].hasDecisiveFlip, true);
+  assert.equal(rc.agreementRate, 0.5);
+});
+
+test('Precomputed docs/level_metrics.json covers all 76 levels with complete schema', () => {
+  const { catalog } = loadLevelCatalog();
+  const metrics = loadPrecomputedMetrics();
+  assert.equal(metrics.size, 76);
+  for (const id of catalog.keys()) {
+    const rec = metrics.get(id);
+    assert.ok(rec, `Missing precomputed metrics for ${id}`);
+    assert.equal(typeof rec.totalPlacements, 'number');
+    assert.equal(typeof rec.minTicks, 'number');
+    assert.equal(typeof rec.chainBlockCount, 'number');
+    assert.equal(typeof rec.vacateCount, 'number');
+    assert.ok(['NONE', 'LR', 'TB', 'ROT180', 'ROT90'].includes(rec.symmetryClass));
+    assert.equal(typeof rec.WALL_BOUNCE, 'boolean');
+    assert.equal(typeof rec.OVERLAP_REQUIRED, 'boolean');
+    assert.equal(typeof rec.MULTI_BLINK_REQUIRED, 'boolean');
+    if (rec.blinks === 1) assert.equal(rec.ablationSingleBlink, null);
+    if (rec.mode === 'switcheroo') assert.equal(rec.ablationOverlapDisabled, null);
+  }
 });
