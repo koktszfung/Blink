@@ -12,7 +12,7 @@ import {
   isPerimeterEdgeWall,
   isPerimeterSealed,
   isValidEdgeWall,
-} from '../engine.js?v=18';
+} from '../engine.js?v=22';
 
 export const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -343,11 +343,33 @@ export function createScrapSVG(
 
 /**
  * Stencil Dart (Carved 90°) (`dart-knockout-l`) in viewBox="0 0 100 100".
- * Every rendered arrow receives a unique SVG mask ID to prevent cross-arrow mask collisions.
+ * - polarity === "dark" (default): solid-ink dart with carved white CW/CCW 90° turn-hook.
+ * - polarity === "light": hollow / light-core dark-outlined dart ("light ink") with the same
+ *   CW/CCW 90° turn-hook silhouette and an optional pinned-in-shadow dashed contour driven by CSS.
+ * Every rendered dark arrow receives a unique SVG mask ID to prevent cross-arrow mask collisions.
  */
-export function arrowGlyphMarkup(color = 'black', turn = 'CW') {
-  const ink = INK_HEX[color] || INK_HEX.black;
+export function arrowGlyphMarkup(color = 'black', turn = 'CW', polarity = 'dark') {
   const isCCW = turn === 'CCW';
+
+  if (polarity === 'light') {
+    const cwLightCore = `
+      <path class="light-dart-pin-halo" d="M9 12 L94 50 L9 88 L22 50 Z" fill="none" stroke="var(--light-dart-stroke, #4B453D)" stroke-width="2.6" stroke-dasharray="5.5 4" stroke-linejoin="miter" opacity="var(--light-pin-opacity, 0)"/>
+      <path class="light-dart-body" d="M15 19 L85 50 L15 81 L26 50 Z" fill="var(--light-dart-fill, #FFFFFF)" stroke="var(--light-dart-stroke, #181715)" stroke-width="6.6" stroke-linejoin="miter" stroke-miterlimit="6"/>
+      <path class="light-dart-hook" d="M33 42 L48 42 L48 53" fill="none" stroke="var(--light-dart-hook, #181715)" stroke-width="5.2" stroke-linejoin="miter" stroke-linecap="square"/>
+      <path class="light-dart-hook-tip" d="M41 51 L55 51 L48 61 Z" fill="var(--light-dart-hook, #181715)"/>
+    `;
+    const body = isCCW
+      ? `<g transform="translate(0 100) scale(1 -1)">${cwLightCore}</g>`
+      : cwLightCore;
+
+    return `
+      <svg class="arrow-glyph polarity-light" viewBox="0 0 100 100" aria-label="light ${turn} arrow">
+        ${body}
+      </svg>
+    `;
+  }
+
+  const ink = INK_HEX[color] || INK_HEX.black;
   const maskId = `dart_mask_${++dartMaskCounter}`;
 
   const cwCore = `<defs><mask id="${maskId}"><rect width="100" height="100" fill="white"/><path d="M31 42 L47 42 L47 54" fill="none" stroke="black" stroke-width="5" stroke-linejoin="miter" stroke-linecap="square"/><path d="M39.5 52 L54.5 52 L47 62 Z" fill="black"/></mask></defs><path d="M12 16 L88 50 L12 84 L24 50 Z" fill="currentColor" mask="url(#${maskId})"/>`;

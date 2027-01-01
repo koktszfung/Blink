@@ -478,6 +478,29 @@ html, body {
   opacity: 0.28;
 }
 
+.arrow-node.polarity-light {
+  --light-dart-fill: #FFFFFF;
+  --light-dart-stroke: #181715;
+  --light-dart-hook: #181715;
+  --light-pin-opacity: 0;
+}
+
+.arrow-node.polarity-light .arrow-glyph {
+  filter: drop-shadow(0 1.5px 2px rgba(24, 23, 21, 0.16));
+}
+
+.arrow-node.polarity-light.light-covered {
+  --light-dart-fill: #DBD3C3;
+  --light-dart-stroke: #4B453D;
+  --light-dart-hook: #4B453D;
+  --light-pin-opacity: 0.72;
+  opacity: 0.92;
+}
+
+.arrow-node.polarity-light.light-covered .arrow-glyph {
+  filter: none;
+}
+
 .arrow-node.failed {
   opacity: 0.55;
 }
@@ -491,6 +514,14 @@ html, body {
 
 .arrow-node.no-anim .arrow-glyph {
   transition: none;
+}
+
+@media (forced-colors: active) {
+  .arrow-node.polarity-light {
+    --light-dart-fill: Canvas;
+    --light-dart-stroke: CanvasText;
+    --light-dart-hook: CanvasText;
+  }
 }
 
 /* Trails & FX */

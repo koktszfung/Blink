@@ -48,6 +48,113 @@ export function validateEdgeWalls(level) {
 }
 
 /**
+ * Validate polarity constraints:
+ * - Arrow polarity must be "dark" or "light" (defaults to "dark").
+ * - Any level with polarity: "light" arrows MUST be strictly monochrome (opaque scraps only, black arrows only).
+ */
+export function validatePolarityConstraints(level) {
+  const errors = [];
+  const mode = level?.mode || 'standard';
+  const arrows = mode === 'switcheroo' ? level?.trayArrows || [] : level?.arrows || [];
+  const allArrows = [
+    ...(Array.isArray(level?.arrows) ? level.arrows : []),
+    ...(Array.isArray(level?.trayArrows) ? level.trayArrows : []),
+  ];
+  let lightCount = 0;
+  let darkCount = 0;
+
+  for (let i = 0; i < allArrows.length; i++) {
+    const a = allArrows[i];
+    if (a?.polarity !== undefined && a.polarity !== 'dark' && a.polarity !== 'light') {
+      errors.push(`Arrow ${a.id || i} has invalid polarity "${a.polarity}" (must be "dark" or "light").`);
+    }
+  }
+
+  for (let i = 0; i < arrows.length; i++) {
+    if (arrows[i]?.polarity === 'light') lightCount++;
+    else darkCount++;
+  }
+
+  const hasLightArrows = lightCount > 0;
+  const isPureLight = hasLightArrows && darkCount === 0;
+  const isMixedPolarity = hasLightArrows && darkCount > 0;
+
+  if (hasLightArrows) {
+    const scraps = level?.scraps || [];
+    for (let i = 0; i < scraps.length; i++) {
+      const kind = scraps[i]?.kind || 'opaque';
+      if (kind !== 'opaque') {
+        errors.push(`Light-mover level cannot mix colored gel scrap "${scraps[i].id || i}" (kind: "${kind}").`);
+      }
+    }
+    for (let i = 0; i < allArrows.length; i++) {
+      const color = allArrows[i]?.color || 'black';
+      if (color !== 'black') {
+        errors.push(`Light-mover level cannot mix colored arrow "${allArrows[i].id || i}" (color: "${color}").`);
+      }
+    }
+  }
+
+  return {
+    valid: errors.length === 0,
+    errors,
+    hasLightArrows,
+    isPureLight,
+    isMixedPolarity,
+  };
+}
+
+/**
+ * For 3+-scrap levels, returns true if any placed scrap in the winning placement
+ * has 0 unique shadow cells (i.e., is 100% buried inside the union of the other scraps).
+ */
+export function computeHasDeadDumpOverlap(level, solution) {
+  const mode = level?.mode || 'standard';
+  const scraps = level?.scraps || [];
+  if (mode !== 'standard' || scraps.length < 3 || !solution) return false;
+  const rows = level.rows;
+  const cols = level.cols;
+  const size = rows * cols;
+
+  const anchorLists = Array.isArray(solution.blinkPlacements) ? solution.blinkPlacements : [];
+  if (anchorLists.length === 0) return false;
+
+  const counts = new Uint8Array(size);
+  for (let b = 0; b < anchorLists.length; b++) {
+    const anchors = anchorLists[b];
+    if (!Array.isArray(anchors)) continue;
+    counts.fill(0);
+    for (let s = 0; s < scraps.length; s++) {
+      const anchor = anchors[s];
+      if (!anchor) continue;
+      const shape = scraps[s].shape || [];
+      for (let k = 0; k < shape.length; k++) {
+        const r = anchor[0] + shape[k][0];
+        const c = anchor[1] + shape[k][1];
+        if (r >= 0 && r < rows && c >= 0 && c < cols) {
+          counts[r * cols + c]++;
+        }
+      }
+    }
+    for (let s = 0; s < scraps.length; s++) {
+      const anchor = anchors[s];
+      if (!anchor) continue;
+      const shape = scraps[s].shape || [];
+      let uniqueCells = 0;
+      for (let k = 0; k < shape.length; k++) {
+        const r = anchor[0] + shape[k][0];
+        const c = anchor[1] + shape[k][1];
+        if (r >= 0 && r < rows && c >= 0 && c < cols && counts[r * cols + c] === 1) {
+          uniqueCells++;
+        }
+      }
+      if (uniqueCells === 0) return true;
+    }
+  }
+  return false;
+}
+
+/**
  * Canonical signature for a scrap (used for symmetry breaking among identical scraps).
  */
 export function scrapSignature(scrap) {
@@ -59,7 +166,8 @@ export function scrapSignature(scrap) {
  * Canonical signature for a tray arrow (used for symmetry breaking in switcheroo mode).
  */
 export function arrowSignature(arrow) {
-  return `${arrow.dir}:${arrow.turn || 'CW'}:${arrow.color || 'black'}`;
+  const pol = arrow.polarity === 'light' ? ':light' : '';
+  return `${arrow.dir}:${arrow.turn || 'CW'}:${arrow.color || 'black'}${pol}`;
 }
 
 /**
@@ -280,7 +388,8 @@ export function formatAsciiBoard(level) {
     const dirSym = { U: '^', R: '>', D: 'v', L: '<' };
     for (const a of level.arrows || []) {
       const sym = dirSym[a.dir] || '?';
-      const prefix = a.color === 'red' ? 'R' : a.color === 'blue' ? 'B' : '';
+      const prefix =
+        a.polarity === 'light' ? 'L' : a.color === 'red' ? 'R' : a.color === 'blue' ? 'B' : '';
       const turnMark = a.turn === 'CCW' ? "'" : '';
       grid[a.r][a.c] = `${prefix}${sym}${turnMark}`;
     }
@@ -384,8 +493,15 @@ export function runSearch(
   let abortReason = null;
   let earlyDiverged = false;
 
-  const trackNaiveCover = computeMetrics && isMonochromeOpaqueStandard(level);
-  let naiveCoverCount = trackNaiveCover ? 0 : null;
+  let naiveCoverMode = null;
+  if (computeMetrics && isMonochromeOpaqueStandard(level)) {
+    const arrows = level.arrows || [];
+    const hasLight = arrows.some((a) => a.polarity === 'light');
+    const hasDark = arrows.some((a) => (a.polarity || 'dark') !== 'light');
+    if (!hasLight) naiveCoverMode = 'dark';
+    else if (!hasDark) naiveCoverMode = 'light';
+  }
+  let naiveCoverCount = naiveCoverMode !== null ? 0 : null;
 
   const effectiveMap = new Map(); // effectiveKey -> representative solution record
   let minTicks = Infinity;
@@ -437,6 +553,7 @@ export function runSearch(
       dir: ta.dir,
       turn: ta.turn || 'CW',
       color: ta.color || 'black',
+      polarity: ta.polarity || 'dark',
     }));
 
     const simOpts = {
@@ -467,7 +584,7 @@ export function runSearch(
           if (res.ticks > maxTicks) maxTicks = res.ticks;
 
           const effKey = placedArrowsBuf
-            .map((a) => `${a.dir}:${a.turn}:${a.color}@${a.r},${a.c}`)
+            .map((a) => `${a.dir}:${a.turn}:${a.color}${a.polarity === 'light' ? ':light' : ''}@${a.r},${a.c}`)
             .sort()
             .join('|');
           if ((earlyAbortOutsideKeys && !earlyAbortOutsideKeys.has(effKey)) || rawSolutions > earlyAbortMaxRaw) {
@@ -561,7 +678,7 @@ export function runSearch(
 
       // Precompute off-target arrow flat cells for naiveCoverCount
       let offTargetArrowCells = null;
-      if (trackNaiveCover) {
+      if (naiveCoverMode !== null) {
         const list = [];
         for (let i = 0; i < baseArrows.length; i++) {
           const idx = baseArrows[i].r * cols + baseArrows[i].c;
@@ -590,7 +707,7 @@ export function runSearch(
           const leafMask = maskStack[numScraps];
           const hasOverlap = overlapStack[numScraps] !== 0;
 
-          if (trackNaiveCover) {
+          if (naiveCoverMode === 'dark') {
             let ok = true;
             for (let i = 0; i < offTargetArrowCells.length; i++) {
               if ((leafMask[offTargetArrowCells[i]] & 1) === 0) {
@@ -601,6 +718,23 @@ export function runSearch(
             if (ok) {
               for (let t = 0; t < numTargets; t++) {
                 if ((leafMask[targetCells[t]] & COV_ANY) !== 0) {
+                  ok = false;
+                  break;
+                }
+              }
+              if (ok) naiveCoverCount++;
+            }
+          } else if (naiveCoverMode === 'light') {
+            let ok = true;
+            for (let t = 0; t < numTargets; t++) {
+              if ((leafMask[targetCells[t]] & 1) === 0) {
+                ok = false;
+                break;
+              }
+            }
+            if (ok) {
+              for (let i = 0; i < offTargetArrowCells.length; i++) {
+                if ((leafMask[offTargetArrowCells[i]] & COV_ANY) !== 0) {
                   ok = false;
                   break;
                 }
@@ -1094,6 +1228,7 @@ export function solveLevel(level, { maxStates = Infinity, maxMs = Infinity } = {
   const mode = level.mode || 'standard';
   const numBlinks = level.blinks || 1;
   const edgeValidation = validateEdgeWalls(level);
+  const polarityValidation = validatePolarityConstraints(level);
   const perimeterSealed = isPerimeterSealed(level);
   const comp = compileLevel(level);
 
@@ -1217,6 +1352,7 @@ export function solveLevel(level, { maxStates = Infinity, maxMs = Infinity } = {
   const primarySol = intendedSolutions[0] || enrichedSolutions[0] || null;
   const couplingDepth = primarySol ? primarySol.events.length : 0;
   const edgeHitStats = summarizeEdgeWallHits(level, primarySol);
+  const hasDeadDumpOverlap = computeHasDeadDumpOverlap(level, primarySol);
 
   // Quantitative Anti-Visual-Fit Red Flag:
   // Standard monochrome/opaque exercise or exam with naiveCoverCount <= 2 and arrows.length <= targets.length
@@ -1255,6 +1391,11 @@ export function solveLevel(level, { maxStates = Infinity, maxMs = Infinity } = {
     distinctPerimeterSidesHit: edgeHitStats.distinctPerimeterSidesHit,
     perimeterSidesHit: edgeHitStats.perimeterSidesHit,
     edgeWallErrors: edgeValidation.errors,
+    polarityErrors: polarityValidation.errors,
+    hasLightArrows: polarityValidation.hasLightArrows,
+    isPureLight: polarityValidation.isPureLight,
+    isMixedPolarity: polarityValidation.isMixedPolarity,
+    hasDeadDumpOverlap,
     redundantInternalEdgeWalls: internalEdgeAudit.redundantInternalEdgeWalls,
     couplingDepth,
     visualFitRisk,
@@ -1279,6 +1420,14 @@ export function evaluateAudit(level, audit) {
   const warnings = [];
   const criticFlags = [];
 
+  if (audit.polarityErrors && audit.polarityErrors.length > 0) {
+    for (const err of audit.polarityErrors) {
+      warnings.push(`invalid polarity mix: ${err}`);
+    }
+    criticFlags.push('INVALID_POLARITY_MIX');
+    return { status: 'FAIL', warnings, criticFlags };
+  }
+
   if (audit.edgeWallErrors && audit.edgeWallErrors.length > 0) {
     warnings.push(`invalid edgeWalls: ${audit.edgeWallErrors[0]}`);
     criticFlags.push('INVALID_EDGE_WALLS');
@@ -1298,6 +1447,11 @@ export function evaluateAudit(level, audit) {
       warnings: [...warnings, 'UNSOLVABLE (0 solutions)'],
       criticFlags: [...criticFlags, 'UNSOLVABLE'],
     };
+  }
+
+  if (audit.hasDeadDumpOverlap) {
+    warnings.push('DEAD-DUMP OVERLAP (scrap 100% buried in union of other scraps)');
+    criticFlags.push('DEAD_DUMP_OVERLAP');
   }
 
   if (audit.bypassesMultiBlink) {

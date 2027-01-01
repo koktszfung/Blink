@@ -10,7 +10,7 @@ import {
   isValidArrowPlacement,
   isValidScrapPlacement,
   simulateBlink,
-} from '../engine.js?v=19';
+} from '../engine.js?v=22';
 import {
   DIR_DEG,
   addTrailSVG,
@@ -26,11 +26,17 @@ import {
   scrapBounds,
   updateArrowFootprintSVG,
   updateScrapFootprintSVG,
-} from './render.js?v=19';
-import { SoundEngine } from './sound.js?v=19';
+} from './render.js?v=22';
+import { SoundEngine } from './sound.js?v=22';
 
-const STORAGE_KEY = 'blink_solved_ids_v1';
-const HIGHEST_KEY = 'blink_highest_reached_v1';
+const _INIT_PARAMS = new URLSearchParams(window.location.search);
+const PACK_PARAM = _INIT_PARAMS.get('pack');
+const IS_LIGHT_PACK = PACK_PARAM === 'light';
+const IS_EDITOR_QUERY = _INIT_PARAMS.get('editor') === '1';
+const IS_RANK_QUERY = _INIT_PARAMS.get('rank') === '1';
+
+const STORAGE_KEY = IS_LIGHT_PACK ? 'blink_light_solved_ids_v1' : 'blink_solved_ids_v1';
+const HIGHEST_KEY = IS_LIGHT_PACK ? 'blink_light_highest_reached_v1' : 'blink_highest_reached_v1';
 const TOUCH_DRAG_OFFSET_Y = 48;
 const DRAG_MOVE_THRESHOLD_PX = 6;
 
@@ -47,6 +53,7 @@ const CHAPTER_NAMES = {
   4: 'Optics',
   5: 'Double Blink',
   6: 'Crucible',
+  7: 'Light-Movers',
 };
 
 /**
@@ -157,6 +164,22 @@ const FIELD_GUIDE_ENTRIES = [
   },
 ];
 
+const FIELD_GUIDE_LIGHT_ENTRY = {
+  title: 'Light-Movers',
+  icon: `
+    <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+      <path d="M 6 9 L 31 18 L 6 27 L 10.5 18 Z" fill="#FFFFFF" stroke="#181715" stroke-width="2.4" stroke-linejoin="miter" />
+      <path d="M 12.5 15.8 L 17.5 15.8 L 17.5 19.6" stroke="#181715" stroke-width="1.8" stroke-linecap="square" />
+      <path d="M 15.2 19 L 19.8 19 L 17.5 22 Z" fill="#181715" />
+    </svg>
+  `,
+  bullets: [
+    '<strong>Inverted Polarity:</strong> Hollow light-ink darts wake in open light and freeze solid when covered by any opaque scrap.',
+    '<strong>Catch &amp; Pin:</strong> Stepping onto a covered cell catches and freezes a light dart; covering a light dart pins it as a statue inside shadow.',
+    '<strong>Seam Clashes:</strong> A dark dart in shadow and a light dart in open light can clash head-on or converge right across a shadow boundary.',
+  ],
+};
+
 const sound = new SoundEngine();
 
 const dom = {
@@ -216,9 +239,6 @@ const dom = {
 let LEVELS = [];
 let levelIdx = 0;
 let speedIdx = 0; // 0 = 1x, 1 = 2x, 2 = 0.5x
-const _INIT_PARAMS = new URLSearchParams(window.location.search);
-const IS_EDITOR_QUERY = _INIT_PARAMS.get('editor') === '1';
-const IS_RANK_QUERY = _INIT_PARAMS.get('rank') === '1';
 let overrideLevel = null;
 let overrideHeaderNum = null;
 let standaloneCandidates = [];
@@ -558,10 +578,13 @@ function buildArrowsDOM() {
   for (const a of arrows) {
     if (!a.placed) continue;
     const node = document.createElement('div');
-    node.className = 'arrow-node no-anim' + (a.draggable ? ' draggable-arrow' : '');
+    node.className =
+      'arrow-node no-anim' +
+      (a.draggable ? ' draggable-arrow' : '') +
+      (a.polarity === 'light' ? ' polarity-light' : '');
     node.style.width = `${100 / lvl.cols}%`;
     node.style.height = `${100 / lvl.rows}%`;
-    node.innerHTML = arrowGlyphMarkup(a.color, a.turn);
+    node.innerHTML = arrowGlyphMarkup(a.color, a.turn, a.polarity);
     const glyph = node.querySelector('.arrow-glyph');
 
     if (a.draggable && !editorMode) {
@@ -596,11 +619,13 @@ function updateArrowsDOM(animate = true, gridOverride = null) {
 
     const rr = Math.round(a.r);
     const cc = Math.round(a.c);
-    const hidden =
+    const isLight = a.polarity === 'light';
+    const awakeNow =
       !a.failed && rr >= 0 && rr < lvl.rows && cc >= 0 && cc < lvl.cols
-        ? isArrowHidden(grid[rr][cc], a.color)
+        ? isArrowHidden(grid[rr][cc], a.color, a.polarity)
         : false;
-    node.classList.toggle('hidden-under', !vellum && hidden);
+    node.classList.toggle('hidden-under', !vellum && !isLight && awakeNow);
+    node.classList.toggle('light-covered', isLight && !a.failed && !awakeNow);
 
     node.style.transform = `translate(${a.c * 100}%, ${a.r * 100}%)`;
     if (glyph) {
@@ -630,8 +655,8 @@ function renderTray() {
       const item = document.createElement('div');
       item.className = 'tray-item';
       const tile = document.createElement('div');
-      tile.className = 'tray-arrow-tile';
-      tile.innerHTML = arrowGlyphMarkup(a.color, a.turn);
+      tile.className = 'tray-arrow-tile' + (a.polarity === 'light' ? ' polarity-light' : '');
+      tile.innerHTML = arrowGlyphMarkup(a.color, a.turn, a.polarity);
       const glyph = tile.querySelector('.arrow-glyph');
       if (glyph) glyph.style.transform = `rotate(${DIR_DEG[a.dir]}deg)`;
       item.appendChild(tile);
@@ -816,6 +841,7 @@ function resetArrowsToStart() {
       rotDeg: DIR_DEG[a.dir],
       turn: a.turn || 'CW',
       color: a.color || 'black',
+      polarity: a.polarity || 'dark',
       placed: false,
       draggable: true,
       failed: false,
@@ -830,6 +856,7 @@ function resetArrowsToStart() {
       rotDeg: DIR_DEG[a.dir],
       turn: a.turn || 'CW',
       color: a.color || 'black',
+      polarity: a.polarity || 'dark',
       placed: true,
       draggable: false,
       failed: false,
@@ -1075,6 +1102,7 @@ function startBlink() {
     dir: a.dir,
     turn: a.turn,
     color: a.color,
+    polarity: a.polarity || 'dark',
   }));
 
   const sim = simulateBlink(lvl, initialArrows, placements, { recordFrames: true });
@@ -1416,7 +1444,7 @@ function startArrowDrag(e, arrowIdx, fromBoard = false) {
   box.style.display = 'flex';
   box.style.alignItems = 'center';
   box.style.justifyContent = 'center';
-  box.innerHTML = arrowGlyphMarkup(a.color, a.turn);
+  box.innerHTML = arrowGlyphMarkup(a.color, a.turn, a.polarity);
   const glyph = box.querySelector('.arrow-glyph');
   if (glyph) glyph.style.transform = `rotate(${DIR_DEG[a.dir]}deg)`;
   dom.dragGhost.appendChild(box);
@@ -1728,36 +1756,53 @@ function getEntryUnlockLevel(entry) {
   return entry.unlockLevel ?? 1;
 }
 
+function levelHasLightArrows(lvl) {
+  if (!lvl) return false;
+  const arr = lvl.mode === 'switcheroo' ? lvl.trayArrows || [] : lvl.arrows || [];
+  return arr.some((a) => a.polarity === 'light');
+}
+
+function renderFieldGuideRow(entry, unlocked) {
+  const row = document.createElement('div');
+  if (unlocked) {
+    row.className = 'rule-row';
+    const bulletsHtml = entry.bullets.map((b) => `<li>${b}</li>`).join('');
+    row.innerHTML = `
+      <div class="rule-icon" aria-hidden="true">${entry.icon}</div>
+      <div class="rule-copy">
+        <strong>${entry.title}</strong>
+        <ul class="rule-bullets">${bulletsHtml}</ul>
+      </div>
+    `;
+  } else {
+    row.className = 'rule-row sealed';
+    row.innerHTML = `
+      <div class="rule-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#70695F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.7">
+          <rect x="5" y="11" width="14" height="10" rx="2" />
+          <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+        </svg>
+      </div>
+      <span class="sealed-label">${entry.sealedLabel}</span>
+    `;
+  }
+  return row;
+}
+
 function openFieldGuide() {
   const unlockedLevel = getUnlockedLevelNumber();
+  const activeLvl = getLevel();
+  const showLightGuide = IS_LIGHT_PACK || levelHasLightArrows(activeLvl);
   dom.rulesGrid.innerHTML = '';
 
+  if (showLightGuide) {
+    dom.rulesGrid.appendChild(renderFieldGuideRow(FIELD_GUIDE_LIGHT_ENTRY, true));
+  }
+
   for (const entry of FIELD_GUIDE_ENTRIES) {
-    const unlocked = unlockedLevel >= getEntryUnlockLevel(entry);
-    const row = document.createElement('div');
-    if (unlocked) {
-      row.className = 'rule-row';
-      const bulletsHtml = entry.bullets.map((b) => `<li>${b}</li>`).join('');
-      row.innerHTML = `
-        <div class="rule-icon" aria-hidden="true">${entry.icon}</div>
-        <div class="rule-copy">
-          <strong>${entry.title}</strong>
-          <ul class="rule-bullets">${bulletsHtml}</ul>
-        </div>
-      `;
-    } else {
-      row.className = 'rule-row sealed';
-      row.innerHTML = `
-        <div class="rule-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#70695F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.7">
-            <rect x="5" y="11" width="14" height="10" rx="2" />
-            <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-          </svg>
-        </div>
-        <span class="sealed-label">${entry.sealedLabel}</span>
-      `;
-    }
-    dom.rulesGrid.appendChild(row);
+    if (IS_LIGHT_PACK && entry.unlockChapter === 4) continue; // Light-Movers are strictly monochrome
+    const unlocked = IS_LIGHT_PACK ? true : unlockedLevel >= getEntryUnlockLevel(entry);
+    dom.rulesGrid.appendChild(renderFieldGuideRow(entry, unlocked));
   }
 
   openModalDialog(dom.rulesModal);
@@ -2111,6 +2156,7 @@ function applySolutionPreview(levelObj, solution, { blinkIndex = 0, isEditMode =
       dir: a.dir,
       turn: a.turn,
       color: a.color,
+      polarity: a.polarity || 'dark',
     }));
     for (let b = 0; b < clampedBlink; b++) {
       const sim = simulateBlink(lvl, curArrows, bpList[b], { recordFrames: false });
@@ -2125,6 +2171,7 @@ function applySolutionPreview(levelObj, solution, { blinkIndex = 0, isEditMode =
       rotDeg: DIR_DEG[a.dir],
       turn: a.turn || 'CW',
       color: a.color || 'black',
+      polarity: a.polarity || 'dark',
       placed: true,
       draggable: false,
       failed: false,
@@ -2198,9 +2245,10 @@ async function fetchCandidatePool() {
   const pool = [];
   const seen = new Set();
   for (const url of [
-    './src/levels/expansion_prototypes.json?v=19',
-    './src/levels/swarm_candidates_ch6.json?v=19',
-    './src/levels/swarm_candidates.json?v=19',
+    './src/levels/light_prototypes.json?v=22',
+    './src/levels/expansion_prototypes.json?v=22',
+    './src/levels/swarm_candidates_ch6.json?v=22',
+    './src/levels/swarm_candidates.json?v=22',
   ]) {
     try {
       const resp = await fetch(url, { cache: 'no-cache' });
@@ -2224,13 +2272,16 @@ async function fetchCandidatePool() {
 async function init() {
   if (IS_RANK_QUERY) {
     dom.appRoot.hidden = true;
-    await loadStylesheet('./src/ui/ranker.css?v=21');
-    const { initRanker } = await import('./ranker.js?v=21');
+    await loadStylesheet('./src/ui/ranker.css?v=22');
+    const { initRanker } = await import('./ranker.js?v=22');
     await initRanker({ sound, CHAPTER_NAMES });
     return;
   }
 
-  const resp = await fetch('./src/levels/campaign.json?v=20');
+  const levelsUrl = IS_LIGHT_PACK
+    ? './src/levels/light_prototypes.json?v=22'
+    : './src/levels/campaign.json?v=22';
+  const resp = await fetch(levelsUrl, { cache: 'no-cache' });
   LEVELS = await resp.json();
 
   const params = _INIT_PARAMS;
@@ -2249,10 +2300,10 @@ async function init() {
   }
 
   if (IS_EDITOR_QUERY) {
-    await loadStylesheet('./src/ui/editor.css?v=20');
+    await loadStylesheet('./src/ui/editor.css?v=22');
     const appApi = buildEditorAppApi();
     window.__BLINK_APP__ = appApi;
-    const { initEditor } = await import('./editor.js?v=20');
+    const { initEditor } = await import('./editor.js?v=22');
     await initEditor(appApi, { initialCampaignIdx: startIdx });
     return;
   }

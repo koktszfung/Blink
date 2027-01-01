@@ -44,6 +44,9 @@ export const RUNTIME_EVENTS = Object.freeze([
   'CLASH_CONVERGE',
   'OPAQUE_POCKET_WAKE',
   'SINGLE_GEL_BRAKE_BLACK',
+  'SHARED_SHADOW_STATUE',
+  'SEAM_CLASH',
+  'LIGHT_CATCH',
 ]);
 
 // Integer encodings for flat typed-array hot paths
@@ -60,6 +63,11 @@ export const COLOR_RED = 1;
 export const COLOR_BLUE = 2;
 export const COLOR_TO_IDX = Object.freeze({ black: 0, red: 1, blue: 2 });
 export const IDX_TO_COLOR = Object.freeze(['black', 'red', 'blue']);
+
+export const POLARITY_DARK = 0;
+export const POLARITY_LIGHT = 1;
+export const POLARITY_TO_IDX = Object.freeze({ dark: 0, light: 1 });
+export const IDX_TO_POLARITY = Object.freeze(['dark', 'light']);
 
 export const TURN_CODE_CW = 0;
 export const TURN_CODE_CCW = 1;
@@ -90,6 +98,9 @@ export const EV_CLASH_PARALLEL = 1 << 7;
 export const EV_CLASH_CONVERGE = 1 << 8;
 export const EV_OPAQUE_POCKET_WAKE = 1 << 9;
 export const EV_SINGLE_GEL_BRAKE_BLACK = 1 << 10;
+export const EV_SHARED_SHADOW_STATUE = 1 << 11;
+export const EV_SEAM_CLASH = 1 << 12;
+export const EV_LIGHT_CATCH = 1 << 13;
 
 // Lookup table indexed by (colorIdx << 3) | (coverMask & 7) -> 1 if hidden/awake, 0 if visible/frozen
 export const HIDDEN_TABLE = new Uint8Array([
@@ -99,6 +110,14 @@ export const HIDDEN_TABLE = new Uint8Array([
   0, 1, 1, 1, 0, 1, 1, 1,
   // blue (2): hidden iff opaque (1) or blue (4)
   0, 1, 0, 1, 1, 1, 1, 1,
+]);
+
+// Polarity-aware awake lookup table indexed by visOffset | (coverMask & 7):
+// visOffset = 0 (dark black), 8 (dark red), 16 (dark blue), 24 (light: awake iff completely uncovered)
+export const AWAKE_TABLE = new Uint8Array([
+  ...HIDDEN_TABLE,
+  // light (24): awake iff completely uncovered (coverMask & 7 === 0)
+  1, 0, 0, 0, 0, 0, 0, 0,
 ]);
 
 // Action codes inside simulateBlink
@@ -129,6 +148,8 @@ let _aCell = new Int16Array(_capArrows);
 let _aDir = new Uint8Array(_capArrows);
 let _aTurn = new Uint8Array(_capArrows);
 let _aColor = new Uint8Array(_capArrows);
+let _aPolarity = new Uint8Array(_capArrows);
+let _aVisOffset = new Uint8Array(_capArrows);
 let _aMoved = new Uint8Array(_capArrows);
 let _awake = new Uint8Array(_capArrows);
 let _action = new Uint8Array(_capArrows);
@@ -170,6 +191,8 @@ function ensureArrowScratch(n) {
   _aDir = new Uint8Array(cap);
   _aTurn = new Uint8Array(cap);
   _aColor = new Uint8Array(cap);
+  _aPolarity = new Uint8Array(cap);
+  _aVisOffset = new Uint8Array(cap);
   _aMoved = new Uint8Array(cap);
   _awake = new Uint8Array(cap);
   _action = new Uint8Array(cap);
@@ -310,16 +333,27 @@ export function opticalState(cell) {
 }
 
 /**
- * Subtractive optical visibility matrix:
- * - OPAQUE DARK (opaque OR red+blue): hides black, red, blue
- * - RED-ONLY: hides red; blue & black remain visible (frozen)
- * - BLUE-ONLY: hides blue; red & black remain visible (frozen)
- * - LIT: all visible (frozen)
+ * Subtractive optical visibility matrix (polarity-aware):
+ * - polarity === "dark" (default):
+ *   - OPAQUE DARK (opaque OR red+blue): hides black, red, blue (AWAKE)
+ *   - RED-ONLY: hides red; blue & black remain visible (FROZEN)
+ *   - BLUE-ONLY: hides blue; red & black remain visible (FROZEN)
+ *   - LIT: all visible (FROZEN)
+ * - polarity === "light":
+ *   - LIT (!hasOpaque && !hasRed && !hasBlue): AWAKE
+ *   - Covered by any scrap: FROZEN
  */
-export function isArrowHidden(cell, color = 'black') {
+export function isArrowAwake(cell, color = 'black', polarity = 'dark') {
+  if (polarity === 'light') {
+    return !cell.hasOpaque && !cell.hasRed && !cell.hasBlue;
+  }
   if (color === 'red') return cell.hasOpaque || cell.hasRed;
   if (color === 'blue') return cell.hasOpaque || cell.hasBlue;
   return cell.hasOpaque || (cell.hasRed && cell.hasBlue);
+}
+
+export function isArrowHidden(cell, color = 'black', polarity = 'dark') {
+  return isArrowAwake(cell, color, polarity);
 }
 
 /**
@@ -712,6 +746,8 @@ export function simulateBlink(level, initialArrows, scrapPlacements = null, opti
   const aDir = _aDir;
   const aTurn = _aTurn;
   const aColor = _aColor;
+  const aPolarity = _aPolarity;
+  const aVisOffset = _aVisOffset;
   const aMoved = _aMoved;
   const awake = _awake;
   const action = _action;
@@ -739,7 +775,11 @@ export function simulateBlink(level, initialArrows, scrapPlacements = null, opti
     aCell[i] = r * cols + c;
     aDir[i] = DIR_TO_IDX[a.dir];
     aTurn[i] = a.turn === 'CCW' ? TURN_CODE_CCW : TURN_CODE_CW;
-    aColor[i] = a.color === 'red' ? COLOR_RED : a.color === 'blue' ? COLOR_BLUE : COLOR_BLACK;
+    const colCode = a.color === 'red' ? COLOR_RED : a.color === 'blue' ? COLOR_BLUE : COLOR_BLACK;
+    aColor[i] = colCode;
+    const polCode = a.polarity === 'light' ? POLARITY_LIGHT : POLARITY_DARK;
+    aPolarity[i] = polCode;
+    aVisOffset[i] = polCode === POLARITY_LIGHT ? 24 : colCode << 3;
     aMoved[i] = 0;
   }
 
@@ -761,9 +801,9 @@ export function simulateBlink(level, initialArrows, scrapPlacements = null, opti
     // Step 1: Check awake set
     let anyAwake = false;
     for (let i = 0; i < n; i++) {
-      const hidden = HIDDEN_TABLE[(aColor[i] << 3) | (coverMask[aCell[i]] & 7)];
-      awake[i] = hidden;
-      if (hidden) anyAwake = true;
+      const isAwake = AWAKE_TABLE[aVisOffset[i] | (coverMask[aCell[i]] & 7)];
+      awake[i] = isAwake;
+      if (isAwake) anyAwake = true;
     }
 
     if (!anyAwake) {
@@ -915,6 +955,7 @@ export function simulateBlink(level, initialArrows, scrapPlacements = null, opti
             to: [nextR[idx], nextC[idx]],
             dir: IDX_TO_DIR[aDir[idx]],
             color: IDX_TO_COLOR[aColor[idx]],
+            polarity: IDX_TO_POLARITY[aPolarity[idx]],
           };
         }
         const frameActions = new Array(n);
@@ -936,6 +977,7 @@ export function simulateBlink(level, initialArrows, scrapPlacements = null, opti
             fromDir: dStr,
             toDir: dStr,
             color: IDX_TO_COLOR[aColor[i]],
+            polarity: IDX_TO_POLARITY[aPolarity[i]],
             turn: IDX_TO_TURN[aTurn[i]],
           };
         }
@@ -1020,9 +1062,16 @@ export function simulateBlink(level, initialArrows, scrapPlacements = null, opti
           const bCov = coverMask[bCell] & 7;
           const colI = aColor[i];
           const isSharedGel =
-            (bCov === COV_RED && colI === COLOR_RED && (coverMask[aCell[i]] & COV_RED) !== 0) ||
-            (bCov === COV_BLUE && colI === COLOR_BLUE && (coverMask[aCell[i]] & COV_BLUE) !== 0);
+            aPolarity[i] === POLARITY_DARK &&
+            ((bCov === COV_RED && colI === COLOR_RED && (coverMask[aCell[i]] & COV_RED) !== 0) ||
+              (bCov === COV_BLUE && colI === COLOR_BLUE && (coverMask[aCell[i]] & COV_BLUE) !== 0));
           if (isSharedGel) eventMask |= EV_SHARED_GEL_STATUE;
+
+          const isSharedShadowStatue =
+            aPolarity[i] !== aPolarity[j] &&
+            ((aPolarity[i] === POLARITY_DARK && (bCov & COV_OPAQUE) !== 0) ||
+              (aPolarity[i] === POLARITY_LIGHT && bCov === 0));
+          if (isSharedShadowStatue) eventMask |= EV_SHARED_SHADOW_STATUE;
 
           if (recordEventLog) {
             const pairIds = [arrowIds[i], arrowIds[j]];
@@ -1033,6 +1082,9 @@ export function simulateBlink(level, initialArrows, scrapPlacements = null, opti
             }
             if (isSharedGel) {
               eventLog.push({ tick, event: 'SHARED_GEL_STATUE', arrows: pairIds, cell: bPos });
+            }
+            if (isSharedShadowStatue) {
+              eventLog.push({ tick, event: 'SHARED_SHADOW_STATUE', arrows: pairIds, cell: bPos });
             }
           }
           if (recordFrames) bumps.push([aR[i], aC[i]]);
@@ -1060,6 +1112,9 @@ export function simulateBlink(level, initialArrows, scrapPlacements = null, opti
             const isParallel = aTurn[i] !== aTurn[j];
             if (isParallel) eventMask |= EV_CLASH_PARALLEL;
 
+            const isSeamClash = aPolarity[i] !== aPolarity[j];
+            if (isSeamClash) eventMask |= EV_SEAM_CLASH;
+
             const isPocketClash =
               hasAnyPocket &&
               ((aColor[i] === COLOR_RED && aColor[j] === COLOR_BLUE) ||
@@ -1075,6 +1130,9 @@ export function simulateBlink(level, initialArrows, scrapPlacements = null, opti
                 eventLog.push({ tick, event: 'CLASH_HEAD_ON', arrows: pairIds, cell: midCell });
                 if (isParallel) {
                   eventLog.push({ tick, event: 'CLASH_PARALLEL', arrows: pairIds, cell: midCell });
+                }
+                if (isSeamClash) {
+                  eventLog.push({ tick, event: 'SEAM_CLASH', arrows: pairIds, cell: midCell });
                 }
                 if (isPocketClash) {
                   eventLog.push({ tick, event: 'OPAQUE_POCKET_WAKE', arrows: pairIds, cell: midCell });
@@ -1112,15 +1170,21 @@ export function simulateBlink(level, initialArrows, scrapPlacements = null, opti
           eventMask |= EV_CLASH_CONVERGE;
           let hasRedInPocket = false;
           let hasBlueInPocket = false;
+          let hasDarkMover = false;
+          let hasLightMover = false;
           let cur = destFirst[key];
           while (cur !== -1) {
             action[cur] = ACT_TURN;
+            if (aPolarity[cur] === POLARITY_LIGHT) hasLightMover = true;
+            else hasDarkMover = true;
             if (hasAnyPocket && (coverMask[aCell[cur]] & 7) === 6) {
               if (aColor[cur] === COLOR_RED) hasRedInPocket = true;
               else if (aColor[cur] === COLOR_BLUE) hasBlueInPocket = true;
             }
             cur = destNext[cur];
           }
+          const isSeamClash = hasDarkMover && hasLightMover;
+          if (isSeamClash) eventMask |= EV_SEAM_CLASH;
           if (hasRedInPocket && hasBlueInPocket) {
             eventMask |= EV_OPAQUE_POCKET_WAKE;
           }
@@ -1140,6 +1204,9 @@ export function simulateBlink(level, initialArrows, scrapPlacements = null, opti
               }
               const posArr = [cr, cc];
               eventLog.push({ tick, event: 'CLASH_CONVERGE', arrows: ids, cell: posArr });
+              if (isSeamClash) {
+                eventLog.push({ tick, event: 'SEAM_CLASH', arrows: ids, cell: posArr });
+              }
               if (hasRedInPocket && hasBlueInPocket) {
                 eventLog.push({ tick, event: 'OPAQUE_POCKET_WAKE', arrows: ids, cell: posArr });
               }
@@ -1193,11 +1260,21 @@ export function simulateBlink(level, initialArrows, scrapPlacements = null, opti
         aMoved[i] = 1;
 
         const cov = coverMask[nCell] & 7;
-        const nowHidden = HIDDEN_TABLE[(aColor[i] << 3) | cov];
-        if (!nowHidden) {
+        const nowAwake = AWAKE_TABLE[aVisOffset[i] | cov];
+        if (!nowAwake) {
           if (recordFrames) freezes.push([nr, nc]);
-          // SINGLE_GEL_BRAKE_BLACK: black arrow executes MOVE and lands on a single-gel cell
-          if (aColor[i] === COLOR_BLACK && (cov === COV_RED || cov === COV_BLUE)) {
+          if (aPolarity[i] === POLARITY_LIGHT) {
+            eventMask |= EV_LIGHT_CATCH;
+            if (recordEventLog) {
+              eventLog.push({
+                tick,
+                event: 'LIGHT_CATCH',
+                arrows: [arrowIds[i]],
+                cell: [nr, nc],
+              });
+            }
+          } else if (aColor[i] === COLOR_BLACK && (cov === COV_RED || cov === COV_BLUE)) {
+            // SINGLE_GEL_BRAKE_BLACK: black arrow executes MOVE and lands on a single-gel cell
             eventMask |= EV_SINGLE_GEL_BRAKE_BLACK;
             if (recordEventLog) {
               eventLog.push({
@@ -1222,6 +1299,7 @@ export function simulateBlink(level, initialArrows, scrapPlacements = null, opti
           fromDir: IDX_TO_DIR[prevDir],
           toDir: IDX_TO_DIR[aDir[i]],
           color: IDX_TO_COLOR[aColor[i]],
+          polarity: IDX_TO_POLARITY[aPolarity[i]],
           turn: IDX_TO_TURN[aTurn[i]],
         };
       }
@@ -1246,7 +1324,7 @@ export function simulateBlink(level, initialArrows, scrapPlacements = null, opti
       const tCell = targetCells[t];
       const tCov = coverMask[tCell] & 7;
       for (let i = 0; i < n; i++) {
-        if (aCell[i] === tCell && !HIDDEN_TABLE[(aColor[i] << 3) | tCov]) {
+        if (aCell[i] === tCell && !AWAKE_TABLE[aVisOffset[i] | tCov]) {
           filledTargets++;
           break;
         }
@@ -1267,6 +1345,7 @@ export function simulateBlink(level, initialArrows, scrapPlacements = null, opti
         dir: IDX_TO_DIR[aDir[i]],
         turn: IDX_TO_TURN[aTurn[i]],
         color: IDX_TO_COLOR[aColor[i]],
+        polarity: IDX_TO_POLARITY[aPolarity[i]],
       };
     }
   }

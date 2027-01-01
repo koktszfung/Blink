@@ -1,0 +1,242 @@
+[
+  {
+    "id": "light-01-glare",
+    "chapter": 7,
+    "title": "Glare",
+    "role": "lesson",
+    "mode": "standard",
+    "rows": 3,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [[0, 3]],
+    "targets": [[1, 1], [2, 2]],
+    "arrows": [
+      { "id": "A", "r": 0, "c": 0, "dir": "R", "turn": "CW", "color": "black", "polarity": "light" },
+      { "id": "B", "r": 2, "c": 3, "dir": "L", "turn": "CW", "color": "black", "polarity": "light" }
+    ],
+    "scraps": [
+      { "id": "H3", "kind": "opaque", "shape": [[0, 0], [0, 1], [0, 2]] },
+      { "id": "L3_BR", "kind": "opaque", "shape": [[0, 1], [1, 0], [1, 1]] }
+    ],
+    "intent": "Pure Light lesson: shadow catches light-movers, B freezes early as a statue for A, and H3 + L3_BR must overlap to keep A's bright lane open.",
+    "expectedTrap": "Avoiding overlap blocks A's row or covers B's start.",
+    "requiredEvents": ["WALL_BOUNCE", "STATUE_BOUNCE", "EARLY_FREEZE_STATUE", "OVERLAP_REQUIRED", "LIGHT_CATCH"]
+  },
+  {
+    "id": "light-02-slit",
+    "chapter": 7,
+    "title": "Slit",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [[0, 0], [3, 0]],
+    "targets": [[1, 2], [2, 3]],
+    "arrows": [
+      { "id": "A", "r": 0, "c": 3, "dir": "L", "turn": "CCW", "color": "black", "polarity": "light" },
+      { "id": "B", "r": 3, "c": 3, "dir": "L", "turn": "CW", "color": "black", "polarity": "light" }
+    ],
+    "scraps": [
+      { "id": "H2", "kind": "opaque", "shape": [[0, 0], [0, 1]] },
+      { "id": "V2", "kind": "opaque", "shape": [[0, 0], [1, 0]] }
+    ],
+    "intent": "Pure Light corridor + parallel clash: A and B bounce off walls into a head-on parallel clash in open light, requiring H2 and V2 to interlock over [1,3] without blocking [2,2] or B's start.",
+    "expectedTrap": "Covering [2,2] stops B early; placing V2 at [2,3] traps B at [3,3].",
+    "requiredEvents": ["WALL_BOUNCE", "CLASH_HEAD_ON", "CLASH_PARALLEL", "OVERLAP_REQUIRED", "LIGHT_CATCH"]
+  },
+  {
+    "id": "light-03-suntrap",
+    "chapter": 7,
+    "title": "Suntrap",
+    "role": "exercise",
+    "mode": "switcheroo",
+    "rows": 4,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [[1, 4]],
+    "targets": [[0, 3], [2, 2]],
+    "scraps": [
+      { "id": "H3_T", "kind": "opaque", "shape": [[0, 0], [0, 1], [0, 2]], "pinnedAt": [0, 2] },
+      { "id": "H3_B", "kind": "opaque", "shape": [[0, 0], [0, 1], [0, 2]], "pinnedAt": [2, 1] }
+    ],
+    "trayArrows": [
+      { "id": "A1", "dir": "R", "turn": "CW", "color": "black", "polarity": "light" },
+      { "id": "A2", "dir": "L", "turn": "CW", "color": "black", "polarity": "light" }
+    ],
+    "intent": "Pure Light Switcheroo: horizontal approaches into both covered targets are flanked by shadow, forcing a head-on swap clash in open light to enter vertically.",
+    "expectedTrap": "Dropping arrows outside the flanked shadows freezes them 1 cell short; spacing A1/A2 by 1 cell triggers a convergence clash off-column.",
+    "requiredEvents": ["CLASH_HEAD_ON", "LIGHT_CATCH"]
+  },
+  {
+    "id": "light-07-aperture",
+    "chapter": 7,
+    "title": "Aperture",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [[0, 0]],
+    "targets": [[2, 3], [1, 2], [3, 1]],
+    "arrows": [
+      { "id": "A", "r": 1, "c": 1, "dir": "D", "turn": "CCW", "color": "black", "polarity": "light" },
+      { "id": "B", "r": 0, "c": 1, "dir": "L", "turn": "CCW", "color": "black", "polarity": "light" },
+      { "id": "C", "r": 3, "c": 0, "dir": "R", "turn": "CCW", "color": "black", "polarity": "light" }
+    ],
+    "scraps": [
+      { "id": "L3_TL", "kind": "opaque", "shape": [[0, 0], [0, 1], [1, 0]] },
+      { "id": "L3_BR", "kind": "opaque", "shape": [[0, 1], [1, 0], [1, 1]] },
+      { "id": "H2", "kind": "opaque", "shape": [[0, 0], [0, 1]] }
+    ],
+    "intent": "Pure Light 3-scrap carving compression: overlap L3_BR and H2 on [3,2] while keeping [2,1] and [2,2] bright so C catches early as a statue for both A and B, and A then catches on [2,3] as a second statue steering B onto [1,2].",
+    "expectedTrap": "Spreading the 3 scraps without overlap blocks [2,1] or [2,2], freezing A or B short of their sequential statue bounces.",
+    "requiredEvents": ["WALL_BOUNCE", "STATUE_BOUNCE", "EARLY_FREEZE_STATUE", "OVERLAP_REQUIRED", "LIGHT_CATCH"]
+  },
+  {
+    "id": "light-08-heliostat",
+    "chapter": 7,
+    "title": "Heliostat",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [
+      [0, 0, "H"], [0, 1, "H"], [0, 2, "H"], [0, 3, "H"],
+      [4, 0, "H"], [4, 1, "H"], [4, 2, "H"], [4, 3, "H"],
+      [0, 0, "V"], [1, 0, "V"], [2, 0, "V"], [3, 0, "V"],
+      [0, 4, "V"], [1, 4, "V"], [2, 4, "V"], [3, 4, "V"]
+    ],
+    "targets": [[2, 2], [1, 0], [3, 2]],
+    "arrows": [
+      { "id": "A", "r": 2, "c": 3, "dir": "D", "turn": "CCW", "color": "black", "polarity": "light" },
+      { "id": "B", "r": 1, "c": 3, "dir": "U", "turn": "CW", "color": "black", "polarity": "light" },
+      { "id": "C", "r": 3, "c": 1, "dir": "L", "turn": "CCW", "color": "black", "polarity": "light" }
+    ],
+    "scraps": [
+      { "id": "L3_TR", "kind": "opaque", "shape": [[0, 0], [0, 1], [1, 1]] },
+      { "id": "L3_BL", "kind": "opaque", "shape": [[0, 0], [1, 0], [1, 1]] }
+    ],
+    "intent": "Pure Light sealed 4x4 clockwork box: all three light-movers ricochet off the perimeter frame, A and B parallel-clash head-on along col 3, and L3_TR + L3_BL must interlock over [2,1] to catch all three without interrupting B's row-1 glide.",
+    "expectedTrap": "Placing L3_TR or L3_BL without overlap blocks row 1 or col 3, catching B early or aborting the parallel clash.",
+    "requiredEvents": ["WALL_BOUNCE", "EDGE_WALL_BOUNCE", "PERIMETER_WALL_BOUNCE", "CLASH_HEAD_ON", "CLASH_PARALLEL", "OVERLAP_REQUIRED", "LIGHT_CATCH"]
+  },
+  {
+    "id": "light-04-penumbra",
+    "chapter": 7,
+    "title": "Penumbra",
+    "role": "lesson",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [],
+    "targets": [[2, 3], [4, 2]],
+    "arrows": [
+      { "id": "D1", "r": 2, "c": 0, "dir": "R", "turn": "CW", "color": "black", "polarity": "dark" },
+      { "id": "L1", "r": 0, "c": 3, "dir": "D", "turn": "CW", "color": "black", "polarity": "light" }
+    ],
+    "scraps": [
+      { "id": "H4", "kind": "opaque", "shape": [[0, 0], [0, 1], [0, 2], [0, 3]] },
+      { "id": "V2", "kind": "opaque", "shape": [[0, 0], [1, 0]] }
+    ],
+    "intent": "Mixed Polarity lesson: H4 simultaneously wakes Dark D1 and catches Light L1 early on covered target [2,3] as a statue inside shadow, steering D1 down onto lit target [4,2].",
+    "expectedTrap": "Avoiding covering target [2,3] sends L1 off-board; failing to overlap V2 onto H4 makes D1 overshoot [4,2].",
+    "requiredEvents": ["STATUE_BOUNCE", "EARLY_FREEZE_STATUE", "SHARED_SHADOW_STATUE", "OVERLAP_REQUIRED", "LIGHT_CATCH"]
+  },
+  {
+    "id": "light-05-seam",
+    "chapter": 7,
+    "title": "Seam",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [],
+    "targets": [[3, 1], [3, 2]],
+    "arrows": [
+      { "id": "D1", "r": 1, "c": 0, "dir": "R", "turn": "CW", "color": "black", "polarity": "dark" },
+      { "id": "L1", "r": 1, "c": 3, "dir": "L", "turn": "CCW", "color": "black", "polarity": "light" }
+    ],
+    "scraps": [
+      { "id": "L3_TR", "kind": "opaque", "shape": [[0, 0], [0, 1], [1, 1]] },
+      { "id": "H2", "kind": "opaque", "shape": [[0, 0], [0, 1]] }
+    ],
+    "intent": "Mixed Polarity boundary clash: slice the shadow edge between [1,1] and [1,2] so Dark D1 and Light L1 parallel-clash right across the light/dark seam, then cover only L1's target [3,2].",
+    "expectedTrap": "Covering both arrows freezes L1; covering [3,1] sends D1 off-board.",
+    "requiredEvents": ["CLASH_HEAD_ON", "CLASH_PARALLEL", "SEAM_CLASH", "LIGHT_CATCH"]
+  },
+  {
+    "id": "light-09-threshold",
+    "chapter": 7,
+    "title": "Threshold",
+    "role": "exercise",
+    "mode": "switcheroo",
+    "rows": 4,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [[2, 3]],
+    "targets": [[3, 4], [0, 2], [0, 1]],
+    "scraps": [
+      { "id": "L4_BL", "kind": "opaque", "shape": [[0, 0], [1, 0], [2, 0], [2, 1]], "pinnedAt": [1, 2] },
+      { "id": "H2", "kind": "opaque", "shape": [[0, 0], [0, 1]], "pinnedAt": [0, 0] }
+    ],
+    "trayArrows": [
+      { "id": "A1", "dir": "L", "turn": "CW", "color": "black", "polarity": "dark" },
+      { "id": "A2", "dir": "L", "turn": "CW", "color": "black", "polarity": "dark" },
+      { "id": "A3", "dir": "R", "turn": "CCW", "color": "black", "polarity": "light" }
+    ],
+    "intent": "Mixed Polarity Switcheroo: place Dark A1 and Light A3 nose-to-nose across the shadow seam at [3,2]|[3,1] for a parallel seam clash up col 2 and col 1, while Dark A2 chain-blocks behind A1 into wall [2,3] to step onto [3,4].",
+    "expectedTrap": "Dropping A3 inside shadow freezes it immediately; omitting A2 from [3,3] leaves no wall rebound onto [3,4].",
+    "requiredEvents": ["WALL_BOUNCE", "CLASH_HEAD_ON", "CLASH_PARALLEL", "SEAM_CLASH", "LIGHT_CATCH"]
+  },
+  {
+    "id": "light-10-eclipse",
+    "chapter": 7,
+    "title": "Eclipse",
+    "role": "exam",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [[3, 2]],
+    "targets": [[0, 3], [4, 3], [1, 4]],
+    "arrows": [
+      { "id": "D1", "r": 1, "c": 2, "dir": "R", "turn": "CCW", "color": "black", "polarity": "dark" },
+      { "id": "D2", "r": 3, "c": 3, "dir": "L", "turn": "CW", "color": "black", "polarity": "dark" },
+      { "id": "L1", "r": 0, "c": 4, "dir": "D", "turn": "CCW", "color": "black", "polarity": "light" }
+    ],
+    "scraps": [
+      { "id": "L4_BL", "kind": "opaque", "shape": [[0, 0], [1, 0], [2, 0], [2, 1]] },
+      { "id": "H3", "kind": "opaque", "shape": [[0, 0], [0, 1], [0, 2]] }
+    ],
+    "intent": "Mixed Polarity Standard Exam: overlap H3 and L4_BL at [1,3] so H3 wakes D1 and catches L1 on [1,4] as a shared-shadow statue steering D1 up to [0,3]; D2 then rebounds off wall [3,2], bounces off early-frozen D1 above AND L1 on the right to U-turn down onto [4,3].",
+    "expectedTrap": "Failing to overlap H3 onto L4_BL either misses catching L1 on [1,4] or breaks D2's dark spine down col 3.",
+    "requiredEvents": ["WALL_BOUNCE", "STATUE_BOUNCE", "EARLY_FREEZE_STATUE", "SHARED_SHADOW_STATUE", "OVERLAP_REQUIRED", "LIGHT_CATCH"]
+  },
+  {
+    "id": "light-06-release",
+    "chapter": 7,
+    "title": "Release",
+    "role": "exam",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 2,
+    "walls": [[1, 3]],
+    "targets": [[3, 1], [2, 2]],
+    "arrows": [
+      { "id": "D1", "r": 1, "c": 1, "dir": "R", "turn": "CW", "color": "black", "polarity": "dark" },
+      { "id": "L1", "r": 1, "c": 2, "dir": "R", "turn": "CW", "color": "black", "polarity": "light" }
+    ],
+    "scraps": [
+      { "id": "L3_TL", "kind": "opaque", "shape": [[0, 0], [0, 1], [1, 0]] }
+    ],
+    "intent": "Mixed Polarity Double Blink: Blink 1 wakes D1 while pinning L1 as a statue inside L3_TL; Blink 2 lifts L3_TL to freeze D1 on [3,1] and release L1 off wall [1,3] onto [2,2].",
+    "expectedTrap": "Moving L1 first removes the statue D1 needs to turn down col 1; placing L3_TL at [2,1] on Blink 2 accidentally wakes solved D1 off-board.",
+    "requiredEvents": ["STATUE_BOUNCE", "SHARED_SHADOW_STATUE", "WALL_BOUNCE", "MULTI_BLINK_REQUIRED", "LIGHT_CATCH"]
+  }
+]
