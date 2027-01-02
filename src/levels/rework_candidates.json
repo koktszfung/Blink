@@ -1,0 +1,1754 @@
+[
+  {
+    "id": "rw-ch7-01-sunburst",
+    "chapter": 7,
+    "title": "Sunburst",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [
+      [
+        0,
+        2
+      ]
+    ],
+    "edgeWalls": [],
+    "targets": [
+      [
+        1,
+        0
+      ],
+      [
+        3,
+        1
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 1,
+        "c": 3,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "B",
+        "r": 3,
+        "c": 2,
+        "dir": "R",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "C",
+        "r": 3,
+        "c": 3,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "L3_TL_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      {
+        "id": "L3_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "H3_3",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "LIGHT_CATCH",
+      "OVERLAP_REQUIRED",
+      "STATUE_BOUNCE"
+    ],
+    "replaces": "light-top-ch7-03-helix",
+    "intent": "Cramped Pure Light overlap compression: catch runaway C mid-flight at top-right while overlapping scraps carve the corridor for A and B.",
+    "expectedTrap": "Covering only the two targets leaves C flying off the top of column 3."
+  },
+  {
+    "id": "rw-ch7-02-skyhook",
+    "chapter": 7,
+    "title": "Skyhook",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [],
+    "targets": [
+      [
+        3,
+        0
+      ],
+      [
+        1,
+        3
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 3,
+        "c": 2,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "B",
+        "r": 3,
+        "c": 3,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "C",
+        "r": 3,
+        "c": 1,
+        "dir": "U",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "V3_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      },
+      {
+        "id": "L3_TL_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      {
+        "id": "V3_3",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "LIGHT_CATCH",
+      "OVERLAP_REQUIRED",
+      "STATUE_BOUNCE"
+    ],
+    "replaces": "light-l1-02-gnomon",
+    "intent": "Zero-wall Pure Light overlap compression: catch C mid-flight at the top of column 1 to build a ceiling bumper that turns B right onto its target.",
+    "expectedTrap": "Covering only the two targets sends both C and B straight off the top of the board."
+  },
+  {
+    "id": "rw-ch7-03-sunpin",
+    "chapter": 7,
+    "title": "Sunpin",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [],
+    "targets": [
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        0
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 1,
+        "c": 3,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "B",
+        "r": 3,
+        "c": 0,
+        "dir": "R",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "C",
+        "r": 3,
+        "c": 2,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "L3_BR_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "V3_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      },
+      {
+        "id": "L3_BR_3",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "LIGHT_CATCH",
+      "OVERLAP_REQUIRED",
+      "STATUE_BOUNCE"
+    ],
+    "replaces": "light-07-aperture",
+    "intent": "Zero-wall Pure Light overlap compression: pin downward arrow C in shadow on Tick 0 so it stays put as a bumper turning B up into A.",
+    "expectedTrap": "Leaving all three light arrows awake drops C off the bottom edge on Tick 1."
+  },
+  {
+    "id": "rw-ch7-04-shadowcut",
+    "chapter": 7,
+    "title": "Shadowcut",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [
+      [
+        3,
+        2,
+        "V"
+      ]
+    ],
+    "targets": [
+      [
+        3,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 2,
+        "c": 0,
+        "dir": "U",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "B",
+        "r": 3,
+        "c": 2,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "C",
+        "r": 0,
+        "c": 0,
+        "dir": "D",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "S2_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "S2_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "H2_3",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "LIGHT_CATCH",
+      "OVERLAP_REQUIRED",
+      "CLASH_CONVERGE"
+    ],
+    "replaces": "light-l1-01-umbra",
+    "intent": "Twin overlapping 2x2 scraps catch B mid-flight at [2,2] after its thin-wall bounce so A turns down onto its target.",
+    "expectedTrap": "Leaving [2,2] lit lets B rise past row 2 while A walks off the right edge."
+  },
+  {
+    "id": "rw-ch7-05-sunlatch",
+    "chapter": 7,
+    "title": "Sunlatch",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 5,
+    "blinks": 2,
+    "walls": [],
+    "edgeWalls": [
+      [
+        0,
+        0,
+        "H"
+      ],
+      [
+        4,
+        0,
+        "H"
+      ],
+      [
+        0,
+        1,
+        "H"
+      ],
+      [
+        4,
+        1,
+        "H"
+      ],
+      [
+        0,
+        2,
+        "H"
+      ],
+      [
+        4,
+        2,
+        "H"
+      ],
+      [
+        0,
+        3,
+        "H"
+      ],
+      [
+        4,
+        3,
+        "H"
+      ],
+      [
+        0,
+        4,
+        "H"
+      ],
+      [
+        4,
+        4,
+        "H"
+      ],
+      [
+        0,
+        0,
+        "V"
+      ],
+      [
+        0,
+        5,
+        "V"
+      ],
+      [
+        1,
+        0,
+        "V"
+      ],
+      [
+        1,
+        5,
+        "V"
+      ],
+      [
+        2,
+        0,
+        "V"
+      ],
+      [
+        2,
+        5,
+        "V"
+      ],
+      [
+        3,
+        0,
+        "V"
+      ],
+      [
+        3,
+        5,
+        "V"
+      ]
+    ],
+    "targets": [
+      [
+        2,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 3,
+        "c": 1,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "B",
+        "r": 0,
+        "c": 1,
+        "dir": "U",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "V2_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "MULTI_BLINK_REQUIRED",
+      "LIGHT_CATCH",
+      "CLASH_HEAD_ON"
+    ],
+    "replaces": "light-top-ch7-03-helix",
+    "intent": "Pure Light Double Blink phase-sync: Blink 1 catches both arrows face-to-face in column 0, then Blink 2 slides the 1x2 bar onto the targets for a parallel clash.",
+    "expectedTrap": "Dropping the bar straight onto the targets in Blink 1 lets A and B arrive out of phase and miss."
+  },
+  {
+    "id": "rw-ch7-06-dawnbreak",
+    "chapter": 7,
+    "title": "Dawnbreak",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 2,
+    "walls": [],
+    "edgeWalls": [
+      [
+        0,
+        0,
+        "H"
+      ],
+      [
+        4,
+        0,
+        "H"
+      ],
+      [
+        0,
+        1,
+        "H"
+      ],
+      [
+        4,
+        1,
+        "H"
+      ],
+      [
+        0,
+        2,
+        "H"
+      ],
+      [
+        4,
+        2,
+        "H"
+      ],
+      [
+        0,
+        3,
+        "H"
+      ],
+      [
+        4,
+        3,
+        "H"
+      ],
+      [
+        0,
+        0,
+        "V"
+      ],
+      [
+        0,
+        4,
+        "V"
+      ],
+      [
+        1,
+        0,
+        "V"
+      ],
+      [
+        1,
+        4,
+        "V"
+      ],
+      [
+        2,
+        0,
+        "V"
+      ],
+      [
+        2,
+        4,
+        "V"
+      ],
+      [
+        3,
+        0,
+        "V"
+      ],
+      [
+        3,
+        4,
+        "V"
+      ]
+    ],
+    "targets": [
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        3
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 3,
+        "c": 1,
+        "dir": "R",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "B",
+        "r": 0,
+        "c": 1,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "C",
+        "r": 3,
+        "c": 3,
+        "dir": "L",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "L3_BR_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "L3_BR_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "MULTI_BLINK_REQUIRED",
+      "LIGHT_CATCH",
+      "CLASH_HEAD_ON"
+    ],
+    "replaces": "light-07-aperture",
+    "intent": "Pure Light Double Blink pin-and-release: Blink 1 pins C in the corner while advancing A one cell closer for a Blink 2 head-on clash and triple rise.",
+    "expectedTrap": "Releasing A and C across an empty gap in Blink 1 triggers a convergence clash up the wrong column."
+  },
+  {
+    "id": "rw-ch7-07-solphase",
+    "chapter": 7,
+    "title": "Solphase",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 2,
+    "walls": [],
+    "edgeWalls": [
+      [
+        0,
+        0,
+        "H"
+      ],
+      [
+        4,
+        0,
+        "H"
+      ],
+      [
+        0,
+        1,
+        "H"
+      ],
+      [
+        4,
+        1,
+        "H"
+      ],
+      [
+        0,
+        2,
+        "H"
+      ],
+      [
+        4,
+        2,
+        "H"
+      ],
+      [
+        0,
+        3,
+        "H"
+      ],
+      [
+        4,
+        3,
+        "H"
+      ],
+      [
+        0,
+        0,
+        "V"
+      ],
+      [
+        0,
+        4,
+        "V"
+      ],
+      [
+        1,
+        0,
+        "V"
+      ],
+      [
+        1,
+        4,
+        "V"
+      ],
+      [
+        2,
+        0,
+        "V"
+      ],
+      [
+        2,
+        4,
+        "V"
+      ],
+      [
+        3,
+        0,
+        "V"
+      ],
+      [
+        3,
+        4,
+        "V"
+      ]
+    ],
+    "targets": [
+      [
+        0,
+        3
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 0,
+        "c": 2,
+        "dir": "U",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "B",
+        "r": 3,
+        "c": 1,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "V3_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      },
+      {
+        "id": "V3_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "MULTI_BLINK_REQUIRED",
+      "LIGHT_CATCH",
+      "CLASH_CONVERGE"
+    ],
+    "replaces": "light-l1-01-umbra",
+    "intent": "Pure Light Double Blink synchronization: Blink 1 parks both arrows at equal distance from column 0 so Blink 2 converges them simultaneously onto row 0 and row 2.",
+    "expectedTrap": "Covering the target columns on Blink 1 sends both arrows into column 0 one tick out of phase."
+  },
+  {
+    "id": "rw-ch7-08-photobox",
+    "chapter": 7,
+    "title": "Photobox",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [
+      [
+        0,
+        0,
+        "H"
+      ],
+      [
+        4,
+        0,
+        "H"
+      ],
+      [
+        0,
+        1,
+        "H"
+      ],
+      [
+        4,
+        1,
+        "H"
+      ],
+      [
+        0,
+        2,
+        "H"
+      ],
+      [
+        4,
+        2,
+        "H"
+      ],
+      [
+        0,
+        3,
+        "H"
+      ],
+      [
+        4,
+        3,
+        "H"
+      ],
+      [
+        0,
+        0,
+        "V"
+      ],
+      [
+        0,
+        4,
+        "V"
+      ],
+      [
+        1,
+        0,
+        "V"
+      ],
+      [
+        1,
+        4,
+        "V"
+      ],
+      [
+        2,
+        0,
+        "V"
+      ],
+      [
+        2,
+        4,
+        "V"
+      ],
+      [
+        3,
+        0,
+        "V"
+      ],
+      [
+        3,
+        4,
+        "V"
+      ]
+    ],
+    "targets": [
+      [
+        2,
+        3
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 3,
+        "c": 2,
+        "dir": "U",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "B",
+        "r": 0,
+        "c": 2,
+        "dir": "D",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "C",
+        "r": 1,
+        "c": 2,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "L3_TR_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "H2_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "PERIMETER_WALL_BOUNCE",
+      "LIGHT_CATCH",
+      "STATUE_BOUNCE"
+    ],
+    "replaces": "light-top-ch7-05-luxbox",
+    "intent": "Sealed 4x4 Pure Light box: pin middle arrow C in shadow so it acts as a double-sided bumper deflecting both A and B onto their targets.",
+    "expectedTrap": "Leaving C lit lets it step aside on Tick 1 so A and B collide head-on in the middle column."
+  },
+  {
+    "id": "rw-ch7-09-sunvault",
+    "chapter": 7,
+    "title": "Sunvault",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [
+      [
+        0,
+        0,
+        "H"
+      ],
+      [
+        4,
+        0,
+        "H"
+      ],
+      [
+        0,
+        1,
+        "H"
+      ],
+      [
+        4,
+        1,
+        "H"
+      ],
+      [
+        0,
+        2,
+        "H"
+      ],
+      [
+        4,
+        2,
+        "H"
+      ],
+      [
+        0,
+        3,
+        "H"
+      ],
+      [
+        4,
+        3,
+        "H"
+      ],
+      [
+        0,
+        0,
+        "V"
+      ],
+      [
+        0,
+        4,
+        "V"
+      ],
+      [
+        1,
+        0,
+        "V"
+      ],
+      [
+        1,
+        4,
+        "V"
+      ],
+      [
+        2,
+        0,
+        "V"
+      ],
+      [
+        2,
+        4,
+        "V"
+      ],
+      [
+        3,
+        0,
+        "V"
+      ],
+      [
+        3,
+        4,
+        "V"
+      ]
+    ],
+    "targets": [
+      [
+        1,
+        1
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 0,
+        "c": 1,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "B",
+        "r": 0,
+        "c": 3,
+        "dir": "R",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "C",
+        "r": 0,
+        "c": 0,
+        "dir": "D",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "H3_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "V3_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      },
+      {
+        "id": "H3_3",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "PERIMETER_WALL_BOUNCE",
+      "LIGHT_CATCH",
+      "STATUE_BOUNCE"
+    ],
+    "replaces": "light-top-ch7-05-luxbox",
+    "intent": "Sealed 4x4 Pure Light overlap box: pin corner arrow C at [0,0] so A bounces twice in place and meets B in a Tick-3 convergence down to both targets.",
+    "expectedTrap": "Leaving C lit empties [0,0] on Tick 1, delaying A by one tick so it misses the convergence."
+  },
+  {
+    "id": "rw-ch7-10-clockbox",
+    "chapter": 7,
+    "title": "Clockbox",
+    "role": "exercise",
+    "mode": "switcheroo",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [
+      [
+        0,
+        0,
+        "H"
+      ],
+      [
+        4,
+        0,
+        "H"
+      ],
+      [
+        0,
+        1,
+        "H"
+      ],
+      [
+        4,
+        1,
+        "H"
+      ],
+      [
+        0,
+        2,
+        "H"
+      ],
+      [
+        4,
+        2,
+        "H"
+      ],
+      [
+        0,
+        3,
+        "H"
+      ],
+      [
+        4,
+        3,
+        "H"
+      ],
+      [
+        0,
+        0,
+        "V"
+      ],
+      [
+        0,
+        4,
+        "V"
+      ],
+      [
+        1,
+        0,
+        "V"
+      ],
+      [
+        1,
+        4,
+        "V"
+      ],
+      [
+        2,
+        0,
+        "V"
+      ],
+      [
+        2,
+        4,
+        "V"
+      ],
+      [
+        3,
+        0,
+        "V"
+      ],
+      [
+        3,
+        4,
+        "V"
+      ],
+      [
+        2,
+        3,
+        "V"
+      ]
+    ],
+    "targets": [
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "trayArrows": [
+      {
+        "id": "A1",
+        "dir": "L",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "A2",
+        "dir": "R",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "A3",
+        "dir": "L",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "V3_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ],
+        "pinnedAt": [
+          1,
+          1
+        ]
+      },
+      {
+        "id": "V2_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "pinnedAt": [
+          2,
+          2
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "PERIMETER_WALL_BOUNCE",
+      "LIGHT_CATCH",
+      "CLASH_HEAD_ON"
+    ],
+    "replaces": "light-top-ch7-05-luxbox",
+    "intent": "Sealed 4x4 Pure Light Switcheroo: force a Tick-1 convergence on [1,1] to drop A3 into the walled pocket while A2 orbits the bottom-left corner into a Tick-6 parallel clash with A1.",
+    "expectedTrap": "Dropping A2 straight left of [2,1] leaves no downward mover to enter the walled middle target."
+  },
+  {
+    "id": "rw-ch7-11-heliogram",
+    "chapter": 7,
+    "title": "Heliogram",
+    "role": "exercise",
+    "mode": "switcheroo",
+    "rows": 4,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [
+      [
+        3,
+        4
+      ]
+    ],
+    "edgeWalls": [],
+    "targets": [
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        3,
+        2
+      ]
+    ],
+    "trayArrows": [
+      {
+        "id": "A1",
+        "dir": "R",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "A2",
+        "dir": "D",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "A3",
+        "dir": "L",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "H3_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "pinnedAt": [
+          0,
+          1
+        ]
+      },
+      {
+        "id": "L3_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          2,
+          1
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "LIGHT_CATCH",
+      "CLASH_CONVERGE"
+    ],
+    "replaces": "light-top-ch7-01-sundrop",
+    "intent": "Pure Light Switcheroo with three CCW arrows: pair two convergence clashes with the lone bottom-right wall to bend an arrow upward into the top bar.",
+    "expectedTrap": "Placing downward and leftward arrows directly in front of the lower targets leaves no arrow able to rise into the top target."
+  },
+  {
+    "id": "rw-ch7-12-rayprism",
+    "chapter": 7,
+    "title": "Rayprism",
+    "role": "exercise",
+    "mode": "switcheroo",
+    "rows": 4,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [
+      [
+        3,
+        1
+      ]
+    ],
+    "edgeWalls": [],
+    "targets": [
+      [
+        2,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        3
+      ]
+    ],
+    "trayArrows": [
+      {
+        "id": "A1",
+        "dir": "U",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "A2",
+        "dir": "D",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "A3",
+        "dir": "D",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "L3_TR_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          1,
+          1
+        ]
+      },
+      {
+        "id": "V3_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ],
+        "pinnedAt": [
+          0,
+          3
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "LIGHT_CATCH",
+      "CLASH_CONVERGE"
+    ],
+    "replaces": "light-top-ch7-01-sundrop",
+    "intent": "Pure Light Switcheroo triangle relay: two sequential convergence clashes turn A3 right across row 0, A2 right into [1,1], and A1 down off the lone wall into [2,2].",
+    "expectedTrap": "Dropping downward arrows directly above the lower targets leaves top-row target [0,3] unreachable from the left."
+  }
+]

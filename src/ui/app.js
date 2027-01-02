@@ -33,6 +33,7 @@ import { SoundEngine } from './sound.js?v=22';
 
 const _INIT_PARAMS = new URLSearchParams(window.location.search);
 const PACK_PARAM = _INIT_PARAMS.get('pack');
+const IS_REWORK_PACK = PACK_PARAM === 'rework';
 const IS_OPTIC_WALLS_PACK = PACK_PARAM === 'optic-walls';
 const IS_SHRUNK_PREVIEW_PACK = PACK_PARAM === 'shrunk-preview';
 const IS_LIGHT_PACK = PACK_PARAM === 'light';
@@ -44,36 +45,40 @@ const IS_ANY_LIGHT_PACK = IS_LIGHT_PACK || IS_LIGHT_CANDIDATES_PACK || IS_LIGHT_
 const IS_EDITOR_QUERY = _INIT_PARAMS.get('editor') === '1';
 const IS_RANK_QUERY = _INIT_PARAMS.get('rank') === '1';
 
-const STORAGE_KEY = IS_OPTIC_WALLS_PACK
-  ? 'blink_optic_walls_solved_ids_v2'
-  : IS_SHRUNK_PREVIEW_PACK
-    ? 'blink_shrunk_preview_solved_ids_v1'
-    : IS_REPLACEMENTS_PACK
-      ? 'blink_replacements_solved_ids_v1'
-      : IS_LIGHT_CH7_PACK
-        ? 'blink_light_ch7_solved_ids_v1'
-        : IS_LIGHT_CH8_PACK
-          ? 'blink_light_ch8_solved_ids_v1'
-          : IS_LIGHT_CANDIDATES_PACK
-            ? 'blink_light_candidates_solved_ids_v1'
-            : IS_LIGHT_PACK
-              ? 'blink_light_solved_ids_v1'
-              : 'blink_solved_ids_v1';
-const HIGHEST_KEY = IS_OPTIC_WALLS_PACK
-  ? 'blink_optic_walls_highest_reached_v2'
-  : IS_SHRUNK_PREVIEW_PACK
-    ? 'blink_shrunk_preview_highest_reached_v1'
-    : IS_REPLACEMENTS_PACK
-      ? 'blink_replacements_highest_reached_v1'
-      : IS_LIGHT_CH7_PACK
-        ? 'blink_light_ch7_highest_reached_v1'
-        : IS_LIGHT_CH8_PACK
-          ? 'blink_light_ch8_highest_reached_v1'
-          : IS_LIGHT_CANDIDATES_PACK
-            ? 'blink_light_candidates_highest_reached_v1'
-            : IS_LIGHT_PACK
-              ? 'blink_light_highest_reached_v1'
-              : 'blink_highest_reached_v1';
+const STORAGE_KEY = IS_REWORK_PACK
+  ? 'blink_rework_solved_ids_v1'
+  : IS_OPTIC_WALLS_PACK
+    ? 'blink_optic_walls_solved_ids_v2'
+    : IS_SHRUNK_PREVIEW_PACK
+      ? 'blink_shrunk_preview_solved_ids_v1'
+      : IS_REPLACEMENTS_PACK
+        ? 'blink_replacements_solved_ids_v1'
+        : IS_LIGHT_CH7_PACK
+          ? 'blink_light_ch7_solved_ids_v1'
+          : IS_LIGHT_CH8_PACK
+            ? 'blink_light_ch8_solved_ids_v1'
+            : IS_LIGHT_CANDIDATES_PACK
+              ? 'blink_light_candidates_solved_ids_v1'
+              : IS_LIGHT_PACK
+                ? 'blink_light_solved_ids_v1'
+                : 'blink_solved_ids_v1';
+const HIGHEST_KEY = IS_REWORK_PACK
+  ? 'blink_rework_highest_reached_v1'
+  : IS_OPTIC_WALLS_PACK
+    ? 'blink_optic_walls_highest_reached_v2'
+    : IS_SHRUNK_PREVIEW_PACK
+      ? 'blink_shrunk_preview_highest_reached_v1'
+      : IS_REPLACEMENTS_PACK
+        ? 'blink_replacements_highest_reached_v1'
+        : IS_LIGHT_CH7_PACK
+          ? 'blink_light_ch7_highest_reached_v1'
+          : IS_LIGHT_CH8_PACK
+            ? 'blink_light_ch8_highest_reached_v1'
+            : IS_LIGHT_CANDIDATES_PACK
+              ? 'blink_light_candidates_highest_reached_v1'
+              : IS_LIGHT_PACK
+                ? 'blink_light_highest_reached_v1'
+                : 'blink_highest_reached_v1';
 const TOUCH_DRAG_OFFSET_Y = 48;
 const DRAG_MOVE_THRESHOLD_PX = 6;
 
@@ -92,6 +97,7 @@ const CHAPTER_NAMES = {
   6: 'Crucible',
   7: 'Pure Light',
   8: 'Mixed Polarity',
+  9: 'Optic Walls',
 };
 
 const CHAPTER_CUES = {
@@ -103,6 +109,7 @@ const CHAPTER_CUES = {
   6: 'Combined mechanics from every earlier chapter.',
   7: 'Hollow ink wakes in light. Shadow is your brake.',
   8: 'Solid ink wakes in shadow. Hollow ink wakes in light.',
+  9: 'Colored walls pass matching ink and bounce the rest.',
 };
 
 /**
@@ -1956,7 +1963,7 @@ function openFieldGuide() {
     const directLightUnlock =
       (entry.unlockChapter === 7 && hasLight) || (entry.unlockChapter === 8 && hasMixed);
     const unlocked =
-      IS_ANY_LIGHT_PACK || IS_REPLACEMENTS_PACK || IS_OPTIC_WALLS_PACK || IS_SHRUNK_PREVIEW_PACK || directLightUnlock
+      IS_ANY_LIGHT_PACK || IS_REPLACEMENTS_PACK || IS_OPTIC_WALLS_PACK || IS_SHRUNK_PREVIEW_PACK || IS_REWORK_PACK || directLightUnlock
         ? true
         : unlockedLevel >= getEntryUnlockLevel(entry);
     dom.rulesGrid.appendChild(renderFieldGuideRow(entry, unlocked));
@@ -2406,6 +2413,7 @@ async function fetchCandidatePool() {
   const pool = [];
   const seen = new Set();
   for (const url of [
+    './src/levels/rework_candidates.json?v=28',
     './src/levels/optic_wall_candidates.json?v=27',
     './src/levels/replacement_candidates.json?v=22',
     './src/levels/light_ch7_ch8_proposed.json?v=22',
@@ -2444,19 +2452,21 @@ async function init() {
     return;
   }
 
-  const levelsUrl = IS_OPTIC_WALLS_PACK
-    ? './src/levels/optic_wall_candidates.json?v=27'
-    : IS_SHRUNK_PREVIEW_PACK
-      ? './src/levels/campaign_shrunk_preview.json?v=27'
-      : IS_REPLACEMENTS_PACK
-        ? './src/levels/replacement_candidates.json?v=22'
-        : IS_LIGHT_CH7_PACK || IS_LIGHT_CH8_PACK
-          ? './src/levels/light_ch7_ch8_proposed.json?v=22'
-          : IS_LIGHT_CANDIDATES_PACK
-            ? './src/levels/swarm_candidates_light.json?v=22'
-            : IS_LIGHT_PACK
-              ? './src/levels/light_prototypes.json?v=22'
-              : './src/levels/campaign.json?v=23';
+  const levelsUrl = IS_REWORK_PACK
+    ? './src/levels/rework_candidates.json?v=28'
+    : IS_OPTIC_WALLS_PACK
+      ? './src/levels/optic_wall_candidates.json?v=27'
+      : IS_SHRUNK_PREVIEW_PACK
+        ? './src/levels/campaign_shrunk_preview.json?v=27'
+        : IS_REPLACEMENTS_PACK
+          ? './src/levels/replacement_candidates.json?v=22'
+          : IS_LIGHT_CH7_PACK || IS_LIGHT_CH8_PACK
+            ? './src/levels/light_ch7_ch8_proposed.json?v=22'
+            : IS_LIGHT_CANDIDATES_PACK
+              ? './src/levels/swarm_candidates_light.json?v=22'
+              : IS_LIGHT_PACK
+                ? './src/levels/light_prototypes.json?v=22'
+                : './src/levels/campaign.json?v=23';
   const resp = await fetch(levelsUrl, { cache: 'no-cache' });
   const loaded = await resp.json();
   LEVELS = IS_LIGHT_CH7_PACK
