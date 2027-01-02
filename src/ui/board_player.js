@@ -23,12 +23,13 @@ import {
   emitFreezeRingSVG,
   emitInvalidDropCueSVG,
   humanScrapLabel,
+  modeIndicatorIconMarkup,
   renderBaseGridSVG,
   renderOverlapLayerSVG,
   scrapBounds,
   updateArrowFootprintSVG,
   updateScrapFootprintSVG,
-} from './render.js?v=22';
+} from './render.js?v=24';
 
 const TOUCH_DRAG_OFFSET_Y = 48;
 const DRAG_MOVE_THRESHOLD_PX = 6;
@@ -104,8 +105,9 @@ export function createBoardPlayer({
       </div>
     </div>
     <div class="tray-section rank-tray-section">
-      <div class="tray-band" data-role="trayBand">
+      <div class="tray-band" data-role="trayBand" data-mode="standard">
         <div class="tray-top-bar">
+          <span class="tray-mode-badge" data-role="trayModeIcon" role="img" aria-label="Place scraps" title="Place scraps"></span>
           <div class="placed-tabs" data-role="placedPills"></div>
           <div class="tray-edit-group" role="group" aria-label="Current Blink arrangement">
             <button type="button" class="tray-tool-btn" data-role="btnUndo" aria-label="Undo last placement" disabled>
@@ -120,8 +122,8 @@ export function createBoardPlayer({
             </button>
           </div>
         </div>
-        <div class="tray-notice" data-role="trayNotice" role="status" aria-live="polite" hidden></div>
         <div class="scrap-tray" data-role="scrapTray"></div>
+        <div class="tray-notice" data-role="trayNotice" role="status" aria-live="polite" hidden></div>
       </div>
       <div class="solved-strip rank-solved-strip" data-role="solvedStrip" role="status" aria-live="polite" hidden>
         <div class="solved-stamp-row">
@@ -155,6 +157,7 @@ export function createBoardPlayer({
     svgFootprint: q('svgFootprint'),
     svgFx: q('svgFx'),
     trayBand: q('trayBand'),
+    trayModeIcon: q('trayModeIcon'),
     placedPills: q('placedPills'),
     btnUndo: q('btnUndo'),
     trayNotice: q('trayNotice'),
@@ -203,31 +206,15 @@ export function createBoardPlayer({
   }
 
   function renderTrayNotice() {
-    if (!level) return;
-    const hasUnplaced =
-      level.mode === 'switcheroo'
-        ? arrows.some((a) => !a.placed)
-        : scraps.some((s) => !s.placed);
-
     if (!trayFeedback) {
       els.trayNotice.hidden = true;
       els.trayNotice.textContent = '';
-      if (!hasUnplaced) renderTray();
       return;
     }
 
-    if (!hasUnplaced) {
-      els.trayNotice.hidden = true;
-      els.scrapTray.innerHTML = '';
-      const msg = document.createElement('span');
-      msg.className = 'tray-notice' + (trayFeedback.tone === 'info' ? ' info' : '');
-      msg.textContent = trayFeedback.text;
-      els.scrapTray.appendChild(msg);
-    } else {
-      els.trayNotice.hidden = false;
-      els.trayNotice.className = 'tray-notice' + (trayFeedback.tone === 'info' ? ' info' : '');
-      els.trayNotice.textContent = trayFeedback.text;
-    }
+    els.trayNotice.hidden = false;
+    els.trayNotice.className = 'tray-notice' + (trayFeedback.tone === 'info' ? ' info' : '');
+    els.trayNotice.textContent = trayFeedback.text;
   }
 
   function getCurrentScrapPlacements(previewDrag = null) {
@@ -339,15 +326,22 @@ export function createBoardPlayer({
     scrapEls.clear();
 
     const placed = scraps.filter((s) => s.placed).sort((a, b) => a.z - b.z);
+    const coveredCells = new Set();
     for (const s of placed) {
       const { rows: hCells, cols: wCells } = scrapBounds(s.def.shape);
+      const overlapsBelow = s.def.shape.some(([dr, dc]) => coveredCells.has(`${s.r + dr},${s.c + dc}`));
+      for (const [dr, dc] of s.def.shape) {
+        coveredCells.add(`${s.r + dr},${s.c + dc}`);
+      }
+
       const el = document.createElement('div');
       const isGel = s.def.kind === 'red' || s.def.kind === 'blue';
       const draggableOnBoard = !s.pinned && phase === 'SETUP';
       el.className =
         'placed-scrap ' +
         (isGel ? 'gel-scrap' : 'opaque-scrap') +
-        (s.pinned ? ' pinned' : '') +
+        (s.pinned ? ' pinned' : ' is-movable') +
+        (!s.pinned && overlapsBelow ? ' is-overlapping-upper' : '') +
         (vellum ? ' vellum' : '') +
         (dragState && dragState.kind === 'scrap' && dragState.idx === s.idx ? ' dragging-source' : '');
 
@@ -361,6 +355,7 @@ export function createBoardPlayer({
         vellum,
         pinned: s.pinned,
         fillContainer: true,
+        patternIndex: s.idx,
       });
       el.appendChild(svg);
 
@@ -389,22 +384,28 @@ export function createBoardPlayer({
     for (const s of placed) {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'scrap-tab' + (s.z === maxZ ? ' topmost' : '');
-      const swatch =
-        s.def.kind === 'red' ? '#D13B2E' : s.def.kind === 'blue' ? '#1D63A8' : '#FCF8F0';
-      btn.innerHTML = `<span class="pill-swatch" style="background:${swatch};"></span><span>${humanScrapLabel(s.def)}</span>`;
+      const isTop = s.z === maxZ;
+      const label = humanScrapLabel(s.def);
+      btn.className = 'scrap-tab' + (isTop ? ' topmost' : '');
+      btn.setAttribute('aria-label', isTop ? `${label} (top layer)` : `Bring ${label} to top`);
+      btn.setAttribute('aria-pressed', String(isTop));
+      btn.title = isTop ? `${label} (top)` : `Bring ${label} to top`;
+
+      const { rows: hCells, cols: wCells } = scrapBounds(s.def.shape);
+      const chipCellPx = Math.max(4, Math.min(8, Math.floor(20 / hCells), Math.floor(24 / wCells)));
+      const iconWrap = document.createElement('span');
+      iconWrap.className = 'scrap-tab-mini';
+      iconWrap.appendChild(
+        createScrapSVG(s.def, chipCellPx, `${uid}_chip_${level.id}_${s.idx}`, { patternIndex: s.idx })
+      );
+      btn.appendChild(iconWrap);
+
       btn.addEventListener('click', () => {
         if (phase !== 'SETUP') return;
         clearTrayFeedback();
         clearPendingBlinkTransition();
         s.z = ++zCounter;
-        const el = scrapEls.get(s.idx);
-        if (el) {
-          el.style.zIndex = String(s.z);
-          renderPlacedPills();
-        } else {
-          renderPlacedScraps();
-        }
+        renderPlacedScraps();
         sound.playPickup();
       });
       els.placedPills.appendChild(btn);
@@ -473,59 +474,68 @@ export function createBoardPlayer({
 
   function renderTray() {
     if (!level) return;
+    const mode = level.mode === 'switcheroo' ? 'switcheroo' : 'standard';
+    els.trayBand.dataset.mode = mode;
+    els.boardFrame.dataset.mode = mode;
+    if (els.trayModeIcon) {
+      els.trayModeIcon.innerHTML = modeIndicatorIconMarkup(mode);
+      const modeLabel = mode === 'switcheroo' ? 'Place arrows' : 'Place scraps';
+      els.trayModeIcon.setAttribute('aria-label', modeLabel);
+      els.trayModeIcon.title = modeLabel;
+    }
+
     els.scrapTray.innerHTML = '';
 
-    if (level.mode === 'switcheroo') {
-      const unplaced = arrows.filter((a) => !a.placed);
-      if (unplaced.length === 0) {
-        if (trayFeedback) {
-          renderTrayNotice();
-          return;
+    if (mode === 'switcheroo') {
+      for (const a of arrows) {
+        const well = document.createElement('div');
+        well.className = 'tray-arrow-well' + (a.placed ? ' is-empty' : '');
+        if (a.placed) {
+          const ghost = document.createElement('div');
+          ghost.className = 'well-ghost' + (a.polarity === 'light' ? ' polarity-light' : '');
+          ghost.setAttribute('aria-hidden', 'true');
+          ghost.innerHTML = arrowGlyphMarkup(a.color, a.turn, a.polarity);
+          const gGlyph = ghost.querySelector('.arrow-glyph');
+          if (gGlyph) gGlyph.style.transform = `rotate(${DIR_DEG[a.dir]}deg)`;
+          well.appendChild(ghost);
+        } else {
+          const tile = document.createElement('div');
+          tile.className = 'tray-arrow-tile' + (a.polarity === 'light' ? ' polarity-light' : '');
+          tile.innerHTML = arrowGlyphMarkup(a.color, a.turn, a.polarity);
+          const glyph = tile.querySelector('.arrow-glyph');
+          if (glyph) glyph.style.transform = `rotate(${DIR_DEG[a.dir]}deg)`;
+          tile.addEventListener('pointerdown', (e) => startArrowDrag(e, a.idx, false));
+          well.appendChild(tile);
         }
-        const hint = document.createElement('span');
-        hint.className = 'tray-empty-hint';
-        hint.textContent = 'Drag an arrow off to return';
-        els.scrapTray.appendChild(hint);
-        return;
-      }
-      for (const a of unplaced) {
-        const item = document.createElement('div');
-        item.className = 'tray-item';
-        const tile = document.createElement('div');
-        tile.className = 'tray-arrow-tile' + (a.polarity === 'light' ? ' polarity-light' : '');
-        tile.innerHTML = arrowGlyphMarkup(a.color, a.turn, a.polarity);
-        const glyph = tile.querySelector('.arrow-glyph');
-        if (glyph) glyph.style.transform = `rotate(${DIR_DEG[a.dir]}deg)`;
-        item.appendChild(tile);
-        item.addEventListener('pointerdown', (e) => startArrowDrag(e, a.idx, false));
-        els.scrapTray.appendChild(item);
+        els.scrapTray.appendChild(well);
       }
       return;
     }
 
     const unplaced = scraps.filter((s) => !s.placed);
     if (unplaced.length === 0) {
-      if (trayFeedback) {
-        renderTrayNotice();
-        return;
-      }
       const hint = document.createElement('span');
       hint.className = 'tray-empty-hint';
-      hint.textContent = 'Drag a scrap off to return';
+      hint.textContent = 'Drag off board to return';
       els.scrapTray.appendChild(hint);
       return;
     }
 
     for (const s of unplaced) {
       const { rows: hCells, cols: wCells } = scrapBounds(s.def.shape);
-      const cellPx = Math.min(18, Math.floor(40 / hCells), Math.floor(72 / wCells));
+      const cellPx = Math.min(20, Math.floor(48 / hCells), Math.floor(72 / wCells));
       const item = document.createElement('div');
-      item.className = 'tray-item';
-      item.appendChild(createScrapSVG(s.def, cellPx, `${uid}_tray_${s.idx}`));
-      const lbl = document.createElement('span');
-      lbl.className = 'tray-item-label';
-      lbl.textContent = humanScrapLabel(s.def);
-      item.appendChild(lbl);
+      const label = humanScrapLabel(s.def);
+      item.className = 'tray-item tray-scrap-item';
+      item.setAttribute('aria-label', label);
+      item.title = label;
+
+      const piece = document.createElement('div');
+      piece.className = 'tray-scrap-piece';
+      piece.appendChild(
+        createScrapSVG(s.def, cellPx, `${uid}_tray_${s.idx}`, { patternIndex: s.idx })
+      );
+      item.appendChild(piece);
       item.addEventListener('pointerdown', (e) => startScrapDrag(e, s.idx, false));
       els.scrapTray.appendChild(item);
     }
@@ -540,6 +550,7 @@ export function createBoardPlayer({
         : scraps.some((s) => s.placed && !s.pinned);
 
     els.boardFrame.classList.toggle('running-skippable', phase === 'RUNNING');
+    els.boardFrame.classList.toggle('phase-playing', phase !== 'SETUP');
 
     const isSolved = phase === 'SOLVED';
     els.trayBand.hidden = isSolved;
@@ -964,7 +975,9 @@ export function createBoardPlayer({
 
     document.body.classList.add('is-dragging');
     dragGhostEl.innerHTML = '';
-    dragGhostEl.appendChild(createScrapSVG(s.def, cellPx, `${uid}_ghost_${scrapIdx}`));
+    dragGhostEl.appendChild(
+      createScrapSVG(s.def, cellPx, `${uid}_ghost_${scrapIdx}`, { patternIndex: s.idx })
+    );
 
     const initOffsetY = dragState.hasMoved ? dragState.offsetY : 0;
     setGhostTransform(e.clientX - grabOffsetX, e.clientY - initOffsetY - grabOffsetY);
@@ -1054,11 +1067,9 @@ export function createBoardPlayer({
     document.body.classList.add('is-dragging');
     dragGhostEl.innerHTML = '';
     const box = document.createElement('div');
+    box.className = 'drag-arrow-token' + (a.polarity === 'light' ? ' polarity-light' : '');
     box.style.width = `${cellPx}px`;
     box.style.height = `${cellPx}px`;
-    box.style.display = 'flex';
-    box.style.alignItems = 'center';
-    box.style.justifyContent = 'center';
     box.innerHTML = arrowGlyphMarkup(a.color, a.turn, a.polarity);
     const glyph = box.querySelector('.arrow-glyph');
     if (glyph) glyph.style.transform = `rotate(${DIR_DEG[a.dir]}deg)`;

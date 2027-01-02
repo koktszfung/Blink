@@ -426,24 +426,38 @@ html, body {
   cursor: grab;
 }
 
-.placed-scrap.gel-scrap {
-  mix-blend-mode: multiply;
+/* Movable scraps look gently lifted off the drafting paper */
+.placed-scrap.is-movable:not(.vellum) {
+  filter:
+    drop-shadow(1.5px 2.5px 3px rgba(24, 23, 21, 0.22))
+    drop-shadow(0 0.5px 0.5px rgba(24, 23, 21, 0.14));
 }
 
+/* Upper overlapping scraps cast a crisper directional drop shadow onto lower scraps & plum pockets */
+.placed-scrap.is-movable.is-overlapping-upper:not(.vellum) {
+  filter:
+    drop-shadow(2.5px 4px 5.5px rgba(24, 23, 21, 0.36))
+    drop-shadow(0 1px 1px rgba(24, 23, 21, 0.18));
+}
+
+/* Switcheroo pinned scraps stay matte/flat with prominent brass corner tacks */
 .placed-scrap.pinned,
 .placed-scrap.pinned svg path {
   cursor: default;
   pointer-events: none;
+  filter: none;
 }
 
 .placed-scrap.dragging-source {
   opacity: 0.18;
+  filter: none;
   transition: none;
 }
 
 .placed-scrap.vellum,
 .placed-scrap.vellum svg path {
   pointer-events: none;
+  filter: none;
 }
 
 .app.is-dragging {
@@ -464,10 +478,48 @@ html, body {
   transition: none;
 }
 
+/* Standard fixed arrows stay flat and ink-stamped directly onto the paper */
+.arrow-node:not(.draggable-arrow) .arrow-glyph {
+  filter: none;
+}
+
+/* Switcheroo movable arrows look like raised die-cut paper tokens */
 .arrow-node.draggable-arrow {
   pointer-events: auto;
   cursor: grab;
   touch-action: none;
+}
+
+.arrow-node.draggable-arrow::before {
+  content: "";
+  position: absolute;
+  inset: 7%;
+  border-radius: 17%;
+  background: var(--cardstock);
+  border: 1.5px solid rgba(74, 70, 64, 0.76);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 0 0 1.5px rgba(255, 253, 248, 0.88),
+    0 2px 0 rgba(24, 23, 21, 0.26),
+    0 4px 8px rgba(24, 23, 21, 0.22);
+  transition: opacity 150ms ease-out, box-shadow 150ms ease-out, background-color 150ms ease-out;
+}
+
+.arrow-node.draggable-arrow.polarity-light::before {
+  background: #EFEBE0;
+}
+
+.arrow-node.draggable-arrow .arrow-glyph {
+  position: relative;
+  z-index: 1;
+  width: 70%;
+  height: 70%;
+}
+
+/* During Blink playback, fade token backing so arrows glide cleanly over trails and targets */
+.board-frame.phase-playing .arrow-node.draggable-arrow::before {
+  opacity: 0;
+  box-shadow: none;
 }
 
 .arrow-node.dragging-source {
@@ -478,15 +530,25 @@ html, body {
   opacity: 0.28;
 }
 
+/* Keep Switcheroo raised tokens legible & grabbable even when seated over a pinned scrap */
+.arrow-node.draggable-arrow.hidden-under {
+  opacity: 1;
+}
+
+.arrow-node.draggable-arrow.hidden-under::before {
+  background: rgba(244, 239, 229, 0.80);
+  border-color: rgba(74, 70, 64, 0.56);
+}
+
+.arrow-node.draggable-arrow.hidden-under .arrow-glyph {
+  opacity: 0.42;
+}
+
 .arrow-node.polarity-light {
   --light-dart-fill: #FFFFFF;
   --light-dart-stroke: #181715;
   --light-dart-hook: #181715;
   --light-pin-opacity: 0;
-}
-
-.arrow-node.polarity-light .arrow-glyph {
-  filter: drop-shadow(0 1.5px 2px rgba(24, 23, 21, 0.16));
 }
 
 .arrow-node.polarity-light.light-covered {
@@ -514,6 +576,38 @@ html, body {
 
 .arrow-node.no-anim .arrow-glyph {
   transition: none;
+}
+
+/* Drag ghost token for Switcheroo arrows (matches board & tray raised token) */
+.drag-arrow-token {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.drag-arrow-token::before {
+  content: "";
+  position: absolute;
+  inset: 7%;
+  border-radius: 17%;
+  background: var(--cardstock);
+  border: 1.5px solid rgba(74, 70, 64, 0.82);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 0 0 1.5px rgba(255, 253, 248, 0.90),
+    0 2px 0 rgba(24, 23, 21, 0.24);
+}
+
+.drag-arrow-token.polarity-light::before {
+  background: #EFEBE0;
+}
+
+.drag-arrow-token .arrow-glyph {
+  position: relative;
+  z-index: 1;
+  width: 70%;
+  height: 70%;
 }
 
 @media (forced-colors: active) {
@@ -567,7 +661,7 @@ html, body {
 }
 
 /* =====================================================================
-   TACTILE PIECE WORKBENCH (TRAY BAND + CURRENT-BLINK UNDO & CLEAR)
+   TACTILE PIECE WORKBENCH (FIXED-HEIGHT ZERO-SHIFT TRAY BAND)
    ===================================================================== */
 .tray-section {
   width: var(--board-w);
@@ -577,13 +671,17 @@ html, body {
 }
 
 .tray-band {
+  position: relative;
+  block-size: 142px;
+  min-block-size: 142px;
+  max-block-size: 142px;
   background: var(--tray-band);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   padding: 2px 10px 8px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
   touch-action: none;
   transition: border-color 150ms ease-out, background-color 150ms ease-out;
 }
@@ -596,63 +694,85 @@ html, body {
 
 .tray-top-bar {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 6px;
+  block-size: 44px;
   min-block-size: 44px;
+  max-block-size: 44px;
+  flex-shrink: 0;
   border-bottom: 1px solid var(--hairline);
+  overflow: hidden;
 }
 
+/* Icon-only mode indicator (lifted scrap icon vs. raised arrow token icon, zero text) */
+.tray-mode-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 30px;
+  block-size: 30px;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  background: rgba(24, 23, 21, 0.055);
+  border: 1px solid var(--border-subtle);
+}
+
+/* Single-row fixed-height horizontal scroll strip for stacked scrap z-order chips */
 .placed-tabs {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
   flex: 1;
   min-inline-size: 0;
+  block-size: 44px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
 }
 
-/* Tactile scrap z-order tabs (>= 44px touch height) */
+.placed-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+/* Compact icon-chip for bringing buried scraps to the top (zero wrap, zero flow growth) */
 .scrap-tab {
   appearance: none;
-  border: none;
+  border: 1px solid transparent;
   border-bottom: 2px solid transparent;
+  border-radius: var(--radius-sm);
   background: transparent;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  min-inline-size: 44px;
-  min-block-size: 44px;
-  padding: 0 6px;
-  margin-bottom: -1px;
+  justify-content: center;
+  flex-shrink: 0;
+  min-inline-size: 38px;
+  block-size: 36px;
+  padding: 0 7px;
   color: var(--ink-muted);
-  font-family: var(--font-sans);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  white-space: nowrap;
   cursor: pointer;
-  transition: color 140ms ease-out, border-color 140ms ease-out, background-color 140ms ease-out;
+  transition: border-color 140ms ease-out, background-color 140ms ease-out;
+}
+
+.scrap-tab-mini {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
 }
 
 @media (hover: hover) {
   .scrap-tab:hover {
-    color: var(--ink);
-    background: rgba(24, 23, 21, 0.04);
+    background: rgba(24, 23, 21, 0.05);
   }
 }
 
 .scrap-tab.topmost {
-  color: var(--ink);
-  font-weight: 600;
+  background: rgba(252, 251, 247, 0.78);
+  border-color: var(--border-subtle);
   border-bottom-color: var(--ink);
-}
-
-.pill-swatch {
-  width: 9px;
-  height: 9px;
-  border-radius: 2px;
-  border: 1px solid rgba(24, 23, 21, 0.48);
-  flex-shrink: 0;
 }
 
 /* Current-Blink arrangement group: Undo + Clear (both safe & undoable) */
@@ -705,28 +825,52 @@ html, body {
   cursor: default;
 }
 
+/* Zero-flow-height overlay notice inside tray band */
 .tray-notice {
+  position: absolute;
+  inset-inline: 10px;
+  inset-block-end: 8px;
+  z-index: 4;
+  pointer-events: none;
   text-align: center;
   font-size: var(--text-sm);
   font-weight: 600;
+  line-height: 1.25;
   color: var(--terracotta-ink);
-  padding: 4px 6px 2px;
+  background: rgba(248, 246, 241, 0.96);
+  border: 1px solid rgba(140, 47, 25, 0.34);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 3px 10px rgba(24, 23, 21, 0.14);
+  padding: 5px 10px;
   text-wrap: pretty;
 }
 
 .tray-notice.info {
   color: var(--ink);
+  border-color: var(--border-strong);
 }
 
+/* Fixed-height piece staging deck (zero layout shift between 0 and all items placed) */
 .scrap-tray {
-  min-block-size: 72px;
-  padding: 6px 2px 2px;
+  block-size: 82px;
+  min-block-size: 82px;
+  max-block-size: 82px;
+  flex-shrink: 0;
+  padding: 4px 2px;
   display: flex;
+  flex-wrap: nowrap;
   align-items: center;
-  justify-content: center;
-  gap: 14px;
-  flex-wrap: wrap;
+  justify-content: safe center;
+  gap: 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
   touch-action: none;
+}
+
+.scrap-tray::-webkit-scrollbar {
+  display: none;
 }
 
 .tray-item {
@@ -734,19 +878,38 @@ html, body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  flex-shrink: 0;
   min-inline-size: 48px;
   min-block-size: 48px;
-  padding: 5px 8px;
+  padding: 4px 6px;
   border-radius: var(--radius-sm);
   cursor: grab;
   touch-action: none;
-  transition: transform 120ms ease-out, background-color 140ms ease-out;
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), background-color 140ms ease-out;
+}
+
+.tray-scrap-piece {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter:
+    drop-shadow(0 2px 3px rgba(24, 23, 21, 0.22))
+    drop-shadow(0 1px 0 rgba(24, 23, 21, 0.14));
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), filter 140ms ease-out;
 }
 
 @media (hover: hover) {
   .tray-item:hover {
-    background: rgba(24, 23, 21, 0.05);
+    background: rgba(24, 23, 21, 0.04);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .tray-scrap-item:hover .tray-scrap-piece {
+    transform: translateY(-2px);
+    filter:
+      drop-shadow(0 4px 6px rgba(24, 23, 21, 0.26))
+      drop-shadow(0 1px 0 rgba(24, 23, 21, 0.16));
   }
 }
 
@@ -756,29 +919,98 @@ html, body {
   }
 }
 
-.tray-item-label {
-  font-size: var(--text-sm);
-  font-weight: 500;
-  line-height: 1.1;
-  color: var(--ink-muted);
-}
-
-.tray-arrow-tile {
-  width: 50px;
-  height: 50px;
-  background: var(--cardstock);
-  border: 1.5px solid var(--cardstock-border);
-  border-radius: var(--radius-sm);
-  box-shadow: 0 2px 0 rgba(24, 23, 21, 0.16);
+/* Switcheroo die-cut tray wells & matching raised arrow tokens */
+.tray-arrow-well {
+  inline-size: 56px;
+  block-size: 56px;
+  flex-shrink: 0;
+  border-radius: 9px;
   display: flex;
   align-items: center;
   justify-content: center;
+  background: rgba(24, 23, 21, 0.068);
+  box-shadow:
+    inset 0 1.5px 3px rgba(24, 23, 21, 0.20),
+    inset 0 0 0 1px rgba(24, 23, 21, 0.11),
+    0 1px 0 rgba(255, 255, 255, 0.48);
+}
+
+.tray-arrow-well.is-empty {
+  background: rgba(24, 23, 21, 0.052);
+}
+
+.well-ghost {
+  inline-size: 34px;
+  block-size: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.16;
+  pointer-events: none;
+}
+
+.tray-arrow-tile {
+  inline-size: 46px;
+  block-size: 46px;
+  background: var(--cardstock);
+  border: 1.5px solid rgba(74, 70, 64, 0.78);
+  border-radius: 7px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 0 0 1.5px rgba(255, 253, 248, 0.88),
+    0 2px 0 rgba(24, 23, 21, 0.26),
+    0 4px 7px rgba(24, 23, 21, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  touch-action: none;
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 140ms ease-out;
+}
+
+.tray-arrow-tile.polarity-light {
+  background: #EFEBE0;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .tray-arrow-tile:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.96),
+      inset 0 0 0 1.5px rgba(255, 253, 248, 0.90),
+      0 3px 0 rgba(24, 23, 21, 0.26),
+      0 6px 10px rgba(24, 23, 21, 0.24);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tray-arrow-tile:active {
+    transform: translateY(1px) scale(0.96);
+  }
+
+  /* One brief, tasteful lift settle on level load (strictly opt-in under no-preference) */
+  .tray-settle {
+    animation: trayLiftSettle 280ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(var(--settle-idx, 0) * 40ms);
+  }
+}
+
+@keyframes trayLiftSettle {
+  0% {
+    opacity: 0.78;
+    transform: translateY(-5px) scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .tray-empty-hint {
   font-size: var(--text-sm);
   color: var(--ink-muted);
   font-style: italic;
+  white-space: nowrap;
 }
 
 /* =====================================================================
@@ -901,6 +1133,8 @@ html, body {
    ===================================================================== */
 .action-bar {
   width: var(--board-w);
+  block-size: 50px;
+  min-block-size: 50px;
   display: grid;
   grid-template-columns: 1fr;
   align-items: stretch;
@@ -916,6 +1150,7 @@ html, body {
   appearance: none;
   border: 1.5px solid var(--ink);
   border-radius: var(--radius-md);
+  block-size: 50px;
   min-block-size: 50px;
   padding: 10px 20px;
   background: var(--ink);
@@ -1590,15 +1825,24 @@ html, body {
   }
 
   body:not(.editor-active):not(.rank-mode) .tray-band {
-    padding: 4px 12px 14px;
+    block-size: 226px;
+    min-block-size: 226px;
+    max-block-size: 226px;
+    padding: 4px 12px 12px;
     justify-content: flex-start;
   }
 
   body:not(.editor-active):not(.rank-mode) .scrap-tray {
-    min-block-size: 156px;
+    block-size: 162px;
+    min-block-size: 162px;
+    max-block-size: 162px;
+    flex-wrap: wrap;
     align-content: center;
-    gap: 20px;
-    padding: 18px 6px 10px;
+    justify-content: center;
+    overflow-x: hidden;
+    overflow-y: auto;
+    gap: 18px;
+    padding: 12px 6px 8px;
   }
 
   body:not(.editor-active):not(.rank-mode) .solved-strip {

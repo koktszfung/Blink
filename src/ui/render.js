@@ -171,6 +171,140 @@ export function shapeToSvgPath(shape) {
   return d;
 }
 
+const OPAQUE_CARD_TONES = ['#FCF8F0', '#F7F1E5', '#FDFBF4', '#F5EFE2', '#FAF6EC'];
+
+/**
+ * Append a distinct subtle printmaker hatch pattern (0: +45°, 1: -45°, 2: 0°, 3: 90°, 4: stipple)
+ * into `<defs>` and return its `url(#...)` fill reference.
+ */
+function defineScrapHatchPattern(defs, patternId, patternIndex, baseFill, inkStroke) {
+  const variant = ((patternIndex % 5) + 5) % 5;
+
+  if (variant === 4) {
+    // Subtle archival stipple (staggered micro-dots)
+    const pat = svgEl(
+      'pattern',
+      {
+        id: patternId,
+        width: '0.24',
+        height: '0.24',
+        patternUnits: 'userSpaceOnUse',
+      },
+      defs
+    );
+    svgEl('rect', { width: '0.24', height: '0.24', fill: baseFill }, pat);
+    svgEl('circle', { cx: '0.06', cy: '0.06', r: '0.024', fill: inkStroke }, pat);
+    svgEl('circle', { cx: '0.18', cy: '0.18', r: '0.024', fill: inkStroke }, pat);
+    return `url(#${patternId})`;
+  }
+
+  const angles = [45, -45, 0, 90];
+  const angle = angles[variant];
+  const step = variant < 2 ? '0.21' : '0.20';
+  const strokeW = variant < 2 ? '0.028' : '0.026';
+
+  const pat = svgEl(
+    'pattern',
+    {
+      id: patternId,
+      width: step,
+      height: step,
+      patternUnits: 'userSpaceOnUse',
+      ...(angle !== 0 ? { patternTransform: `rotate(${angle})` } : {}),
+    },
+    defs
+  );
+  svgEl('rect', { width: step, height: step, fill: baseFill }, pat);
+
+  if (variant === 2) {
+    // 0° horizontal laid-paper lines
+    svgEl(
+      'line',
+      { x1: '0', y1: '0.10', x2: step, y2: '0.10', stroke: inkStroke, 'stroke-width': strokeW },
+      pat
+    );
+  } else {
+    // +45°, -45°, or 90° ruled hatch lines
+    svgEl(
+      'line',
+      { x1: '0.10', y1: '0', x2: '0.10', y2: step, stroke: inkStroke, 'stroke-width': strokeW },
+      pat
+    );
+  }
+  return `url(#${patternId})`;
+}
+
+/**
+ * Pick exterior corner positions for brass corner tacks on pinned (Switcheroo) scraps,
+ * tucked cleanly into cell corners (0.17 / 0.83) so centered arrows and targets stay clear.
+ */
+function pickPinnedTackPositions(shape) {
+  if (!shape || shape.length === 0) return [];
+  if (shape.length === 1) {
+    const [r, c] = shape[0];
+    return [
+      { cx: c + 0.17, cy: r + 0.17 },
+      { cx: c + 0.83, cy: r + 0.83 },
+    ];
+  }
+
+  const cellSet = new Set(shape.map(([r, c]) => `${r},${c}`));
+  const { rows, cols } = scrapBounds(shape);
+
+  const corners = [
+    { targetR: 0, targetC: 0, ox: 0.17, oy: 0.17 },
+    { targetR: 0, targetC: cols - 1, ox: 0.83, oy: 0.17 },
+    { targetR: rows - 1, targetC: 0, ox: 0.17, oy: 0.83 },
+    { targetR: rows - 1, targetC: cols - 1, ox: 0.83, oy: 0.83 },
+  ];
+
+  const picked = [];
+  const usedCells = new Set();
+
+  for (const corner of corners) {
+    const key = `${corner.targetR},${corner.targetC}`;
+    if (cellSet.has(key) && !usedCells.has(key)) {
+      usedCells.add(key);
+      picked.push({ cx: corner.targetC + corner.ox, cy: corner.targetR + corner.oy });
+    }
+  }
+
+  if (picked.length < 2) {
+    const first = shape[0];
+    const last = shape[shape.length - 1];
+    return [
+      { cx: first[1] + 0.17, cy: first[0] + 0.17 },
+      { cx: last[1] + 0.83, cy: last[0] + 0.83 },
+    ];
+  }
+
+  return picked;
+}
+
+/**
+ * Icon-only mode indicator for the tray top bar (zero explanatory text).
+ * - 'standard': lifted hatched L-scrap piece icon
+ * - 'switcheroo': raised arrow token icon
+ */
+export function modeIndicatorIconMarkup(mode = 'standard') {
+  if (mode === 'switcheroo') {
+    return `
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="4.5" y="5.5" width="16.5" height="16.5" rx="3.2" fill="rgba(24, 23, 21, 0.22)" />
+        <rect x="3" y="3" width="16.5" height="16.5" rx="3.2" fill="#FCFBF7" stroke="#3D3832" stroke-width="1.65" />
+        <path d="M7.3 7.2 L15.9 11.25 L7.3 15.3 L9.1 11.25 Z" fill="#181715" />
+      </svg>
+    `;
+  }
+  return `
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M5.5 5.5 H13.5 V12.5 H20.5 V20.5 H5.5 Z" fill="rgba(24, 23, 21, 0.20)" />
+      <path d="M4 4 H12 V11 H19 V19 H4 Z" fill="#FCF8F0" stroke="#3D3832" stroke-width="1.6" stroke-linejoin="miter" />
+      <path d="M6.4 8.4 L9.8 5 M6.4 13.8 L11.8 8.4 M8.4 17.4 L14.4 11.4 M13.8 17.4 L17.4 13.8" stroke="#857766" stroke-width="1.15" stroke-linecap="square" />
+    </svg>
+  `;
+}
+
 /**
  * Render an opaque cardstock or translucent red/blue acetate scrap SVG.
  * Uses exact viewBox="0 0 wCells hCells" and a clipPath on the shape union
@@ -181,7 +315,7 @@ export function createScrapSVG(
   scrap,
   cellPx,
   uid,
-  { vellum = false, pinned = false, fillContainer = false } = {}
+  { vellum = false, pinned = false, fillContainer = false, patternIndex = 0 } = {}
 ) {
   const { rows: hCells, cols: wCells } = scrapBounds(scrap.shape);
   const w = wCells * cellPx;
@@ -204,49 +338,66 @@ export function createScrapSVG(
   const g = svgEl('g', { 'clip-path': `url(#${clipId})` }, svg);
 
   const isMini = cellPx <= 24;
-  const insetPx = vellum ? 1.2 : isMini ? 1.1 : 1.35;
-  const doubledStroke = String((insetPx * 2) / cellPx);
+  const edgePx = vellum ? 1.15 : isMini ? 1.05 : pinned ? 1.15 : 1.25;
+  const rimOuterPx = isMini ? 1.85 : 2.95;
+  const doubledEdge = String((edgePx * 2) / cellPx);
+  const doubledRim = String((rimOuterPx * 2) / cellPx);
+  const variantIdx = ((patternIndex % 5) + 5) % 5;
 
   if (scrap.kind === 'opaque') {
     if (!vellum) {
-      const pat = svgEl(
-        'pattern',
-        {
-          id: `card_${uid}`,
-          width: '0.22',
-          height: '0.22',
-          patternUnits: 'userSpaceOnUse',
-          patternTransform: 'rotate(35)',
-        },
-        defs
-      );
-      svgEl('rect', { width: '0.22', height: '0.22', fill: '#FCF8F0' }, pat);
-      svgEl(
-        'line',
-        {
-          x1: '0',
-          y1: '0',
-          x2: '0',
-          y2: '0.22',
-          stroke: 'rgba(155, 140, 120, 0.24)',
-          'stroke-width': '0.026',
-        },
-        pat
-      );
-
-      svgEl('path', { d, 'fill-rule': 'evenodd', fill: `url(#card_${uid})` }, g);
-      svgEl(
-        'path',
-        {
-          d,
-          'fill-rule': 'evenodd',
-          fill: 'none',
-          stroke: 'rgba(104, 93, 80, 0.72)',
-          'stroke-width': doubledStroke,
-          'stroke-linejoin': 'miter',
-        },
-        g
-      );
+      if (pinned) {
+        // Switcheroo pinned scrap: matte/flat archival stock (no lifted hatch or rim)
+        svgEl('path', { d, 'fill-rule': 'evenodd', fill: '#EFEAE0' }, g);
+        svgEl(
+          'path',
+          {
+            d,
+            'fill-rule': 'evenodd',
+            fill: 'none',
+            stroke: 'rgba(98, 88, 76, 0.62)',
+            'stroke-width': doubledEdge,
+            'stroke-linejoin': 'miter',
+          },
+          g
+        );
+      } else {
+        // Movable scrap: distinct subtle hatch pattern + crisp light cut-edge paper rim
+        const fillRef = defineScrapHatchPattern(
+          defs,
+          `card_${uid}`,
+          variantIdx,
+          OPAQUE_CARD_TONES[variantIdx],
+          'rgba(116, 102, 86, 0.30)'
+        );
+        svgEl('path', { d, 'fill-rule': 'evenodd', fill: fillRef }, g);
+        // Inner light paper cut-edge rim (dead-flush inside clipPath)
+        svgEl(
+          'path',
+          {
+            d,
+            'fill-rule': 'evenodd',
+            fill: 'none',
+            stroke: 'rgba(255, 254, 250, 0.96)',
+            'stroke-width': doubledRim,
+            'stroke-linejoin': 'miter',
+          },
+          g
+        );
+        // Outer delicate paper cut border (far finer than heavy architectural edge walls)
+        svgEl(
+          'path',
+          {
+            d,
+            'fill-rule': 'evenodd',
+            fill: 'none',
+            stroke: 'rgba(84, 74, 63, 0.82)',
+            'stroke-width': doubledEdge,
+            'stroke-linejoin': 'miter',
+          },
+          g
+        );
+      }
     } else {
       svgEl('path', { d, 'fill-rule': 'evenodd', fill: 'rgba(36, 33, 30, 0.11)' }, g);
       svgEl(
@@ -256,7 +407,7 @@ export function createScrapSVG(
           'fill-rule': 'evenodd',
           fill: 'none',
           stroke: 'rgba(92, 82, 70, 0.48)',
-          'stroke-width': doubledStroke,
+          'stroke-width': doubledEdge,
           'stroke-dasharray': `${4.5 / cellPx} ${3.5 / cellPx}`,
           'stroke-linejoin': 'miter',
         },
@@ -265,22 +416,53 @@ export function createScrapSVG(
     }
   } else {
     const isRed = scrap.kind === 'red';
-    const fill = vellum
+    const baseFill = vellum
       ? isRed
         ? 'rgba(209, 59, 46, 0.14)'
         : 'rgba(29, 99, 168, 0.14)'
-      : isRed
-        ? 'rgba(209, 59, 46, 0.34)'
-        : 'rgba(29, 99, 168, 0.34)';
+      : pinned
+        ? isRed
+          ? 'rgba(209, 59, 46, 0.28)'
+          : 'rgba(29, 99, 168, 0.28)'
+        : isRed
+          ? 'rgba(209, 59, 46, 0.34)'
+          : 'rgba(29, 99, 168, 0.34)';
+    const hatchInk = isRed ? 'rgba(150, 32, 22, 0.24)' : 'rgba(18, 66, 120, 0.24)';
     const stroke = isRed
       ? vellum
         ? 'rgba(158, 47, 36, 0.48)'
-        : 'rgba(158, 47, 36, 0.74)'
+        : pinned
+          ? 'rgba(158, 47, 36, 0.64)'
+          : 'rgba(148, 36, 26, 0.86)'
       : vellum
         ? 'rgba(35, 78, 122, 0.48)'
-        : 'rgba(35, 78, 122, 0.74)';
+        : pinned
+          ? 'rgba(35, 78, 122, 0.64)'
+          : 'rgba(26, 72, 120, 0.86)';
 
-    svgEl('path', { d, 'fill-rule': 'evenodd', fill }, g);
+    const fillRef =
+      !vellum && !pinned
+        ? defineScrapHatchPattern(defs, `gel_${uid}`, variantIdx, baseFill, hatchInk)
+        : baseFill;
+
+    svgEl('path', { d, 'fill-rule': 'evenodd', fill: fillRef }, g);
+
+    if (!vellum && !pinned) {
+      // Crisp light acetate cut-edge rim so upper gels pop cleanly over lower gels & plum pockets
+      svgEl(
+        'path',
+        {
+          d,
+          'fill-rule': 'evenodd',
+          fill: 'none',
+          stroke: 'rgba(255, 253, 248, 0.86)',
+          'stroke-width': doubledRim,
+          'stroke-linejoin': 'miter',
+        },
+        g
+      );
+    }
+
     svgEl(
       'path',
       {
@@ -288,7 +470,7 @@ export function createScrapSVG(
         'fill-rule': 'evenodd',
         fill: 'none',
         stroke,
-        'stroke-width': doubledStroke,
+        'stroke-width': doubledEdge,
         'stroke-dasharray': vellum ? `${4.5 / cellPx} ${3.5 / cellPx}` : 'none',
         'stroke-linejoin': 'miter',
       },
@@ -303,10 +485,10 @@ export function createScrapSVG(
           x: String(firstC + 0.14),
           y: String(firstR + 0.32),
           fill: stroke,
-          'font-family': 'Inter, sans-serif',
+          'font-family': "'IBM Plex Sans', sans-serif",
           'font-size': '0.24',
           'font-weight': '700',
-          opacity: '0.9',
+          opacity: '0.92',
         },
         g
       );
@@ -315,27 +497,32 @@ export function createScrapSVG(
   }
 
   if (pinned) {
-    const first = scrap.shape[0];
-    const last = scrap.shape[scrap.shape.length - 1];
-    const tackCells = first === last ? [first] : [first, last];
-    tackCells.forEach(([tr, tc], idx) => {
-      const cx = idx === 0 ? tc + 0.18 : tc + 0.82;
-      const cy = idx === 0 ? tr + 0.18 : tr + 0.82;
-      svgEl('circle', { cx: cx + 0.015, cy: cy + 0.02, r: '0.09', fill: 'rgba(36, 33, 30, 0.28)' }, g);
+    const tackPositions = pickPinnedTackPositions(scrap.shape);
+    for (const { cx, cy } of tackPositions) {
+      // Tight contact shadow directly under the brass head
+      svgEl(
+        'circle',
+        { cx: cx + 0.018, cy: cy + 0.024, r: '0.106', fill: 'rgba(24, 20, 14, 0.36)' },
+        g
+      );
+      // Outer milled bronze rim
       svgEl(
         'circle',
         {
           cx,
           cy,
-          r: '0.085',
-          fill: '#C99B44',
-          stroke: '#7A5820',
-          'stroke-width': String(1.1 / cellPx),
+          r: '0.102',
+          fill: '#A37524',
+          stroke: '#5C3E0E',
+          'stroke-width': String(1.25 / cellPx),
         },
         g
       );
-      svgEl('circle', { cx: cx - 0.024, cy: cy - 0.024, r: '0.024', fill: '#F7E7B7' }, g);
-    });
+      // Domed satin brass crown
+      svgEl('circle', { cx: cx - 0.004, cy: cy - 0.004, r: '0.072', fill: '#DAB04C' }, g);
+      // Crisp specular glint
+      svgEl('circle', { cx: cx - 0.028, cy: cy - 0.028, r: '0.026', fill: '#FFF4C8' }, g);
+    }
   }
 
   return svg;
@@ -665,9 +852,9 @@ export function renderGhostOverlaySVG(lvl, grid, svgNode, vellum, uid = 'main') 
           width: 0.88,
           height: 0.88,
           rx: 0.05,
-          fill: isPlum ? 'rgba(24, 20, 18, 0.44)' : 'rgba(36, 33, 30, 0.36)',
-          stroke: isPlum ? 'rgba(252, 248, 240, 0.5)' : 'rgba(36, 33, 30, 0.52)',
-          'stroke-width': 0.036,
+          fill: isPlum ? 'rgba(20, 16, 18, 0.52)' : 'rgba(32, 29, 26, 0.42)',
+          stroke: isPlum ? 'rgba(252, 248, 240, 0.58)' : 'rgba(24, 23, 21, 0.62)',
+          'stroke-width': 0.038,
         },
         svgNode
       );
@@ -680,7 +867,7 @@ export function renderGhostOverlaySVG(lvl, grid, svgNode, vellum, uid = 'main') 
           height: 0.72,
           rx: 0.03,
           fill: `url(#${patId})`,
-          stroke: isPlum ? 'rgba(252, 248, 240, 0.28)' : 'rgba(36, 33, 30, 0.26)',
+          stroke: isPlum ? 'rgba(252, 248, 240, 0.32)' : 'rgba(24, 23, 21, 0.30)',
           'stroke-width': 0.022,
         },
         svgNode
@@ -695,6 +882,19 @@ export function renderGhostOverlaySVG(lvl, grid, svgNode, vellum, uid = 'main') 
     if (!cell.hasOpaque && !isPlum) continue;
 
     const stroke = isPlum ? '#FCF8F0' : '#24211E';
+    const haloStroke = isPlum ? 'rgba(30, 18, 42, 0.42)' : 'rgba(252, 248, 240, 0.62)';
+    svgEl(
+      'circle',
+      {
+        cx: tc + 0.5,
+        cy: tr + 0.5,
+        r: 0.34,
+        fill: 'none',
+        stroke: haloStroke,
+        'stroke-width': 0.088,
+      },
+      svgNode
+    );
     svgEl(
       'circle',
       {
@@ -703,9 +903,9 @@ export function renderGhostOverlaySVG(lvl, grid, svgNode, vellum, uid = 'main') 
         r: 0.34,
         fill: 'none',
         stroke,
-        'stroke-width': 0.048,
-        'stroke-dasharray': '0.12 0.08',
-        opacity: isPlum ? 0.5 : 0.36,
+        'stroke-width': 0.052,
+        'stroke-dasharray': '0.12 0.075',
+        opacity: isPlum ? 0.68 : 0.52,
       },
       svgNode
     );
@@ -717,8 +917,8 @@ export function renderGhostOverlaySVG(lvl, grid, svgNode, vellum, uid = 'main') 
         r: 0.24,
         fill: 'none',
         stroke,
-        'stroke-width': 0.024,
-        opacity: isPlum ? 0.38 : 0.28,
+        'stroke-width': 0.026,
+        opacity: isPlum ? 0.48 : 0.36,
       },
       svgNode
     );
@@ -740,7 +940,7 @@ export function renderOverlapLayerSVG(lvl, grid, layers, vellum, uid = 'main') {
             y: r,
             width: 1,
             height: 1,
-            fill: vellum ? 'rgba(43, 30, 56, 0.14)' : 'rgba(43, 30, 56, 0.34)',
+            fill: vellum ? 'rgba(43, 30, 56, 0.18)' : 'rgba(43, 30, 56, 0.46)',
           },
           layers.svgOverlap
         );

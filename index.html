@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" />
-  <link rel="stylesheet" href="./src/ui/styles.css?v=23" />
+  <link rel="stylesheet" href="./src/ui/styles.css?v=24" />
 </head>
 <body>
   <!-- Subtle archival rag-paper grain overlay (cached static tile, zero live SVG filter) -->
@@ -91,8 +91,9 @@
 
     <!-- Tactile Piece Workbench (Current-Blink Undo & Clear grouped right beside the tray) -->
     <section class="tray-section" aria-label="Piece tray">
-      <div class="tray-band" id="trayBand">
+      <div class="tray-band" id="trayBand" data-mode="standard">
         <div class="tray-top-bar" id="trayTopBar">
+          <span class="tray-mode-badge" id="trayModeIcon" role="img" aria-label="Place scraps" title="Place scraps"></span>
           <div class="placed-tabs" id="placedPills"></div>
           <div class="tray-edit-group" role="group" aria-label="Current Blink arrangement">
             <button type="button" class="tray-tool-btn" id="btnUndo" aria-label="Undo last placement" title="Undo (Ctrl/Cmd+Z)" disabled>
@@ -107,8 +108,8 @@
             </button>
           </div>
         </div>
-        <div class="tray-notice" id="trayNotice" role="status" aria-live="polite" hidden></div>
         <div class="scrap-tray" id="scrapTray"></div>
+        <div class="tray-notice" id="trayNotice" role="status" aria-live="polite" hidden></div>
       </div>
 
       <!-- Off-Board Archival Solve Strip (Board Remains 100% Visible Above) -->
@@ -166,6 +167,6 @@
     </div>
   </dialog>
 
-  <script type="module" src="./src/ui/app.js?v=23"></script>
+  <script type="module" src="./src/ui/app.js?v=24"></script>
 </body>
 </html>
