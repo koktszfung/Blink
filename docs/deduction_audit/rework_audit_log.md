@@ -157,3 +157,72 @@ Every shortlisted candidate from Waves 1–4 is audited under the **Human-Eye 4-
 - **`rework-ch8-std-3` ("MixStd3"), `std-4` ("MixStd4"), `std-5` ("MixStd5"), `std-6` ("MixStd6"), `std-7` ("MixStd7"):** Rejected as `SHALLOW` (straight-facing 2-arrow clashes or 2–3 strict polarity placements where surface visual intuition solves on Try 1 without a broken first instinct).
 
 ---
+
+## Wave 3 — Surgical Campaign Upgrades: Ch. 1, 4, 5, 6 (12 `EARNED` Accepted · 2 Audited & Rejected)
+
+### Accepted (`EARNED` — 12 / 12; ALL 12 have `efs=false`, `locL=0.000`)
+
+1. **`rw-ch1-01-fulcrum` ("Fulcrum", replaces `rep-ch1-ex-01-drafting`, 3A Ch. 1 Exam 5×5 Std 1B):**
+   - **Pass 1:** First instinct covers all three arrows dodging targets (15 failing grids, 0 wins). Visibly breaks because `A` and `B` clash head-on (`A→R`, `B→L`), and waking `C@[3,0]` empties `[3,0]` so `B` has zero obstacles to turn up into `[1,1]`. Visible anchor: leave `C` frozen in light at `[3,0]` as a statue while overlapping `V3@[2,1]` and `S2@[3,1]` to wake `A`/`B` and carry `B` up col 1 to `[1,1]`.
+   - **Pass 2:** `raw=1, eff=1, |S|=240, t=4, naiveG=15 (0 wins!), OVERLAP_REQUIRED, efs=false, locL=0.000, sil=0, 0 WARN`.
+   - **Pass 3 Verdict:** **`EARNED`**.
+
+2. **`rw-ch1-02-deadbolt` ("Deadbolt", replaces `rep-ch1-ex-01-drafting`, 3A Ch. 1 Exam 5×5 Std 1B):**
+   - **Pass 1:** First instinct covers all three arrows without bridging `[1,4]` (9 naive grids). Visibly breaks because after `A` bounces off `#@[3,4]` (`D→L`) and clashes head-on on Tick 2 with converged `C` (`R`), `A` turns upward and brakes at `[1,4]` short of `[0,4]`. Visible anchor: `[1,4]` must be shadowed while `[2,2]` and `[3,3]` stay lit—forcing `Z4_H@[1,2]` and `H3@[1,2]` to overlap across `[1,2],[1,3]`.
+   - **Pass 2:** `raw=1, eff=1, |S|=180, t=4, naiveG=9, WALL_BOUNCE+CLASH_CONVERGE+CLASH_HEAD_ON+OVERLAP_REQUIRED, efs=false, locL=0.000, sil=0, 0 WARN`.
+   - **Pass 3 Verdict:** **`EARNED`**.
+
+3. **`rw-ch1-03-keystone` ("Keystone", replaces `rep-ch1-ex-01-drafting`, 3A Ch. 1 Exam 5×5 Std 1B):**
+   - **Pass 1:** First instinct covers all three arrows dodging targets (5 failing grids, 0 wins). Visibly breaks because after `A` and `B` converge on `[3,3]` (`A→L`, `B→U` to `[1,4]`), waking `C@[2,1]` removes the only bumper on row 2 that can turn `A` upward to `[0,2]`. Visible anchor: leave `C@[2,1]` frozen in light while overlapping hollow frame `P3@[2,2]` and `T4_D@[1,1]` to bridge `A` up col 2.
+   - **Pass 2:** `raw=1, eff=1, |S|=108, t=5, naiveG=5 (0 wins!), OVERLAP_REQUIRED, efs=false, locL=0.000, sil=0, 0 WARN`.
+   - **Pass 3 Verdict:** **`EARNED`**.
+
+4. **`rw-ch4-01-chromastop` ("Chromastop", replaces `rep-ch4-opt-01-redshift`, 3B Ch. 4 Optics 5×5 Std 1B):**
+   - **Pass 1:** First instinct wakes all three arrows in color-matched gels (`colorMatchedWins=0`). Visibly breaks because `B1@[3,3]` must turn `D→R→U` to hit `#@[2,3]` and enter `[3,2]` left—requiring `K1` to remain frozen at `[3,4]` as a bumper! Visible anchor: freeze black `K1@[3,4]` inside Blue-only gel (`Blue_S4_H@[3,2]`) while `Red_Plus@[2,1]` overlaps `[3,3]` (`OPAQUE_POCKET_WAKE`) and leaves `[3,2]` Red-only so `R1` walks through `[3,2]` to `[1,2]` before `B1` brakes on Red-only `[3,2]`.
+   - **Pass 2:** `raw=1, eff=1, |S|=108, t=4, cmG=0, optEv=[SHARED_GEL_STATUE, OPAQUE_POCKET_WAKE, OPPOSITE_GEL_BRAKE], crossColor=true, efs=false, locL=0.000, sil=0, 0 WARN`.
+   - **Pass 3 Verdict:** **`EARNED`**.
+
+5. **`rw-ch4-02-tintlock` ("Tintlock", replaces `rep-ch4-opt-01-redshift`, 3B Ch. 4 Optics 5×5 Std 1B):**
+   - **Pass 1:** First instinct wakes `R1@[3,3]` in Red gel (`colorMatchedWins=0`). Visibly breaks because `R1` is the sole obstacle left of `B1@[3,4]` and below `K1@[1,3]` on a zero-wall board. Visible anchor: freeze `R1@[3,3]` inside Blue-only gel (`Blue_R3x2@[1,3]`) as a Shared Gel Statue turning `B1` up to `[0,4]` and turning pocket-woken `K1` left onto Red-only `[2,2]` (`Red_L3_BR@[1,2]`, `SINGLE_GEL_BRAKE_BLACK`).
+   - **Pass 2:** `raw=1, eff=1, |S|=192, t=4, cmG=0, optEv=[SHARED_GEL_STATUE, OPAQUE_POCKET_WAKE, SINGLE_GEL_BRAKE_BLACK], crossColor=true, efs=false, locL=0.000, sil=0, 0 WARN`.
+   - **Pass 3 Verdict:** **`EARNED`**.
+
+6. **`rw-ch4-03-birefract` ("Birefract", replaces `rep-ch4-opt-01-redshift`, 3B Ch. 4 Optics 5×5 Std 1B):**
+   - **Pass 1:** First instinct wakes `R2@[3,0]` in Red gel (`colorMatchedWins=0`). Visibly breaks because `B1@[2,0]` (`D CCW`) needs `R2` frozen at `[3,0]` to turn right and reverse upward to `[0,0]` on a wall-free board. Visible anchor: freeze `R2@[3,0]` in Blue-only gel (`Blue_R3x2@[1,0]`) so `B1` bounces right into a Tick-2 head-on clash with `R1` (from `[2,2]`), sending `B1` up to `[0,0]` and braking `R1` on Blue-only `[3,1]`.
+   - **Pass 2:** `raw=1, eff=1, |S|=192, t=4, cmG=0, optEv=[SHARED_GEL_STATUE, OPPOSITE_GEL_BRAKE], crossColor=true, efs=false, locL=0.000, sil=0, 0 WARN`.
+   - **Pass 3 Verdict:** **`EARNED`**.
+
+7. **`rw-ch5-01-pendulum` ("Pendulum", replaces `rep-ch5-2b-02-detent`, 3C Ch. 5 2B 5×5):**
+   - **Pass 1:** First instinct stops `A@[0,1]` directly on target `[2,1]` or drops `C` onto `[0,2]` in Blink 1 (2 greedy B1 placements, 0 wins). Visibly breaks because downward arrow `B@[1,3]` has zero walls to reverse 180° up into `[0,3]`. Visible anchor: Blink 1 (`R3x2@[0,0]`) overshoots `[2,1]` so `A` bounces off `#@[3,1]` to park at `[2,2]` facing right; Blink 2 (`R3x2@[1,2]`) sends `C` up into `[0,2]` while `A` and `B` run a double-convergence pinwheel through vacated `[1,2]` into `[2,1]` and `[0,3]`.
+   - **Pass 2:** `raw=1, eff=1, |S|=144, t=4+3=7, 1B:0, sB1=10, greedyB1=2 (0 wins!), efs=false, locL=0.000, sil=0, 0 WARN`.
+   - **Pass 3 Verdict:** **`EARNED`**.
+
+8. **`rw-ch5-02-dogleg` ("Dogleg", replaces `rep-ch5-2b-02-detent`, 3C Ch. 5 2B 5×5):**
+   - **Pass 1:** First instinct moves `B@[1,3]` down toward `A@[4,3]` in Blink 1. Visibly breaks because `B` must remain on row 1 to enter the `[1,1]/[0,2]` corner reflector and bounce back across row 1 into `[1,4]`. Visible anchor: Blink 1 (`L3_TR@[3,2]`) stages `A` up to `[2,3]` without touching `B`; Blink 2 (`L3_TR@[1,2]`) clashes them head-on so `A` hits `[2,4]` and `B` reflects off both walls into `[1,4]`.
+   - **Pass 2:** `raw=1, eff=1, |S|=256, t=2+6=8, 1B:0, sB1=16, greedyB1W=0, efs=false, locL=0.000, sil=0, 0 WARN`.
+   - **Pass 3 Verdict:** **`EARNED`**.
+
+9. **`rw-ch5-03-mainsnap` ("Mainsnap", replaces `rep-ch5-2b-02-detent`, 3C Ch. 5 2B 5×5):**
+   - **Pass 1:** First instinct wakes `B@[0,2]` downward in Blink 1. Visibly breaks because `B` leaves row 0 and can never enter target `[0,3]`. Visible anchor: Blink 1 (`Plus@[1,2]`) bounces `A@[2,3]` off `#@[2,1]` to park at `[1,2]` facing up directly under `B`; Blink 2 (`Plus@[0,1]`) triggers an immediate parallel clash sending both right into `[0,3]` and `[1,4]`.
+   - **Pass 2:** `raw=1, eff=1, |S|=81, t=3+3=6, 1B:0, sB1=9, greedyB1W=0, efs=false, locL=0.000, sil=0, 0 WARN`.
+   - **Pass 3 Verdict:** **`EARNED`**.
+
+10. **`rw-ch6-01-prismbox` ("Prismbox", replaces `ch6-11-darkbox`, 3D Ch. 6 Sealed Box Optics Sw 4×4):**
+    - **Pass 1:** First instinct sees Blue-only target `[1,3]` (where Blue cannot brake) and drops `K1` at `[1,2]` to hit it. Visibly breaks because `R1 (R CW)` has no way to reverse left into `[1,0]` or bounce up into `[0,3]`. Visible anchor: `R1@[1,2]` vacates into opposite-gel `[1,3]` on Tick 1 while pocket-woken `K1@[1,1]` and `B1@[0,2]` double-converge on `[1,2]` and `[0,1]`—sending `K1` left to `[1,0]` and bouncing `B1` off the top wall into `[0,3]`.
+    - **Pass 2:** `raw=1, eff=1, |S|=1716, allAw=39, t=4, OPAQUE_POCKET_WAKE, efs=false, locL=0.000, sil=0, 0 WARN`.
+    - **Pass 3 Verdict:** **`EARNED`**.
+
+11. **`rw-ch6-02-gelvault` ("Gelvault", replaces `ch6-11-darkbox`, 3D Ch. 6 Sealed Box Optics Sw 4×4):**
+    - **Pass 1:** First instinct tries to route a Blue arrow onto `[1,2]` or drop `B2` left into `[3,0]`. Visibly breaks because `[1,2]` is Blue-only (Blue stays awake there!), so `R1` MUST land on `[1,2]`, and `[3,2,"V"]` blocks entry to `[3,3]` from the left. Visible anchor: `R1@[1,1]` (`D CCW`) clashes head-on with `B1@[2,1]` (`U CW`) to turn right into `[1,2]`, while `B2@[3,2]` bounces up off `[3,2,"V"]` to converge with `B1` on `[2,2]`—sending `B2` right into `[3,3]` and `B1` down off the floor into `[3,0]`.
+    - **Pass 2:** `raw=1, eff=1, |S|=1716, allAw=44, t=5, OPAQUE_POCKET_WAKE, efs=false, locL=0.000, sil=0, 0 WARN`.
+    - **Pass 3 Verdict:** **`EARNED`**.
+
+12. **`rw-ch6-03-filterbox` ("Filterbox", replaces `ch6-11-darkbox`, 3D Ch. 6 Sealed Box Optics Sw 4×4):**
+    - **Pass 1:** First instinct routes a Red arrow onto Red-only `[1,2]`, which fails because Red stays awake there. Visible anchor: `[1,2]` requires `B1 (R CCW)` braking on Red-only gel, and lit `[0,1]` requires `R2@[0,2]` (`D CW`) converging on `[1,2]` with `R1@[1,3]` (`L CCW`)—sending `R2` left to `[0,1]` and turning `R1` down into a Tick-2 convergence on `[2,3]` with `B1` (from `[2,1]`), shooting `B1` up into `[1,2]` and bouncing `R1` off the right wall into `[0,3]`.
+    - **Pass 2:** `raw=1, eff=1, |S|=1716, allAw=26, t=4, efs=false, locL=0.000, sil=0, 0 WARN`.
+    - **Pass 3 Verdict:** **`EARNED`**.
+
+### Wave 3 Rejections Logged
+- **`rework-ch6-darkbox-3` ("OptSw3") & `rework-ch6-darkbox-8` ("OptSw8"):** Rejected (`OptSw3` had a decoupled 1-step `B2` drop + simple head-on clash = `SHALLOW`; `OptSw8` required an 8-tick triple-bounce corner dance without a clean human entry point = `TRIAL_AND_ERROR`).
+
+---

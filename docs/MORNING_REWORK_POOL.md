@@ -1,8 +1,8 @@
 # BLINK— Overnight Curated Rework Pool (`?pack=rework`)
 
 - **Live Preview URL:** https://blink-game.cloud.run/?pack=rework
-- **Total Audited `EARNED` Puzzles:** **26** *(Wave 1: 12 Ch. 7 + Wave 2: 14 Ch. 8 complete; Waves 3–4 in progress)*
-- **Latest Deployed Commit:** `37501ed` *(Wave 2 checkpoint deploying now)*
+- **Total Audited `EARNED` Puzzles:** **38** *(Wave 1: 12 Ch. 7 + Wave 2: 14 Ch. 8 + Wave 3: 12 Surgical complete; Wave 4 in progress)*
+- **Latest Deployed Commit:** `44504bf` *(Wave 3 checkpoint deploying now)*
 - **Locked Invariants Verified:** `git diff main -- src/levels/campaign.json src/engine.js` is empty; `0 WARN`; `1/1` raw/effective solutions; zero silent chain-blocks; all walls/edgeWalls load-bearing.
 
 ---
@@ -47,9 +47,29 @@
 
 ---
 
+## Wave 3 — Surgical Campaign Upgrades: Ch. 1, 4, 5, 6 (12 `EARNED`)
+
+| Wave | Replaces | ID | Title | Ch | Mode/Blinks | Grid | Arrows | Ticks | \|S\| | Anti-Autopilot Check | Broken First Instinct | Visible Still-Board Anchor |
+|---|---|---|---|---:|---|---|---:|---:|---:|---|---|---|
+| W3-3A | `rep-ch1-ex-01-drafting` | `rw-ch1-01-fulcrum` | Fulcrum | 1 | Std / 1B | 5×5 | 3 | 4 | 240 | `naiveG=15 (0W), efs=0` | Covering all three arrows dodging targets wakes `C` out of `[3,0]`, leaving `B` with zero obstacles to turn upward. | After `A` and `B` clash head-on, `B` needs `C` left frozen in light at `[3,0]` to turn up col 1—forcing `V3` and `S2` to overlap around `[3,0]`. |
+| W3-3A | `rep-ch1-ex-01-drafting` | `rw-ch1-02-deadbolt` | Deadbolt | 1 | Std / 1B | 5×5 | 3 | 4 | 180 | `naiveG=9, OVERLAP, efs=0` | Covering all three arrows without extending shadow to `[1,4]` stops `A` one step short of `[0,4]`. | After wall-bounced `A` clashes head-on with converged `C` on Tick 2, `[1,4]` must stay dark while `[2,2]`/`[3,3]` stay lit, overlapping `Z4` and `H3`. |
+| W3-3A | `rep-ch1-ex-01-drafting` | `rw-ch1-03-keystone` | Keystone | 1 | Std / 1B | 5×5 | 3 | 5 | 108 | `naiveG=5 (0W), efs=0` | Covering all three arrows wakes `C` out of `[2,1]`, leaving `A` with no bumper on row 2 to turn upward. | With zero walls, `A` must bounce upward off lit statue `C@[2,1]`—forcing hollow frame `P3` and `T4_D` to overlap around `[2,1]`. |
+| W3-3B | `rep-ch4-opt-01-redshift` | `rw-ch4-01-chromastop` | Chromastop | 4 | Std / 1B | 5×5 | 3 | 4 | 108 | `cmG=0, 3 optEv, xColor, efs=0` | Waking all three arrows in matching gels moves black `K1` out of `[3,4]`, so `B1` cannot turn up to wall `[2,3]`. | Freeze `K1` in Blue-only gel as `B1`'s bumper while Red+Blue overlap wakes `R1` through Red-only `[3,2]` before `B1` opposite-gel brakes there. |
+| W3-3B | `rep-ch4-opt-01-redshift` | `rw-ch4-02-tintlock` | Tintlock | 4 | Std / 1B | 5×5 | 3 | 4 | 192 | `cmG=0, 3 optEv, xColor, efs=0` | Waking red `R1` in Red gel empties `[3,3]` on Tick 1, leaving zero obstacles to deflect `B1` or `K1`. | Freeze `R1` in Blue-only gel as a Shared Gel Statue turning `B1` up to `[0,4]` and turning pocket-woken `K1` left onto single-gel Red brake `[2,2]`. |
+| W3-3B | `rep-ch4-opt-01-redshift` | `rw-ch4-03-birefract` | Birefract | 4 | Std / 1B | 5×5 | 3 | 4 | 192 | `cmG=0, 2 optEv, xColor, efs=0` | Waking red `R2` in Red gel drops it out of `[3,0]` so `B1` walks down instead of turning toward `R1`. | Freeze `R2` in Blue-only gel so `B1` bounces right into a Tick-2 head-on clash with `R1`, sending `B1` up to `[0,0]` and braking `R1` on Blue-only `[3,1]`. |
+| W3-3C | `rep-ch5-2b-02-detent` | `rw-ch5-01-pendulum` | Pendulum | 5 | Std / 2B | 5×5 | 3 | 7 | 144 | `1B:0, sB1=10, gB1=2 (0W), efs=0` | Stopping `A` straight on target `[2,1]` in Blink 1 strands downward arrow `B` with zero walls to reverse up to `[0,3]`. | Blink 1 overshoots `[2,1]` off wall `[3,1]` to stage `A` at `[2,2]`; Blink 2 runs a double-convergence pinwheel through vacated `[1,2]` back onto `[2,1]` and `[0,3]`. |
+| W3-3C | `rep-ch5-2b-02-detent` | `rw-ch5-02-dogleg` | Dogleg | 5 | Std / 2B | 5×5 | 2 | 8 | 256 | `1B:0, sB1=16, gB1W=0, efs=0` | Advancing `B` down off row 1 in Blink 1 breaks its alignment with the `[1,1]/[0,2]` corner reflector. | Blink 1 stages `A` up to `[2,3]` leaving `B` on row 1; Blink 2 clashes them head-on so `A` enters `[2,4]` and `B` reflects off both walls across row 1. |
+| W3-3C | `rep-ch5-2b-02-detent` | `rw-ch5-03-mainsnap` | Mainsnap | 5 | Std / 2B | 5×5 | 2 | 6 | 81 | `1B:0, sB1=9, gB1W=0, efs=0` | Waking `B` downward in Blink 1 pulls `B` off row 0 so it can never enter `[0,3]`. | Blink 1 bounces `A` off `[2,1]` to park facing up directly under `B`; Blink 2 shifts `Plus` for a Tick-1 parallel clash shooting both right. |
+| W3-3D | `ch6-11-darkbox` | `rw-ch6-01-prismbox` | Prismbox | 6 | Sw / 1B | 4×4 | 3 | 4 | 1716 | `allAw=39, efs=0, locL=0` | Dropping `K1` at `[1,2]` to brake on Blue-only `[1,3]` strands `R1` unable to reach lit `[1,0]` or `[0,3]`. | Blue-only `[1,3]` needs `R1@[1,2]` vacating into it on Tick 1 while pocket-woken `K1@[1,1]` and `B1@[0,2]` double-converge into `[1,0]` and `[0,3]`. |
+| W3-3D | `ch6-11-darkbox` | `rw-ch6-02-gelvault` | Gelvault | 6 | Sw / 1B | 4×4 | 3 | 5 | 1716 | `allAw=44, efs=0, locL=0` | Trying to brake a Blue arrow on Blue-only `[1,2]` fails because Blue stays awake there. | Blue-only `[1,2]` locks `R1@[1,1]` clashing head-on with `B1@[2,1]`, while `B2@[3,2]` bounces off `[3,2,V]` to converge with `B1` into `[3,3]` and `[3,0]`. |
+| W3-3D | `ch6-11-darkbox` | `rw-ch6-03-filterbox` | Filterbox | 6 | Sw / 1B | 4×4 | 3 | 4 | 1716 | `allAw=26, efs=0, locL=0` | Trying to land a Red arrow on Red-only `[1,2]` fails because Red stays awake there. | Red-only `[1,2]` demands `B1` braking there, while `[0,1]` locks `R2@[0,2]` and `R1@[1,3]` converging on `[1,2]` before `R1` meets `B1` on Tick 2. |
+
+---
+
 ## Audit Rejection Stats
 
 | Wave | Shortlisted (Hard-Gate Pass) | Audited in Pass 1–3 | Accepted (`EARNED`) | Rejected (`ZERO_THOUGHT` / `SHALLOW` / `TRIAL_AND_ERROR`) | Main Rejection Reasons |
 |---|---:|---:|---:|---:|---|
 | Wave 1 (Ch. 7) | 22 + 9 bench | 20 | **12** | **8** | Bench Pure Light Std had `midC=0` open-lane autopilot (4); `Carve1` & `BoxSC1` had `dStartF=0` visual-fit snap (2); `LightSw1` & `LightSw3` had decoupled 1-step drops (2). |
 | Wave 2 (Ch. 8) | 42 | 19 | **14** | **5** | `MixStd3`–`MixStd7` were straight-facing 2-arrow clashes or 2–3 strict polarity fits with no broken first instinct (`SHALLOW`). |
+| Wave 3 (Ch. 1/4/5/6) | 42 | 14 | **12** | **2** | `OptSw3` had a decoupled 1-step drop (`SHALLOW`); `OptSw8` required an opaque 8-tick corner dance (`TRIAL_AND_ERROR`). |
