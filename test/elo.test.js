@@ -135,12 +135,12 @@ test('mergeMatches deduplicates exact keys and sorts chronologically', () => {
   assert.equal(res.matches[3].timestamp, '2026-05-01T11:00:00Z');
 });
 
-test('detectDuplicatePrototypes identifies all 9 campaign duplicates (71 -> 62 unique)', () => {
+test('detectDuplicatePrototypes identifies all 9 campaign duplicates (100 -> 91 unique)', () => {
   const { campaignLevels, protoLevels, dupInfo } = loadLevelCatalog();
-  assert.equal(campaignLevels.length, 51);
+  assert.equal(campaignLevels.length, 80);
   assert.equal(protoLevels.length, 20);
   assert.equal(dupInfo.duplicateProtoIds.size, 9);
-  assert.equal(campaignLevels.length + protoLevels.length - dupInfo.duplicateProtoIds.size, 62);
+  assert.equal(campaignLevels.length + protoLevels.length - dupInfo.duplicateProtoIds.size, 91);
   assert.equal(dupInfo.protoToCampaign.get('proto-b2-03-pinhole'), 'ch4-07-pinhole');
   assert.equal(dupInfo.protoToCampaign.get('proto-b3-03-ratchet'), 'ch3-07-ratchet');
   assert.equal(dupInfo.protoToCampaign.get('proto-b3-01-escapement'), 'ch6-05-escapement');

@@ -279,16 +279,41 @@ test('Polarity monochrome validator rejects light+gel and light+colored-arrow mi
   assert.equal(releaseMetrics.LIGHT_CATCH, true);
 });
 
-test('Zero regressions across all 51 existing campaign levels', () => {
+test('Zero regressions across all 80 campaign levels (including monochrome Light-Mover firewall)', () => {
   const campaign = JSON.parse(fs.readFileSync(new URL('../src/levels/campaign.json', import.meta.url), 'utf8'));
-  assert.equal(campaign.length, 51);
+  assert.equal(campaign.length, 80);
+  const ids = new Set();
+  const titles = new Set();
   for (const level of campaign) {
+    assert.ok(!ids.has(level.id), `Duplicate campaign id: ${level.id}`);
+    assert.ok(!titles.has(level.title), `Duplicate campaign title: ${level.title}`);
+    ids.add(level.id);
+    titles.add(level.title);
+
     const audit = solveLevel(level);
     const { status, warnings } = evaluateAudit(level, audit);
     assert.equal(status, 'PASS', `Campaign regression on ${level.id}: ${warnings.join('; ')}`);
     assert.equal(audit.rawSolutions, 1, `Expected rawSolutions=1 on ${level.id}`);
     assert.equal(audit.uniqueEffectiveSolutions, 1, `Expected uniqueEffectiveSolutions=1 on ${level.id}`);
-    assert.equal(audit.hasLightArrows, false);
     assert.equal(audit.hasDeadDumpOverlap, false);
+
+    if (level.chapter <= 6) {
+      assert.equal(audit.hasLightArrows, false, `Unexpected light arrow in Ch.${level.chapter}: ${level.id}`);
+    } else {
+      assert.equal(audit.hasLightArrows, true, `Expected light arrow in Ch.${level.chapter}: ${level.id}`);
+      assert.equal(audit.polarityErrors?.length ?? 0, 0, `Polarity error on ${level.id}`);
+      const arrows = level.mode === 'switcheroo' ? level.trayArrows || [] : level.arrows || [];
+      for (const a of arrows) {
+        assert.equal(a.color || 'black', 'black', `Light-Mover firewall: non-black arrow in ${level.id}`);
+      }
+      for (const s of level.scraps || []) {
+        assert.equal(s.kind, 'opaque', `Light-Mover firewall: non-opaque scrap in ${level.id}`);
+      }
+      if (level.chapter === 7) {
+        assert.equal(audit.isPureLight, true, `Expected Pure Light in Ch.7: ${level.id}`);
+      } else {
+        assert.equal(audit.isMixedPolarity, true, `Expected Mixed Polarity in Ch.8: ${level.id}`);
+      }
+    }
   }
 });

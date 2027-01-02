@@ -62,7 +62,7 @@ export async function initRanker({ sound, CHAPTER_NAMES }) {
 
   // Fetch default pool: campaign.json + expansion_prototypes.json
   const [campResp, protoResp] = await Promise.all([
-    fetch('./src/levels/campaign.json?v=18', { cache: 'no-cache' }),
+    fetch('./src/levels/campaign.json?v=23', { cache: 'no-cache' }),
     fetch('./src/levels/expansion_prototypes.json?v=18', { cache: 'no-cache' }),
   ]);
   const campRaw = campResp.ok ? await campResp.json() : [];
