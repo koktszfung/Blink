@@ -1750,5 +1750,1603 @@
     "replaces": "light-top-ch7-01-sundrop",
     "intent": "Pure Light Switcheroo triangle relay: two sequential convergence clashes turn A3 right across row 0, A2 right into [1,1], and A1 down off the lone wall into [2,2].",
     "expectedTrap": "Dropping downward arrows directly above the lower targets leaves top-row target [0,3] unreachable from the left."
+  },
+  {
+    "id": "rw-ch8-01-seamline",
+    "chapter": 8,
+    "title": "Seamline",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [],
+    "targets": [
+      [
+        4,
+        0
+      ],
+      [
+        3,
+        4
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "D1",
+        "r": 3,
+        "c": 0,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "D2",
+        "r": 3,
+        "c": 2,
+        "dir": "L",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "L1",
+        "r": 4,
+        "c": 2,
+        "dir": "U",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "L3_TL_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      {
+        "id": "H3_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "SHARED_SHADOW_STATUE",
+      "OVERLAP_REQUIRED"
+    ],
+    "replaces": "light-l3-01-twilight",
+    "intent": "Zero-wall Mixed Std 1B: pin L1 in shadow at [4,2] so D2 bounces off it onto row 3 while overlapping scraps wake D1.",
+    "expectedTrap": "Leaving light arrow L1 lit drops it upward on Tick 1, leaving D2 with no bumper to turn right."
+  },
+  {
+    "id": "rw-ch8-02-umbral",
+    "chapter": 8,
+    "title": "Umbral",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [],
+    "targets": [
+      [
+        3,
+        3
+      ],
+      [
+        0,
+        3
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "D1",
+        "r": 4,
+        "c": 1,
+        "dir": "U",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "L1",
+        "r": 1,
+        "c": 4,
+        "dir": "L",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "L2",
+        "r": 0,
+        "c": 1,
+        "dir": "D",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "Plus_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "L3_TR_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "SEAM_CLASH",
+      "LIGHT_CATCH"
+    ],
+    "replaces": "light-l6-01-antumbra",
+    "intent": "Zero-wall Mixed Std 1B: pin L1 at [1,4] with L3_TR to both cover [0,3] and serve as the corner bumper turning L2 up into [0,3].",
+    "expectedTrap": "Leaving both light arrows lit lets L1 march left and collide with L2 before column 3."
+  },
+  {
+    "id": "rw-ch8-03-backlit",
+    "chapter": 8,
+    "title": "Backlit",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [],
+    "targets": [
+      [
+        0,
+        1
+      ],
+      [
+        3,
+        4
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "D1",
+        "r": 0,
+        "c": 2,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "L1",
+        "r": 0,
+        "c": 4,
+        "dir": "D",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "L2",
+        "r": 2,
+        "c": 4,
+        "dir": "U",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "H3_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "H3_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "SEAM_CLASH",
+      "SHARED_SHADOW_STATUE",
+      "LIGHT_CATCH"
+    ],
+    "replaces": "light-l3-05-equinox",
+    "intent": "Twin 1x3 bar Mixed Std 1B: pin L1 at [0,4] so both D1 and L2 bounce off it and Seam-Clash to reverse 180 degrees onto targets behind them.",
+    "expectedTrap": "Leaving both light arrows lit makes L1 and L2 converge on Tick 1 and send L2 off-board."
+  },
+  {
+    "id": "rw-ch8-04-ziggurat",
+    "chapter": 8,
+    "title": "Ziggurat",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [],
+    "targets": [
+      [
+        1,
+        1
+      ],
+      [
+        3,
+        2
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "D1",
+        "r": 1,
+        "c": 3,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "D2",
+        "r": 2,
+        "c": 1,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "L1",
+        "r": 1,
+        "c": 4,
+        "dir": "U",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "Z4_H_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "S4_H_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "SHARED_SHADOW_STATUE",
+      "OVERLAP_REQUIRED"
+    ],
+    "replaces": "light-l3-01-twilight",
+    "intent": "Overlapping Z4+S4 Mixed Std 1B: pin L1 at [1,4] as a Shared Shadow Statue so D1 turns down into a Tick-2 convergence with D2.",
+    "expectedTrap": "Leaving L1 lit empties [1,4] on Tick 1 so D1 steps right into light away from target [1,1]."
+  },
+  {
+    "id": "rw-ch8-05-duskpin",
+    "chapter": 8,
+    "title": "Duskpin",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [],
+    "targets": [
+      [
+        2,
+        1
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "D1",
+        "r": 3,
+        "c": 3,
+        "dir": "U",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "L1",
+        "r": 1,
+        "c": 3,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "L2",
+        "r": 1,
+        "c": 0,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "L3_TR_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "H2_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "SHARED_SHADOW_STATUE",
+      "LIGHT_CATCH"
+    ],
+    "replaces": "light-l6-01-antumbra",
+    "intent": "Zero-wall Mixed Std 1B: pin L1 at [1,3] as a double-sided bumper so D1 walks through shadow target [2,2] to [2,1] just before L2 lands on [2,2].",
+    "expectedTrap": "Leaving L1 lit drops it out of [1,3], letting L2 fly off the right edge of row 1."
+  },
+  {
+    "id": "rw-ch8-06-moonlatch",
+    "chapter": 8,
+    "title": "Moonlatch",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 2,
+    "walls": [],
+    "edgeWalls": [],
+    "targets": [
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        3,
+        1
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "D1",
+        "r": 0,
+        "c": 3,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "L1",
+        "r": 2,
+        "c": 1,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "L2",
+        "r": 3,
+        "c": 2,
+        "dir": "R",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "V3_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      },
+      {
+        "id": "L3_TR_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "MULTI_BLINK_REQUIRED",
+      "SHARED_SHADOW_STATUE",
+      "SEAM_CLASH"
+    ],
+    "replaces": "light-top-ch8-01-duskfall",
+    "intent": "Mixed Double Blink: Blink 1 overshoots dark target [1,3] while pinning L2 and catching L1 on [2,2]; Blink 2 Seam-Clashes D1 and L2 off L1 onto both targets.",
+    "expectedTrap": "Dropping D1 directly onto [1,3] in Blink 1 strands L2 facing off-board with no way to reverse."
+  },
+  {
+    "id": "rw-ch8-07-nightfall",
+    "chapter": 8,
+    "title": "Nightfall",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 2,
+    "walls": [],
+    "edgeWalls": [],
+    "targets": [
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "D1",
+        "r": 2,
+        "c": 2,
+        "dir": "U",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "L1",
+        "r": 3,
+        "c": 3,
+        "dir": "L",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "L2",
+        "r": 0,
+        "c": 2,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "L3_TL_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      {
+        "id": "L3_BR_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "MULTI_BLINK_REQUIRED",
+      "SEAM_CLASH",
+      "LIGHT_CATCH"
+    ],
+    "replaces": "light-top-ch8-02-sundown",
+    "intent": "Mixed Double Blink overlap: Blink 1 leaves D1 frozen while catching L2 at [1,2] and L1 at [3,1]; Blink 2 triggers a head-on Seam Clash along row 1 and row 2.",
+    "expectedTrap": "Waking D1 in Blink 1 causes a convergence across [1,2] that sends L2 off row 0 instead of row 1."
+  },
+  {
+    "id": "rw-ch8-08-halfdark",
+    "chapter": 8,
+    "title": "Halfdark",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 2,
+    "walls": [
+      [
+        1,
+        3
+      ]
+    ],
+    "edgeWalls": [
+      [
+        2,
+        1,
+        "H"
+      ]
+    ],
+    "targets": [
+      [
+        3,
+        3
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "D1",
+        "r": 2,
+        "c": 3,
+        "dir": "U",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "D2",
+        "r": 3,
+        "c": 0,
+        "dir": "U",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "L1",
+        "r": 2,
+        "c": 1,
+        "dir": "U",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "L3_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "H3_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "MULTI_BLINK_REQUIRED",
+      "SHARED_SHADOW_STATUE",
+      "STATUE_BOUNCE"
+    ],
+    "replaces": "light-top-ch8-01-duskfall",
+    "intent": "Mixed Double Blink overlap: Blink 1 leaves D1 frozen while bouncing L1 into [2,2] as a Shared Shadow Statue so Blink 2 deflects D1 down into [3,3].",
+    "expectedTrap": "Waking D1 in Blink 1 before L1 reaches [2,2] leaves D1 with no bumper to turn downward."
+  },
+  {
+    "id": "rw-ch8-09-gloaming",
+    "chapter": 8,
+    "title": "Gloaming",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 2,
+    "walls": [
+      [
+        0,
+        2
+      ]
+    ],
+    "edgeWalls": [],
+    "targets": [
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "D1",
+        "r": 3,
+        "c": 1,
+        "dir": "R",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "D2",
+        "r": 1,
+        "c": 3,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "L1",
+        "r": 3,
+        "c": 3,
+        "dir": "U",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "H3_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "L3_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "MULTI_BLINK_REQUIRED",
+      "SHARED_SHADOW_STATUE",
+      "SEAM_CLASH"
+    ],
+    "replaces": "light-top-ch8-02-sundown",
+    "intent": "Mixed Double Blink: Blink 1 pins L1 as a statue turning D1 up col 2 and stages D2 at [2,3]; Blink 2 releases L1 into a head-on Seam Clash with D2.",
+    "expectedTrap": "Solving any dark arrow in Blink 1 breaks the Tick-1 Blink 2 parallel clash and top wall bounce."
+  },
+  {
+    "id": "rw-ch8-10-crosstide",
+    "chapter": 8,
+    "title": "Crosstide",
+    "role": "exercise",
+    "mode": "switcheroo",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [
+      [
+        0,
+        2
+      ]
+    ],
+    "edgeWalls": [],
+    "targets": [
+      [
+        3,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        1,
+        3
+      ]
+    ],
+    "trayArrows": [
+      {
+        "id": "D1",
+        "dir": "U",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "L1",
+        "dir": "R",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "L2",
+        "dir": "D",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "V2_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "pinnedAt": [
+          0,
+          3
+        ]
+      },
+      {
+        "id": "S2_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          2,
+          1
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "SEAM_CLASH",
+      "LIGHT_CATCH"
+    ],
+    "replaces": "light-l4-04-rimlight",
+    "intent": "All-coupled Mixed Switcheroo: Seam Convergence on [2,2] sends D1 left to [3,0] and turns L2 into a Tick-2 head-on clash with L1.",
+    "expectedTrap": "Placing L1 and L2 directly in front of the shadow targets leaves dark arrow D1 unable to turn left into [3,0]."
+  },
+  {
+    "id": "rw-ch8-11-pinwheel",
+    "chapter": 8,
+    "title": "Pinwheel",
+    "role": "exercise",
+    "mode": "switcheroo",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [],
+    "targets": [
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        3,
+        1
+      ]
+    ],
+    "trayArrows": [
+      {
+        "id": "D1",
+        "dir": "D",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "D2",
+        "dir": "L",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "L1",
+        "dir": "R",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "L3_TL_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "pinnedAt": [
+          2,
+          1
+        ]
+      },
+      {
+        "id": "L3_BR_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          1,
+          2
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "SEAM_CLASH",
+      "LIGHT_CATCH"
+    ],
+    "replaces": "light-l4-04-rimlight",
+    "intent": "Zero-wall Mixed Switcheroo: double Seam Convergence between D1@[2,3] and L1@[3,2] reverses D1 180 degrees up through vacated [1,3] into [0,3].",
+    "expectedTrap": "Dropping L1 straight left of [3,1] leaves downward dark arrow D1 with no wall to reverse upward into [0,3]."
+  },
+  {
+    "id": "rw-ch8-12-edgetide",
+    "chapter": 8,
+    "title": "Edgetide",
+    "role": "exercise",
+    "mode": "switcheroo",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [
+      [
+        1,
+        0
+      ]
+    ],
+    "edgeWalls": [
+      [
+        3,
+        1,
+        "V"
+      ],
+      [
+        1,
+        3,
+        "V"
+      ]
+    ],
+    "targets": [
+      [
+        0,
+        2
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        2
+      ]
+    ],
+    "trayArrows": [
+      {
+        "id": "D1",
+        "dir": "L",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "D2",
+        "dir": "R",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "L1",
+        "dir": "L",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "V3_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ],
+        "pinnedAt": [
+          1,
+          2
+        ]
+      },
+      {
+        "id": "L3_TR_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          1,
+          1
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "SEAM_CLASH",
+      "LIGHT_CATCH"
+    ],
+    "replaces": "light-l4-04-rimlight",
+    "intent": "Edge-wall Mixed Switcheroo: bounce L1 off [3,1,V] into a Tick-2 Seam Convergence with wall-bounced D1 so D1 rides [1,2] off [1,3,V] into [0,2].",
+    "expectedTrap": "Dropping L1 right of [3,2] lets D1 bounce downward into light at [2,1] after hitting [1,0]."
+  },
+  {
+    "id": "rw-ch8-13-duskbox",
+    "chapter": 8,
+    "title": "Duskbox",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [
+      [
+        0,
+        0,
+        "H"
+      ],
+      [
+        4,
+        0,
+        "H"
+      ],
+      [
+        0,
+        1,
+        "H"
+      ],
+      [
+        4,
+        1,
+        "H"
+      ],
+      [
+        0,
+        2,
+        "H"
+      ],
+      [
+        4,
+        2,
+        "H"
+      ],
+      [
+        0,
+        3,
+        "H"
+      ],
+      [
+        4,
+        3,
+        "H"
+      ],
+      [
+        0,
+        0,
+        "V"
+      ],
+      [
+        0,
+        4,
+        "V"
+      ],
+      [
+        1,
+        0,
+        "V"
+      ],
+      [
+        1,
+        4,
+        "V"
+      ],
+      [
+        2,
+        0,
+        "V"
+      ],
+      [
+        2,
+        4,
+        "V"
+      ],
+      [
+        3,
+        0,
+        "V"
+      ],
+      [
+        3,
+        4,
+        "V"
+      ],
+      [
+        2,
+        2,
+        "H"
+      ]
+    ],
+    "targets": [
+      [
+        0,
+        1
+      ],
+      [
+        2,
+        0
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "D1",
+        "r": 1,
+        "c": 2,
+        "dir": "D",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "L1",
+        "r": 3,
+        "c": 3,
+        "dir": "U",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "L3_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "S2_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "PERIMETER_WALL_BOUNCE",
+      "SEAM_CLASH",
+      "LIGHT_CATCH"
+    ],
+    "replaces": "light-top-ch8-05-corona",
+    "intent": "Sealed 4x4 Mixed Std 1B: shelf-bounced D1 Seam-Clashes with L1 on [1,3], requiring S2@[0,2] to cover D1 while keeping row 2 lit for L1.",
+    "expectedTrap": "Extending shadow onto row 2 or [1,3] intercepts L1 mid-flight before it reaches [2,0]."
+  },
+  {
+    "id": "rw-ch8-14-seambox",
+    "chapter": 8,
+    "title": "Seambox",
+    "role": "exercise",
+    "mode": "switcheroo",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [
+      [
+        0,
+        0,
+        "H"
+      ],
+      [
+        4,
+        0,
+        "H"
+      ],
+      [
+        0,
+        1,
+        "H"
+      ],
+      [
+        4,
+        1,
+        "H"
+      ],
+      [
+        0,
+        2,
+        "H"
+      ],
+      [
+        4,
+        2,
+        "H"
+      ],
+      [
+        0,
+        3,
+        "H"
+      ],
+      [
+        4,
+        3,
+        "H"
+      ],
+      [
+        0,
+        0,
+        "V"
+      ],
+      [
+        0,
+        4,
+        "V"
+      ],
+      [
+        1,
+        0,
+        "V"
+      ],
+      [
+        1,
+        4,
+        "V"
+      ],
+      [
+        2,
+        0,
+        "V"
+      ],
+      [
+        2,
+        4,
+        "V"
+      ],
+      [
+        3,
+        0,
+        "V"
+      ],
+      [
+        3,
+        4,
+        "V"
+      ]
+    ],
+    "targets": [
+      [
+        2,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        3,
+        0
+      ]
+    ],
+    "trayArrows": [
+      {
+        "id": "D1",
+        "dir": "D",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "D2",
+        "dir": "D",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "L1",
+        "dir": "R",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "V2_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "pinnedAt": [
+          0,
+          2
+        ]
+      },
+      {
+        "id": "V3_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ],
+        "pinnedAt": [
+          1,
+          0
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "PERIMETER_WALL_BOUNCE",
+      "SEAM_CLASH",
+      "LIGHT_CATCH"
+    ],
+    "replaces": "light-top-ch8-05-corona",
+    "intent": "Zero-internal-wall Sealed 4x4 Mixed Switcheroo: D2 vacates [1,2] into [2,2] on Tick 1 as D1 and L1 Seam-Converge on [1,2] toward [0,3] and [3,0].",
+    "expectedTrap": "Spreading D1 and D2 across separate shadow bars leaves lit target [0,3] unreachable."
   }
 ]

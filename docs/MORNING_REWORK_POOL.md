@@ -1,8 +1,8 @@
 # BLINK— Overnight Curated Rework Pool (`?pack=rework`)
 
 - **Live Preview URL:** https://blink-game.cloud.run/?pack=rework
-- **Total Audited `EARNED` Puzzles:** **12** *(Wave 1 complete; Waves 2–4 in progress)*
-- **Latest Deployed Commit:** _pending Wave 1 checkpoint commit_
+- **Total Audited `EARNED` Puzzles:** **26** *(Wave 1: 12 Ch. 7 + Wave 2: 14 Ch. 8 complete; Waves 3–4 in progress)*
+- **Latest Deployed Commit:** `37501ed` *(Wave 2 checkpoint deploying now)*
 - **Locked Invariants Verified:** `git diff main -- src/levels/campaign.json src/engine.js` is empty; `0 WARN`; `1/1` raw/effective solutions; zero silent chain-blocks; all walls/edgeWalls load-bearing.
 
 ---
@@ -26,8 +26,30 @@
 
 ---
 
+## Wave 2 — Ch. 8 Mixed Polarity Overhaul (14 `EARNED`)
+
+| Wave | Replaces | ID | Title | Ch | Mode/Blinks | Grid | Arrows | Ticks | \|S\| | Anti-Autopilot Check | Broken First Instinct | Visible Still-Board Anchor |
+|---|---|---|---|---:|---|---|---:|---:|---:|---|---|---|
+| W2-2A | `light-l3-01-twilight` | `rw-ch8-01-seamline` | Seamline | 8 | Std / 1B | 5×5 | 3 | 4 | 240 | `polB=19, polS=14, !snap, efs=0` | Leaving light arrow `L1` lit lets it walk up out of `[4,2]`, leaving `D2` with no bumper to turn right. | `D2` must bounce right off `[4,2]` after its Tick-1 convergence, forcing `L3_TL` to pin `L1` there while `H3` overlaps to wake `D1`. |
+| W2-2A | `light-l6-01-antumbra` | `rw-ch8-02-umbral` | Umbral | 8 | Std / 1B | 5×5 | 3 | 6 | 144 | `polB=18, !snap, efs=0` | Leaving both light arrows lit lets `L1` march left into `L2` before col 3 on a wall-free board. | Turning `L2` upward from `[1,3]` into `[0,3]` needs a bumper at `[1,4]`, so `L3_TR` pins `L1` there while also covering target `[0,3]`. |
+| W2-2A | `light-l3-05-equinox` | `rw-ch8-03-backlit` | Backlit | 8 | Std / 1B | 5×5 | 3 | 5 | 120 | `polB=25, polS=0, !snap, efs=0` | Leaving both light arrows lit makes `L1` and `L2` clash left on Tick 1, sending `L2` off-board. | Both `D1` and `L2` must reverse 180° with zero walls—so the top 1×3 bar pins `L1` at `[0,4]` as a shared corner bumper before their Seam Clash. |
+| W2-2A | `light-l3-01-twilight` | `rw-ch8-04-ziggurat` | Ziggurat | 8 | Std / 1B | 5×5 | 3 | 4 | 144 | `polB=18, polS=6, !snap, efs=0` | Leaving `L1` lit empties `[1,4]` on Tick 1 so `D1` steps right into light away from target `[1,1]`. | `D1` needs `L1` pinned at `[1,4]` to turn down into a Tick-2 convergence with `D2`, forcing `Z4` and `S4` to overlap at `[1,3]`. |
+| W2-2A | `light-l6-01-antumbra` | `rw-ch8-05-duskpin` | Duskpin | 8 | Std / 1B | 4×5 | 3 | 4 | 192 | `polB=27, polS=13, !snap, efs=0` | Leaving both light arrows lit drops `L1` out of `[1,3]`, letting `L2` fly off the right edge of row 1. | Both rising `D1` and rightward `L2` need a bumper at `[1,3]`, so `H2` pins `L1` there while `L3_TR` serves as `D1`'s runway and `L2`'s catch. |
+| W2-2B | `light-top-ch8-01-duskfall` | `rw-ch8-06-moonlatch` | Moonlatch | 8 | Std / 2B | 4×4 | 3 | 5 | 5184 | `1B:0, sB1=28, gDarkW=0, efs=0` | Dropping `D1` straight onto target `[1,3]` in Blink 1 strands `L2` facing off-board with target `[3,1]` behind it. | `D1` must overshoot `[1,3]` in Blink 1 (while pinning `L2` and parking `L1` on `[2,2]`) so Blink 2 bounces both arrows off `L1` onto their targets. |
+| W2-2B | `light-top-ch8-02-sundown` | `rw-ch8-07-nightfall` | Nightfall | 8 | Std / 2B | 4×4 | 3 | 5 | 6561 | `1B:0, sB1=20, gDark=2 (0W), efs=0` | Waking `D1` in Blink 1 causes a convergence across `[1,2]` that turns `L2` off row 0 instead of row 1. | `L2` must clash head-on from `[1,2]` against `D1` to ride row 1—so Blink 1 keeps `D1` frozen while catching `L2` at `[1,2]` before Blink 2 fires. |
+| W2-2B | `light-top-ch8-01-duskfall` | `rw-ch8-08-halfdark` | Halfdark | 8 | Std / 2B | 4×4 | 3 | 5 | 5184 | `1B:0, sB1=49, gDark=2 (0W), efs=0` | Waking `D1` or finishing `D2` in Blink 1 sends `D1` across empty row 2 with no bumper to turn down to `[3,3]`. | Blink 1 leaves `D1` frozen while bouncing `L1` off the shelf onto `[2,2]`, turning `L1` into Blink 2's Shared Shadow Statue for `D1`. |
+| W2-2B | `light-top-ch8-02-sundown` | `rw-ch8-09-gloaming` | Gloaming | 8 | Std / 2B | 4×4 | 3 | 6 | 5184 | `1B:0, sB1=50, gDark=6 (0W), efs=0` | Solving a dark arrow or clashing `D2`/`L1` in Blink 1 leaves `D1` trapped on row 3 unable to reach wall `[0,2]`. | Blink 1 pins `L1` in the corner to deflect `D1` up col 2 while advancing `D2` to `[2,3]`; Blink 2 uncovers `L1` for a parallel Seam Clash. |
+| W2-2C | `light-l4-04-rimlight` | `rw-ch8-10-crosstide` | Crosstide | 8 | Sw / 1B | 4×4 | 3 | 4 | 1320 | `allAw=224, efs=0, locL=0` | Dropping `L1` and `L2` directly at the shadow targets leaves upward dark arrow `D1` with no wall to turn left into `[3,0]`. | `D1` needs a Tick-1 Seam Convergence on `[2,2]` with `L2`, turning `L2` left into a Tick-2 head-on clash with `L1` toward wall `[0,2]`. |
+| W2-2C | `light-l4-04-rimlight` | `rw-ch8-11-pinwheel` | Pinwheel | 8 | Sw / 1B | 4×4 | 3 | 4 | 1716 | `allAw=108, efs=0, locL=0` | Dropping `L1` straight left of `[3,1]` leaves downward dark arrow `D1` with zero walls to reverse up into `[0,3]`. | `D1@[2,3]` and `L1@[3,2]` perform a double Seam Convergence on Ticks 1–2, reversing `D1` 180° up through vacated `[1,3]` while `L1` hits `[3,1]`. |
+| W2-2C | `light-l4-04-rimlight` | `rw-ch8-12-edgetide` | Edgetide | 8 | Sw / 1B | 4×4 | 3 | 5 | 1320 | `allAw=54, efs=0, locL=0` | Dropping `L1` right of `[3,2]` lets `D1` bounce downward off `[1,0]` into light `[2,1]`, missing thin wall `[1,3,V]`. | `L1` bounces off `[3,1,V]` to Seam-Converge with `D1` on Tick 2, turning `D1` right to hit `[1,3,V]` up into `[0,2]` and `L1` right into `[3,2]`. |
+| W2-2D | `light-top-ch8-05-corona` | `rw-ch8-13-duskbox` | Duskbox | 8 | Std / 1B | 4×4 | 2 | 5 | 81 | `polB=44, polS=10, !snap, efs=0` | Extending the 2×2 square down onto row 2 intercepts `L1` mid-flight before it crosses row 2 to `[2,0]`. | After `D1` bounces off shelf `[2,2,H]` and Seam-Clashes on `[1,3]`, `S2` must sit high at `[0,2]` to cover `[0,2]` while leaving row 2 lit. |
+| W2-2D | `light-top-ch8-05-corona` | `rw-ch8-14-seambox` | Seambox | 8 | Sw / 1B | 4×4 | 3 | 5 | 858 | `allAw=108, efs=0, locL=0` | Splitting `D1` and `D2` across separate shadow bars leaves lit top-right target `[0,3]` unreachable from row 0. | Stack `D1` above `D2` on col 2 with `L1` at `[1,1]` so `D2` vacates `[1,2]` on Tick 1 as `D1` and `L1` Seam-Converge onto `[0,3]` and `[3,0]`. |
+
+---
+
 ## Audit Rejection Stats
 
 | Wave | Shortlisted (Hard-Gate Pass) | Audited in Pass 1–3 | Accepted (`EARNED`) | Rejected (`ZERO_THOUGHT` / `SHALLOW` / `TRIAL_AND_ERROR`) | Main Rejection Reasons |
 |---|---:|---:|---:|---:|---|
 | Wave 1 (Ch. 7) | 22 + 9 bench | 20 | **12** | **8** | Bench Pure Light Std had `midC=0` open-lane autopilot (4); `Carve1` & `BoxSC1` had `dStartF=0` visual-fit snap (2); `LightSw1` & `LightSw3` had decoupled 1-step drops (2). |
+| Wave 2 (Ch. 8) | 42 | 19 | **14** | **5** | `MixStd3`–`MixStd7` were straight-facing 2-arrow clashes or 2–3 strict polarity fits with no broken first instinct (`SHALLOW`). |

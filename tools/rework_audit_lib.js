@@ -566,7 +566,7 @@ export function analyzeCh4OpticsStd1B(level, audit) {
     }
   }
 
-  const oppositeBrakes = detectOppositeGelBrakes(level, sol, sol.blinkPlacements);
+  const oppositeBrakes = detectOppositeGelBrakes(level, sol, sol.blinkPlacements).length;
   const opticalEvents = new Set();
   for (const ev of audit.eventsHit || []) {
     if (['SHARED_GEL_STATUE', 'OPAQUE_POCKET_WAKE', 'SINGLE_GEL_BRAKE_BLACK'].includes(ev)) {

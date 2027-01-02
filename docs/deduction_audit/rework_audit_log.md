@@ -78,3 +78,82 @@ Every shortlisted candidate from Waves 1–4 is audited under the **Human-Eye 4-
 - **`rework-ch7-boxS-1` ("BoxSC1"):** Rejected as `ZERO_THOUGHT` (`covTargetsDodgeStartsGrids=1`).
 
 ---
+
+## Wave 2 — Ch. 8 Mixed Polarity Overhaul (14 `EARNED` Accepted · 5 Audited & Rejected)
+
+### Accepted (`EARNED` — 14 / 14; ALL 14 have `efs=false`, `locL=0.000`, 4–6 ticks)
+
+1. **`rw-ch8-01-seamline` ("Seamline", replaces `light-l3-01-twilight`, 2A Mixed Std 1B 5×5):**
+   - **Pass 1:** First instinct leaves light arrow `L1@[4,2]` lit (14 polarity-valid grids) while covering `D1` and `D2`. Visibly breaks because `D1` and `D2` converge downward on Tick 1 and `D2` needs a floor bumper at `[4,2]` to turn right onto row 3—which disappears if `L1` wakes and walks up. Visible anchor: pin `L1` in shadow at `[4,2]` using `L3_TL@[3,2]` (simultaneously bridging `[3,3]`) while `H3@[3,0]` overlaps at `[3,2]` to wake `D1` and keep target `[4,0]` lit.
+   - **Pass 2:** `raw=1, eff=1, |S|=240, t=4, polB=19, polS=14, !shapeSnap, OVERLAP_REQUIRED, SHARED_SHADOW_STATUE, efs=false, locL=0.000, sil=0, 0 WARN`.
+   - **Pass 3 Verdict:** **`EARNED`**.
+
+2. **`rw-ch8-02-umbral` ("Umbral", replaces `light-l6-01-antumbra`, 2A Mixed Std 1B 5×5):**
+   - **Pass 1:** First instinct leaves both light arrows `L1@[1,4]` and `L2@[0,1]` lit (18 polarity-valid grids). Visibly breaks because after `D1` and `L2` Seam-Converge rightward on col 1, `L1` marches left across row 1 and crashes into `L2` before column 3, leaving no bumper at `[1,4]` to turn `L2` upward into `[0,3]`. Visible anchor: `L3_TR@[0,3]` must pin `L1` in shadow at `[1,4]` while covering `[0,3]`, and `Plus@[2,0]` carries `D1` to `[3,3]` while keeping `[1,1]` lit.
+   - **Pass 2:** `raw=1, eff=1, |S|=144, t=6, polB=18, !shapeSnap, SEAM_CLASH, efs=false, locL=0.000, sil=0, 0 WARN`.
+   - **Pass 3 Verdict:** **`EARNED`**.
+
+3. **`rw-ch8-03-backlit` ("Backlit", replaces `light-l3-05-equinox`, 2A Mixed Std 1B 5×5):**
+   - **Pass 1:** First instinct leaves both light arrows `L1@[0,4]` and `L2@[2,4]` lit (25 polarity-valid grids). Visibly breaks because `L1` and `L2` converge leftward on Tick 1, sending `L2` off-board and leaving `D1` facing away from target `[0,1]` with zero walls. Visible anchor: both `D1` and `L2` need a 180° reversal off `[0,4]` plus a Seam Convergence on `[1,3]`—so `H3_1@[0,2]` must simultaneously wake `D1` and pin `L1@[0,4]` as a Shared Shadow Statue, while `H3_2@[3,2]` catches `L2` at `[3,4]`.
+   - **Pass 2:** `raw=1, eff=1, |S|=120, t=5, polB=25, polS=0, !shapeSnap, SHARED_SHADOW_STATUE, SEAM_CLASH, efs=false, locL=0.000, sil=0, 0 WARN`.
+   - **Pass 3 Verdict:** **`EARNED`**.
+
+4. **`rw-ch8-04-ziggurat` ("Ziggurat", replaces `light-l3-01-twilight`, 2A Mixed Std 1B 5×5):**
+   - **Pass 1:** First instinct leaves `L1@[1,4]` lit (18 polarity-valid grids). Visibly breaks because `L1` steps up out of `[1,4]` on Tick 1, letting `D1` step right into light away from target `[1,1]` behind it. Visible anchor: with zero walls, `D1` must bounce `R→D` off `L1` pinned at `[1,4]` on Tick 1 and then converge on `[2,3]` with `D2` on Tick 2 (`D1` turns left to `[1,1]`, `D2` turns down to `[3,2]`)—forcing `Z4_H@[0,2]` and `S4_H@[1,1]` to overlap at `[1,3]`.
+   - **Pass 2:** `raw=1, eff=1, |S|=144, t=4, polB=18, polS=6, !shapeSnap, OVERLAP_REQUIRED, SHARED_SHADOW_STATUE, efs=false, locL=0.000, sil=0, 0 WARN`.
+   - **Pass 3 Verdict:** **`EARNED`**.
+
+5. **`rw-ch8-05-duskpin` ("Duskpin", replaces `light-l6-01-antumbra`, 2A Mixed Std 1B 4×5):**
+   - **Pass 1:** First instinct leaves both light arrows lit (27 polarity-valid grids, 13 strict). Visibly breaks because `L1@[1,3]` steps down on Tick 1, leaving no bumper on row 1 so `L2` flies off the right edge. Visible anchor: both rising `D1` and rightward `L2` need a corner bumper at `[1,3]`—so `H2@[1,3]` pins `L1` there while `L3_TR@[2,2]` acts as both `D1`'s shadow runway through `[2,2]` to `[2,1]` and `L2`'s catch cell on `[2,2]`.
+   - **Pass 2:** `raw=1, eff=1, |S|=192, t=4, polB=27, polS=13, !shapeSnap, SHARED_SHADOW_STATUE, efs=false, locL=0.000, sil=0, 0 WARN`.
+   - **Pass 3 Verdict:** **`EARNED`**.
+
+6. **`rw-ch8-06-moonlatch` ("Moonlatch", replaces `light-top-ch8-01-duskfall`, 2B Mixed 2B 4×4):**
+   - **Pass 1:** First instinct drops `D1@[0,3]` directly onto target `[1,3]` in Blink 1. Visibly breaks because `L2@[3,2]` faces off-board right with zero walls and target `[3,1]` behind it—it can never reverse unless `D1` reaches `[2,3]` to Seam-Clash on `[3,3]`. Visible anchor: Blink 1 must overshoot `[1,3]` to park `D1` at `[2,3]` while pinning `L2` and catching `L1` on `[2,2]`; Blink 2 uncovers `L2` for a Seam Convergence on `[3,3]` followed by a double bounce off `L1@[2,2]` into `[1,3]` and `[3,1]`.
+   - **Pass 2:** `raw=1, eff=1, |S|=5184, t=2+3=5, 1B:0, sB1=28, gDarkW=0, SHARED_SHADOW_STATUE, SEAM_CLASH, efs=false, locL=0.000, sil=0, 0 WARN`.
+   - **Pass 3 Verdict:** **`EARNED`**.
+
+7. **`rw-ch8-07-nightfall` ("Nightfall", replaces `light-top-ch8-02-sundown`, 2B Mixed 2B 4×4):**
+   - **Pass 1:** First instinct wakes `D1@[2,2]` in Blink 1 so it clashes with `L2@[0,2]`. Visibly breaks because `[1,2]` sits between them, causing a convergence clash that turns `L2` left along row 0 off-board instead of row 1 into `[1,0]`. Visible anchor: `L2` must clash head-on from `[1,2]` against `D1@[2,2]` to ride row 1—so Blink 1 leaves `D1` frozen while catching `L2` at `[1,2]` (and `L1` at `[3,1]`), then Blink 2 uncovers `L2` and wakes `D1`.
+   - **Pass 2:** `raw=1, eff=1, |S|=6561, t=2+3=5, 1B:0, sB1=20, greedyDarkB1=2 (0 wins!), OVERLAP_REQUIRED, SEAM_CLASH, efs=false, locL=0.000, sil=0, 0 WARN`.
+   - **Pass 3 Verdict:** **`EARNED`**.
+
+8. **`rw-ch8-08-halfdark` ("Halfdark", replaces `light-top-ch8-01-duskfall`, 2B Mixed 2B 4×4):**
+   - **Pass 1:** First instinct wakes `D1@[2,3]` or finishes `D2` up col 0 in Blink 1 (2 greedy Dark B1 placements, 0 wins). Visibly breaks because `D1` hits `#@[1,3]` and turns left across row 2 with no bumper at `[2,2]` to turn downward into `[3,3]` behind it. Visible anchor: Blink 1 must keep `D1` frozen in light while bouncing `L1` off shelf `[2,1,"H"]` into shadow target `[2,2]` (and stepping `D2` to `[2,0]`), then Blink 2 keeps `L1` pinned as `D1`'s Shared Shadow Statue while waking `D1` and finishing `D2`.
+   - **Pass 2:** `raw=1, eff=1, |S|=5184, t=2+3=5, 1B:0, sB1=49, gDarkW=0, OVERLAP_REQUIRED, SHARED_SHADOW_STATUE, efs=false, locL=0.000, sil=0, 0 WARN`.
+   - **Pass 3 Verdict:** **`EARNED`**.
+
+9. **`rw-ch8-09-gloaming` ("Gloaming", replaces `light-top-ch8-02-sundown`, 2B Mixed 2B 4×4):**
+   - **Pass 1:** First instinct solves a dark arrow or clashes `D2` and `L1` across `[2,3]` in Blink 1 (6 greedy Dark B1 placements, 0 wins). Visibly breaks because a convergence across `[2,3]` turns `D2` left on row 1 (missing `[2,1]`) and leaves `D1` stranded on row 3 unable to climb col 2 to wall `#@[0,2]`. Visible anchor: Blink 1 pins `L1@[3,3]` so `D1` bounces upward off it to `[2,2]` while `D2` steps down to `[2,3]`; Blink 2 uncovers `L1` for a head-on parallel Seam Clash with `D2` while `D1` bounces off `#@[0,2]` into `[1,1]`.
+   - **Pass 2:** `raw=1, eff=1, |S|=5184, t=3+3=6, 1B:0, sB1=50, greedyDarkB1=6 (0 wins!), SHARED_SHADOW_STATUE, SEAM_CLASH, efs=false, locL=0.000, sil=0, 0 WARN`.
+   - **Pass 3 Verdict:** **`EARNED`**.
+
+10. **`rw-ch8-10-crosstide` ("Crosstide", replaces `light-l4-04-rimlight`, 2C Mixed Sw 1B 4×4):**
+    - **Pass 1:** First instinct drops `L1` left of `[1,3]` and `L2` above `[2,1]`. Visibly breaks because upward-facing dark arrow `D1` inside the 2×2 shadow has no wall to turn left into lit `[3,0]`. Visible anchor: `D1@[3,2]` must Seam-Converge on `[2,2]` with `L2@[1,2]` to turn left into `[3,0]`, which turns `L2` left into a Tick-2 head-on clash with `L1` (from `[1,0]`) sending `L1` down into `[2,1]` and `L2` up off `#@[0,2]` into `[1,3]`.
+    - **Pass 2:** `raw=1, eff=1, |S|=1320, allAw=224, t=4, SEAM_CLASH, efs=false, locL=0.000, sil=0, 0 WARN`.
+    - **Pass 3 Verdict:** **`EARNED`**.
+
+11. **`rw-ch8-11-pinwheel` ("Pinwheel", replaces `light-l4-04-rimlight`, 2C Mixed Sw 1B 4×4):**
+    - **Pass 1:** First instinct drops `D2@[1,3]→[1,2]` and `L1@[3,0]→[3,1]`. Visibly breaks because lit target `[0,3]` can only be entered upward from `[1,3]`, yet downward dark arrow `D1` has zero walls to reverse 180°. Visible anchor: `D1@[2,3]` and `L1@[3,2]` execute a zero-wall double Seam Convergence (Tick 1 on `[3,3]`, Tick 2 on `[2,2]`), turning `D1` upward through vacated `[1,3]` into `[0,3]` and `L1` left into `[3,1]`.
+    - **Pass 2:** `raw=1, eff=1, |S|=1716, allAw=108, t=4, SEAM_CLASH, efs=false, locL=0.000, sil=0, 0 WARN`.
+    - **Pass 3 Verdict:** **`EARNED`**.
+
+12. **`rw-ch8-12-edgetide` ("Edgetide", replaces `light-l4-04-rimlight`, 2C Mixed Sw 1B 4×4):**
+    - **Pass 1:** First instinct drops `D2@[2,2]→[2,3]` and `L1@[3,3]→[3,2]`. Visibly breaks because `D1 (L CCW)` at `[1,1]` hits `#@[1,0]` and turns downward into light `[2,1]`, never turning right to use `[1,3,"V"]` up to `[0,2]`. Visible anchor: `L1 (L CW)` must start at `[3,1]` against thin wall `[3,1,"V"]` so it turns upward on Tick 1 and Seam-Converges with `D1` on `[2,1]` on Tick 2, turning `D1` right into `[1,2]` (bouncing up to `[0,2]`) and `L1` right into `[3,2]`.
+    - **Pass 2:** `raw=1, eff=1, |S|=1320, allAw=54, t=5, SEAM_CLASH, efs=false, locL=0.000, sil=0, 0 WARN`.
+    - **Pass 3 Verdict:** **`EARNED`**.
+
+13. **`rw-ch8-13-duskbox` ("Duskbox", replaces `light-top-ch8-05-corona`, 2D Mixed Sealed Box Std 1B 4×4):**
+    - **Pass 1:** First instinct covers `D1@[1,2]` by extending `S2` down onto row 2 or across `[1,3]` (44 basic / 10 strict polarity placements). Visibly breaks because after `D1` bounces right off shelf `[2,2,"H"]`, `L1` rises up col 3 to Seam-Converge on `[1,3]` and needs all of row 2 (`[2,3]→[2,1]`) lit to reach `[2,0]`. Visible anchor: `S2` must sit at `[0,2]` to cover `[0,2]` for `D1`'s top-wall bounce to `[0,1]` while keeping row 2 lit, and `L3@[2,0]` catches `L1` at `[2,0]` without blocking `[2,1]`.
+    - **Pass 2:** `raw=1, eff=1, |S|=81, t=5, polB=44, polS=10, !shapeSnap, PERIMETER_WALL_BOUNCE, SEAM_CLASH, efs=false, locL=0.000, sil=0, 0 WARN`.
+    - **Pass 3 Verdict:** **`EARNED`**.
+
+14. **`rw-ch8-14-seambox` ("Seambox", replaces `light-top-ch8-05-corona`, 2D Mixed Sealed Box Sw 1B 4×4):**
+    - **Pass 1:** First instinct places `D1` and `D2` across separate shadow bars (one in col 0, one in col 2). Visibly breaks because lit top-right target `[0,3]` can only be entered rightward along row 0 from `[0,2]`, yet both dark arrows face downward and no wall sits on `[1,2]`. Visible anchor: stack `D1@[0,2]` and `D2@[1,2]` while placing `L1@[1,1]` on the seam—on Tick 1 `D2` vacates `[1,2]` into `[2,2]` while `D1` and `L1` Seam-Converge on `[1,2]`, turning `D1` right into `[0,3]` and `L1` down off the bottom wall into `[3,0]`.
+    - **Pass 2:** `raw=1, eff=1, |S|=858, allAw=108, t=5, PERIMETER_WALL_BOUNCE, SEAM_CLASH, efs=false, locL=0.000, sil=0, 0 WARN`.
+    - **Pass 3 Verdict:** **`EARNED`**.
+
+### Wave 2 Rejections Logged
+- **`rework-ch8-std-3` ("MixStd3"), `std-4` ("MixStd4"), `std-5` ("MixStd5"), `std-6` ("MixStd6"), `std-7` ("MixStd7"):** Rejected as `SHALLOW` (straight-facing 2-arrow clashes or 2–3 strict polarity placements where surface visual intuition solves on Try 1 without a broken first instinct).
+
+---
