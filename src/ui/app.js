@@ -33,20 +33,35 @@ const _INIT_PARAMS = new URLSearchParams(window.location.search);
 const PACK_PARAM = _INIT_PARAMS.get('pack');
 const IS_LIGHT_PACK = PACK_PARAM === 'light';
 const IS_LIGHT_CANDIDATES_PACK = PACK_PARAM === 'light-candidates';
-const IS_ANY_LIGHT_PACK = IS_LIGHT_PACK || IS_LIGHT_CANDIDATES_PACK;
+const IS_REPLACEMENTS_PACK = PACK_PARAM === 'replacements';
+const IS_LIGHT_CH7_PACK = PACK_PARAM === 'light-ch7';
+const IS_LIGHT_CH8_PACK = PACK_PARAM === 'light-ch8';
+const IS_ANY_LIGHT_PACK = IS_LIGHT_PACK || IS_LIGHT_CANDIDATES_PACK || IS_LIGHT_CH7_PACK || IS_LIGHT_CH8_PACK;
 const IS_EDITOR_QUERY = _INIT_PARAMS.get('editor') === '1';
 const IS_RANK_QUERY = _INIT_PARAMS.get('rank') === '1';
 
-const STORAGE_KEY = IS_LIGHT_CANDIDATES_PACK
-  ? 'blink_light_candidates_solved_ids_v1'
-  : IS_LIGHT_PACK
-    ? 'blink_light_solved_ids_v1'
-    : 'blink_solved_ids_v1';
-const HIGHEST_KEY = IS_LIGHT_CANDIDATES_PACK
-  ? 'blink_light_candidates_highest_reached_v1'
-  : IS_LIGHT_PACK
-    ? 'blink_light_highest_reached_v1'
-    : 'blink_highest_reached_v1';
+const STORAGE_KEY = IS_REPLACEMENTS_PACK
+  ? 'blink_replacements_solved_ids_v1'
+  : IS_LIGHT_CH7_PACK
+    ? 'blink_light_ch7_solved_ids_v1'
+    : IS_LIGHT_CH8_PACK
+      ? 'blink_light_ch8_solved_ids_v1'
+      : IS_LIGHT_CANDIDATES_PACK
+        ? 'blink_light_candidates_solved_ids_v1'
+        : IS_LIGHT_PACK
+          ? 'blink_light_solved_ids_v1'
+          : 'blink_solved_ids_v1';
+const HIGHEST_KEY = IS_REPLACEMENTS_PACK
+  ? 'blink_replacements_highest_reached_v1'
+  : IS_LIGHT_CH7_PACK
+    ? 'blink_light_ch7_highest_reached_v1'
+    : IS_LIGHT_CH8_PACK
+      ? 'blink_light_ch8_highest_reached_v1'
+      : IS_LIGHT_CANDIDATES_PACK
+        ? 'blink_light_candidates_highest_reached_v1'
+        : IS_LIGHT_PACK
+          ? 'blink_light_highest_reached_v1'
+          : 'blink_highest_reached_v1';
 const TOUCH_DRAG_OFFSET_Y = 48;
 const DRAG_MOVE_THRESHOLD_PX = 6;
 
@@ -63,7 +78,8 @@ const CHAPTER_NAMES = {
   4: 'Optics',
   5: 'Double Blink',
   6: 'Crucible',
-  7: 'Light-Movers',
+  7: 'Pure Light',
+  8: 'Mixed Polarity',
 };
 
 /**
@@ -1811,7 +1827,7 @@ function openFieldGuide() {
 
   for (const entry of FIELD_GUIDE_ENTRIES) {
     if (IS_ANY_LIGHT_PACK && entry.unlockChapter === 4) continue; // Light-Movers are strictly monochrome
-    const unlocked = IS_ANY_LIGHT_PACK ? true : unlockedLevel >= getEntryUnlockLevel(entry);
+    const unlocked = IS_ANY_LIGHT_PACK || IS_REPLACEMENTS_PACK ? true : unlockedLevel >= getEntryUnlockLevel(entry);
     dom.rulesGrid.appendChild(renderFieldGuideRow(entry, unlocked));
   }
 
@@ -2255,6 +2271,9 @@ async function fetchCandidatePool() {
   const pool = [];
   const seen = new Set();
   for (const url of [
+    './src/levels/replacement_candidates.json?v=22',
+    './src/levels/light_ch7_ch8_proposed.json?v=22',
+    './src/levels/light_topups.json?v=22',
     './src/levels/swarm_candidates_light.json?v=22',
     './src/levels/light_prototypes.json?v=22',
     './src/levels/expansion_prototypes.json?v=22',
@@ -2289,13 +2308,22 @@ async function init() {
     return;
   }
 
-  const levelsUrl = IS_LIGHT_CANDIDATES_PACK
-    ? './src/levels/swarm_candidates_light.json?v=22'
-    : IS_LIGHT_PACK
-      ? './src/levels/light_prototypes.json?v=22'
-      : './src/levels/campaign.json?v=22';
+  const levelsUrl = IS_REPLACEMENTS_PACK
+    ? './src/levels/replacement_candidates.json?v=22'
+    : IS_LIGHT_CH7_PACK || IS_LIGHT_CH8_PACK
+      ? './src/levels/light_ch7_ch8_proposed.json?v=22'
+      : IS_LIGHT_CANDIDATES_PACK
+        ? './src/levels/swarm_candidates_light.json?v=22'
+        : IS_LIGHT_PACK
+          ? './src/levels/light_prototypes.json?v=22'
+          : './src/levels/campaign.json?v=22';
   const resp = await fetch(levelsUrl, { cache: 'no-cache' });
-  LEVELS = await resp.json();
+  const loaded = await resp.json();
+  LEVELS = IS_LIGHT_CH7_PACK
+    ? loaded.filter((l) => l.chapter === 7)
+    : IS_LIGHT_CH8_PACK
+      ? loaded.filter((l) => l.chapter === 8)
+      : loaded;
 
   const params = _INIT_PARAMS;
   const param = params.get('level');
