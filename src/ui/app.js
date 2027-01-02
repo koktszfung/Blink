@@ -32,11 +32,21 @@ import { SoundEngine } from './sound.js?v=22';
 const _INIT_PARAMS = new URLSearchParams(window.location.search);
 const PACK_PARAM = _INIT_PARAMS.get('pack');
 const IS_LIGHT_PACK = PACK_PARAM === 'light';
+const IS_LIGHT_CANDIDATES_PACK = PACK_PARAM === 'light-candidates';
+const IS_ANY_LIGHT_PACK = IS_LIGHT_PACK || IS_LIGHT_CANDIDATES_PACK;
 const IS_EDITOR_QUERY = _INIT_PARAMS.get('editor') === '1';
 const IS_RANK_QUERY = _INIT_PARAMS.get('rank') === '1';
 
-const STORAGE_KEY = IS_LIGHT_PACK ? 'blink_light_solved_ids_v1' : 'blink_solved_ids_v1';
-const HIGHEST_KEY = IS_LIGHT_PACK ? 'blink_light_highest_reached_v1' : 'blink_highest_reached_v1';
+const STORAGE_KEY = IS_LIGHT_CANDIDATES_PACK
+  ? 'blink_light_candidates_solved_ids_v1'
+  : IS_LIGHT_PACK
+    ? 'blink_light_solved_ids_v1'
+    : 'blink_solved_ids_v1';
+const HIGHEST_KEY = IS_LIGHT_CANDIDATES_PACK
+  ? 'blink_light_candidates_highest_reached_v1'
+  : IS_LIGHT_PACK
+    ? 'blink_light_highest_reached_v1'
+    : 'blink_highest_reached_v1';
 const TOUCH_DRAG_OFFSET_Y = 48;
 const DRAG_MOVE_THRESHOLD_PX = 6;
 
@@ -1792,7 +1802,7 @@ function renderFieldGuideRow(entry, unlocked) {
 function openFieldGuide() {
   const unlockedLevel = getUnlockedLevelNumber();
   const activeLvl = getLevel();
-  const showLightGuide = IS_LIGHT_PACK || levelHasLightArrows(activeLvl);
+  const showLightGuide = IS_ANY_LIGHT_PACK || levelHasLightArrows(activeLvl);
   dom.rulesGrid.innerHTML = '';
 
   if (showLightGuide) {
@@ -1800,8 +1810,8 @@ function openFieldGuide() {
   }
 
   for (const entry of FIELD_GUIDE_ENTRIES) {
-    if (IS_LIGHT_PACK && entry.unlockChapter === 4) continue; // Light-Movers are strictly monochrome
-    const unlocked = IS_LIGHT_PACK ? true : unlockedLevel >= getEntryUnlockLevel(entry);
+    if (IS_ANY_LIGHT_PACK && entry.unlockChapter === 4) continue; // Light-Movers are strictly monochrome
+    const unlocked = IS_ANY_LIGHT_PACK ? true : unlockedLevel >= getEntryUnlockLevel(entry);
     dom.rulesGrid.appendChild(renderFieldGuideRow(entry, unlocked));
   }
 
@@ -2245,6 +2255,7 @@ async function fetchCandidatePool() {
   const pool = [];
   const seen = new Set();
   for (const url of [
+    './src/levels/swarm_candidates_light.json?v=22',
     './src/levels/light_prototypes.json?v=22',
     './src/levels/expansion_prototypes.json?v=22',
     './src/levels/swarm_candidates_ch6.json?v=22',
@@ -2278,9 +2289,11 @@ async function init() {
     return;
   }
 
-  const levelsUrl = IS_LIGHT_PACK
-    ? './src/levels/light_prototypes.json?v=22'
-    : './src/levels/campaign.json?v=22';
+  const levelsUrl = IS_LIGHT_CANDIDATES_PACK
+    ? './src/levels/swarm_candidates_light.json?v=22'
+    : IS_LIGHT_PACK
+      ? './src/levels/light_prototypes.json?v=22'
+      : './src/levels/campaign.json?v=22';
   const resp = await fetch(levelsUrl, { cache: 'no-cache' });
   LEVELS = await resp.json();
 

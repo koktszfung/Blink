@@ -523,6 +523,7 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
   const swarmCandidates = [];
   const seenCandIds = new Set();
   for (const src of [
+    { url: './src/levels/swarm_candidates_light.json?v=22', group: 'swarm' },
     { url: './src/levels/light_prototypes.json?v=22', group: 'proto' },
     { url: './src/levels/expansion_prototypes.json?v=22', group: 'proto' },
     { url: './src/levels/swarm_candidates_ch6.json?v=22', group: 'swarm' },

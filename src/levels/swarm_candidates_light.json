@@ -1,0 +1,3425 @@
+[
+  {
+    "id": "light-l1-01-umbra",
+    "chapter": 7,
+    "title": "Umbra",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        0,
+        3
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 3,
+        "c": 3,
+        "dir": "R",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "B",
+        "r": 3,
+        "c": 4,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "C",
+        "r": 0,
+        "c": 2,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "T4_U",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "H2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "V2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
+    ],
+    "intent": "L1 Pure Light Carve + Parallel Clash (Pure Light): early-freeze statue pivot, parallel clash, mandatory scrap overlap — unique solution T4_U@[0,0], H2@[0,3], V2@[0,4].",
+    "expectedTrap": "Spreading scraps without overlapping blocks bright lanes or starves the seam/statue choreography, producing near-miss settles or off-board escapes.",
+    "requiredEvents": [
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "CLASH_HEAD_ON",
+      "CLASH_PARALLEL",
+      "LIGHT_CATCH",
+      "OVERLAP_REQUIRED"
+    ],
+    "_swarm": {
+      "slot": "L1",
+      "bucket": "L1",
+      "rank": 1,
+      "subType": "Pure Light Carve + Parallel Clash",
+      "naiveLightCoverCount": 150,
+      "ablations": "CCW→CW:0",
+      "samePinnedScrapDualRole": false
+    }
+  },
+  {
+    "id": "light-l1-02-gnomon",
+    "chapter": 7,
+    "title": "Gnomon",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        1,
+        1
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 2,
+        "c": 2,
+        "dir": "R",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "B",
+        "r": 3,
+        "c": 3,
+        "dir": "U",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "C",
+        "r": 0,
+        "c": 1,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "L3_TL",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      {
+        "id": "L3_TR",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "L3_BL",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "L1 Pure Light Carve + Converge (Pure Light): early-freeze statue pivot, convergence clash, mandatory scrap overlap — unique solution L3_TL@[1,0], L3_TR@[0,2], L3_BL@[2,0].",
+    "expectedTrap": "Spreading scraps without overlapping blocks bright lanes or starves the seam/statue choreography, producing near-miss settles or off-board escapes.",
+    "requiredEvents": [
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "CLASH_CONVERGE",
+      "LIGHT_CATCH",
+      "OVERLAP_REQUIRED"
+    ],
+    "_swarm": {
+      "slot": "L1",
+      "bucket": "L1",
+      "rank": 2,
+      "subType": "Pure Light Carve + Converge",
+      "naiveLightCoverCount": 9,
+      "ablations": "CCW→CW:0",
+      "samePinnedScrapDualRole": false
+    }
+  },
+  {
+    "id": "light-l1-03-sundial",
+    "chapter": 7,
+    "title": "Sundial",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        1,
+        3
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 1,
+        "c": 1,
+        "dir": "L",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "B",
+        "r": 0,
+        "c": 0,
+        "dir": "D",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "C",
+        "r": 2,
+        "c": 0,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "H3",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "L3_TL",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      {
+        "id": "L3_BR",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "L1 Pure Light Carve + Converge (Pure Light): early-freeze statue pivot, convergence clash, mandatory scrap overlap — unique solution H3@[0,1], L3_TL@[2,1], L3_BR@[1,2].",
+    "expectedTrap": "Spreading scraps without overlapping blocks bright lanes or starves the seam/statue choreography, producing near-miss settles or off-board escapes.",
+    "requiredEvents": [
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "CLASH_CONVERGE",
+      "LIGHT_CATCH",
+      "OVERLAP_REQUIRED"
+    ],
+    "_swarm": {
+      "slot": "L1",
+      "bucket": "L1",
+      "rank": 3,
+      "subType": "Pure Light Carve + Converge",
+      "naiveLightCoverCount": 4,
+      "ablations": "CCW→CW:0",
+      "samePinnedScrapDualRole": false
+    }
+  },
+  {
+    "id": "light-l1-04-solstice",
+    "chapter": 7,
+    "title": "Solstice",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [
+      [
+        1,
+        4
+      ]
+    ],
+    "targets": [
+      [
+        3,
+        2
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 2,
+        "c": 2,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "B",
+        "r": 3,
+        "c": 0,
+        "dir": "R",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "C",
+        "r": 0,
+        "c": 4,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "T4_R",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "H2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "V2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
+    ],
+    "intent": "L1 Pure Light Carve + Early Statue (Pure Light): early-freeze statue pivot, mandatory scrap overlap — unique solution T4_R@[0,0], H2@[3,2], V2@[1,1].",
+    "expectedTrap": "Spreading scraps without overlapping blocks bright lanes or starves the seam/statue choreography, producing near-miss settles or off-board escapes.",
+    "requiredEvents": [
+      "WALL_BOUNCE",
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "LIGHT_CATCH",
+      "OVERLAP_REQUIRED"
+    ],
+    "_swarm": {
+      "slot": "L1",
+      "bucket": "L1",
+      "rank": 4,
+      "subType": "Pure Light Carve + Early Statue",
+      "naiveLightCoverCount": 6,
+      "ablations": "CCW→CW:0",
+      "samePinnedScrapDualRole": false
+    }
+  },
+  {
+    "id": "light-l2-01-prismbox",
+    "chapter": 7,
+    "title": "Prismbox",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [
+      [
+        0,
+        0,
+        "H"
+      ],
+      [
+        0,
+        1,
+        "H"
+      ],
+      [
+        0,
+        2,
+        "H"
+      ],
+      [
+        0,
+        3,
+        "H"
+      ],
+      [
+        4,
+        0,
+        "H"
+      ],
+      [
+        4,
+        1,
+        "H"
+      ],
+      [
+        4,
+        2,
+        "H"
+      ],
+      [
+        4,
+        3,
+        "H"
+      ],
+      [
+        0,
+        0,
+        "V"
+      ],
+      [
+        1,
+        0,
+        "V"
+      ],
+      [
+        2,
+        0,
+        "V"
+      ],
+      [
+        3,
+        0,
+        "V"
+      ],
+      [
+        0,
+        4,
+        "V"
+      ],
+      [
+        1,
+        4,
+        "V"
+      ],
+      [
+        2,
+        4,
+        "V"
+      ],
+      [
+        3,
+        4,
+        "V"
+      ]
+    ],
+    "targets": [
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        3,
+        1
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 1,
+        "c": 2,
+        "dir": "D",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "B",
+        "r": 2,
+        "c": 3,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "C",
+        "r": 3,
+        "c": 0,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "H3",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "V2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      {
+        "id": "H2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "L2 Pure Light Sealed Box (Std) (Pure Light): perimeter ricochet (4 sides), early-freeze statue pivot, convergence clash, mandatory scrap overlap — unique solution H3@[2,0], V2@[2,1], H2@[1,0].",
+    "expectedTrap": "Spreading scraps without overlapping blocks bright lanes or starves the seam/statue choreography, producing near-miss settles or off-board escapes.",
+    "requiredEvents": [
+      "WALL_BOUNCE",
+      "EDGE_WALL_BOUNCE",
+      "PERIMETER_WALL_BOUNCE",
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "CLASH_CONVERGE",
+      "LIGHT_CATCH",
+      "OVERLAP_REQUIRED"
+    ],
+    "_swarm": {
+      "slot": "L2",
+      "bucket": "L2",
+      "rank": 1,
+      "subType": "Pure Light Sealed Box (Std)",
+      "naiveLightCoverCount": 6,
+      "ablations": "CCW→CW:0, perim:4S",
+      "samePinnedScrapDualRole": false
+    }
+  },
+  {
+    "id": "light-l2-02-lantern",
+    "chapter": 7,
+    "title": "Lantern",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [
+      [
+        0,
+        0,
+        "H"
+      ],
+      [
+        0,
+        1,
+        "H"
+      ],
+      [
+        0,
+        2,
+        "H"
+      ],
+      [
+        0,
+        3,
+        "H"
+      ],
+      [
+        4,
+        0,
+        "H"
+      ],
+      [
+        4,
+        1,
+        "H"
+      ],
+      [
+        4,
+        2,
+        "H"
+      ],
+      [
+        4,
+        3,
+        "H"
+      ],
+      [
+        0,
+        0,
+        "V"
+      ],
+      [
+        1,
+        0,
+        "V"
+      ],
+      [
+        2,
+        0,
+        "V"
+      ],
+      [
+        3,
+        0,
+        "V"
+      ],
+      [
+        0,
+        4,
+        "V"
+      ],
+      [
+        1,
+        4,
+        "V"
+      ],
+      [
+        2,
+        4,
+        "V"
+      ],
+      [
+        3,
+        4,
+        "V"
+      ]
+    ],
+    "targets": [
+      [
+        2,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 3,
+        "c": 2,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "B",
+        "r": 1,
+        "c": 0,
+        "dir": "R",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "C",
+        "r": 0,
+        "c": 2,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "H3",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "V2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      {
+        "id": "H2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "L2 Pure Light Sealed Box (Std) (Pure Light): perimeter ricochet (3 sides), early-freeze statue pivot, mandatory scrap overlap — unique solution H3@[2,0], V2@[1,2], H2@[0,0].",
+    "expectedTrap": "Spreading scraps without overlapping blocks bright lanes or starves the seam/statue choreography, producing near-miss settles or off-board escapes.",
+    "requiredEvents": [
+      "WALL_BOUNCE",
+      "EDGE_WALL_BOUNCE",
+      "PERIMETER_WALL_BOUNCE",
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "LIGHT_CATCH",
+      "OVERLAP_REQUIRED"
+    ],
+    "_swarm": {
+      "slot": "L2",
+      "bucket": "L2",
+      "rank": 2,
+      "subType": "Pure Light Sealed Box (Std)",
+      "naiveLightCoverCount": 5,
+      "ablations": "CCW→CW:0, perim:3S",
+      "samePinnedScrapDualRole": false
+    }
+  },
+  {
+    "id": "light-l2-03-alidade",
+    "chapter": 7,
+    "title": "Alidade",
+    "role": "exercise",
+    "mode": "switcheroo",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [
+      [
+        0,
+        0,
+        "H"
+      ],
+      [
+        0,
+        1,
+        "H"
+      ],
+      [
+        0,
+        2,
+        "H"
+      ],
+      [
+        0,
+        3,
+        "H"
+      ],
+      [
+        4,
+        0,
+        "H"
+      ],
+      [
+        4,
+        1,
+        "H"
+      ],
+      [
+        4,
+        2,
+        "H"
+      ],
+      [
+        4,
+        3,
+        "H"
+      ],
+      [
+        0,
+        0,
+        "V"
+      ],
+      [
+        1,
+        0,
+        "V"
+      ],
+      [
+        2,
+        0,
+        "V"
+      ],
+      [
+        3,
+        0,
+        "V"
+      ],
+      [
+        0,
+        4,
+        "V"
+      ],
+      [
+        1,
+        4,
+        "V"
+      ],
+      [
+        2,
+        4,
+        "V"
+      ],
+      [
+        3,
+        4,
+        "V"
+      ]
+    ],
+    "targets": [
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "scraps": [
+      {
+        "id": "T4_R",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          0,
+          1
+        ]
+      },
+      {
+        "id": "V2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "pinnedAt": [
+          2,
+          3
+        ]
+      }
+    ],
+    "trayArrows": [
+      {
+        "id": "A1",
+        "dir": "D",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "A2",
+        "dir": "L",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "A3",
+        "dir": "D",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "intent": "L2 Pure Light Sealed Box (Sw) (Pure Light): perimeter ricochet (2 sides), convergence clash — unique solution A1@[0,2], A2@[0,0], A3@[3,0].",
+    "expectedTrap": "Dropping light arrows inside shadow freezes them on T0; misaligned starts miss the required clash/statue timing and scatter into near-misses.",
+    "requiredEvents": [
+      "WALL_BOUNCE",
+      "EDGE_WALL_BOUNCE",
+      "PERIMETER_WALL_BOUNCE",
+      "CLASH_CONVERGE",
+      "LIGHT_CATCH"
+    ],
+    "_swarm": {
+      "slot": "L2",
+      "bucket": "L2",
+      "rank": 3,
+      "subType": "Pure Light Sealed Box (Sw)",
+      "naiveLightCoverCount": null,
+      "ablations": "CCW→CW:0, perim:2S",
+      "samePinnedScrapDualRole": false
+    }
+  },
+  {
+    "id": "light-l2-04-orrery",
+    "chapter": 7,
+    "title": "Orrery",
+    "role": "exercise",
+    "mode": "switcheroo",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [
+      [
+        0,
+        0,
+        "H"
+      ],
+      [
+        0,
+        1,
+        "H"
+      ],
+      [
+        0,
+        2,
+        "H"
+      ],
+      [
+        0,
+        3,
+        "H"
+      ],
+      [
+        4,
+        0,
+        "H"
+      ],
+      [
+        4,
+        1,
+        "H"
+      ],
+      [
+        4,
+        2,
+        "H"
+      ],
+      [
+        4,
+        3,
+        "H"
+      ],
+      [
+        0,
+        0,
+        "V"
+      ],
+      [
+        1,
+        0,
+        "V"
+      ],
+      [
+        2,
+        0,
+        "V"
+      ],
+      [
+        3,
+        0,
+        "V"
+      ],
+      [
+        0,
+        4,
+        "V"
+      ],
+      [
+        1,
+        4,
+        "V"
+      ],
+      [
+        2,
+        4,
+        "V"
+      ],
+      [
+        3,
+        4,
+        "V"
+      ]
+    ],
+    "targets": [
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        2,
+        3
+      ]
+    ],
+    "scraps": [
+      {
+        "id": "L3_TR",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          2,
+          2
+        ]
+      },
+      {
+        "id": "L3_BL",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          0,
+          0
+        ]
+      }
+    ],
+    "trayArrows": [
+      {
+        "id": "A1",
+        "dir": "D",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "A2",
+        "dir": "D",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "A3",
+        "dir": "D",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "intent": "L2 Pure Light Sealed Box (Sw) (Pure Light): perimeter ricochet (2 sides), early-freeze statue pivot — unique solution A1@[0,1], A2@[0,3], A3@[1,3].",
+    "expectedTrap": "Dropping light arrows inside shadow freezes them on T0; misaligned starts miss the required clash/statue timing and scatter into near-misses.",
+    "requiredEvents": [
+      "WALL_BOUNCE",
+      "EDGE_WALL_BOUNCE",
+      "PERIMETER_WALL_BOUNCE",
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "LIGHT_CATCH"
+    ],
+    "_swarm": {
+      "slot": "L2",
+      "bucket": "L2",
+      "rank": 4,
+      "subType": "Pure Light Sealed Box (Sw)",
+      "naiveLightCoverCount": null,
+      "ablations": "CCW→CW:0, perim:2S",
+      "samePinnedScrapDualRole": false
+    }
+  },
+  {
+    "id": "light-l3-01-twilight",
+    "chapter": 7,
+    "title": "Twilight",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "D1",
+        "r": 1,
+        "c": 3,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "L1",
+        "r": 2,
+        "c": 3,
+        "dir": "U",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "L3_TR",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "L3_BL",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "L3 Mixed Seam Parallel (1D+1L) (Mixed Polarity): parallel seam clash across the light/dark boundary, mandatory scrap overlap — unique solution L3_TR@[1,1], L3_BL@[0,2].",
+    "expectedTrap": "Spreading scraps without overlapping blocks bright lanes or starves the seam/statue choreography, producing near-miss settles or off-board escapes.",
+    "requiredEvents": [
+      "CLASH_HEAD_ON",
+      "CLASH_PARALLEL",
+      "SEAM_CLASH",
+      "LIGHT_CATCH",
+      "OVERLAP_REQUIRED"
+    ],
+    "_swarm": {
+      "slot": "L3",
+      "bucket": "L3",
+      "rank": 1,
+      "subType": "Mixed Seam Parallel (1D+1L)",
+      "naiveLightCoverCount": 4,
+      "ablations": "CCW→CW:0",
+      "samePinnedScrapDualRole": true
+    }
+  },
+  {
+    "id": "light-l3-02-duskline",
+    "chapter": 7,
+    "title": "Duskline",
+    "role": "exam",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [
+      [
+        1,
+        4
+      ]
+    ],
+    "targets": [
+      [
+        3,
+        3
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "D1",
+        "r": 2,
+        "c": 3,
+        "dir": "U",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "D2",
+        "r": 1,
+        "c": 3,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "L1",
+        "r": 2,
+        "c": 1,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "H3",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "L3_BR",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "L3 Mixed 3-Arrow Statue (2D+1L) (Mixed Polarity): shared-shadow statue interaction, early-freeze statue pivot, mandatory scrap overlap — unique solution H3@[1,1], L3_BR@[1,2].",
+    "expectedTrap": "Spreading scraps without overlapping blocks bright lanes or starves the seam/statue choreography, producing near-miss settles or off-board escapes.",
+    "requiredEvents": [
+      "WALL_BOUNCE",
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "SHARED_SHADOW_STATUE",
+      "LIGHT_CATCH",
+      "OVERLAP_REQUIRED"
+    ],
+    "_swarm": {
+      "slot": "L3",
+      "bucket": "L3",
+      "rank": 2,
+      "subType": "Mixed 3-Arrow Statue (2D+1L)",
+      "naiveLightCoverCount": 9,
+      "ablations": "CCW→CW:0",
+      "samePinnedScrapDualRole": true
+    }
+  },
+  {
+    "id": "light-l3-03-terminator",
+    "chapter": 7,
+    "title": "Terminator",
+    "role": "exam",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        1,
+        3
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "D1",
+        "r": 1,
+        "c": 2,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "D2",
+        "r": 1,
+        "c": 1,
+        "dir": "D",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "L1",
+        "r": 2,
+        "c": 1,
+        "dir": "U",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "L4_BL",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "H3",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      }
+    ],
+    "intent": "L3 Mixed Seam Parallel (2D+1L) (Mixed Polarity): parallel seam clash across the light/dark boundary, early-freeze statue pivot, mandatory scrap overlap — unique solution L4_BL@[1,2], H3@[1,0].",
+    "expectedTrap": "Spreading scraps without overlapping blocks bright lanes or starves the seam/statue choreography, producing near-miss settles or off-board escapes.",
+    "requiredEvents": [
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "CLASH_HEAD_ON",
+      "CLASH_PARALLEL",
+      "SEAM_CLASH",
+      "LIGHT_CATCH",
+      "OVERLAP_REQUIRED"
+    ],
+    "_swarm": {
+      "slot": "L3",
+      "bucket": "L3",
+      "rank": 3,
+      "subType": "Mixed Seam Parallel (2D+1L)",
+      "naiveLightCoverCount": 1,
+      "ablations": "CCW→CW:0",
+      "samePinnedScrapDualRole": true
+    }
+  },
+  {
+    "id": "light-l3-04-halfshade",
+    "chapter": 7,
+    "title": "Halfshade",
+    "role": "exam",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        3,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        4,
+        1
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "D1",
+        "r": 2,
+        "c": 0,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "D2",
+        "r": 2,
+        "c": 1,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "L1",
+        "r": 4,
+        "c": 2,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "L4_TR",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "V3",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      }
+    ],
+    "intent": "L3 Mixed 3-Arrow Statue (2D+1L) (Mixed Polarity): shared-shadow statue interaction, early-freeze statue pivot, mandatory scrap overlap — unique solution L4_TR@[2,0], V3@[1,1].",
+    "expectedTrap": "Spreading scraps without overlapping blocks bright lanes or starves the seam/statue choreography, producing near-miss settles or off-board escapes.",
+    "requiredEvents": [
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "SHARED_SHADOW_STATUE",
+      "LIGHT_CATCH",
+      "OVERLAP_REQUIRED"
+    ],
+    "_swarm": {
+      "slot": "L3",
+      "bucket": "L3",
+      "rank": 4,
+      "subType": "Mixed 3-Arrow Statue (2D+1L)",
+      "naiveLightCoverCount": 11,
+      "ablations": "clean",
+      "samePinnedScrapDualRole": true
+    }
+  },
+  {
+    "id": "light-l3-05-equinox",
+    "chapter": 7,
+    "title": "Equinox",
+    "role": "exam",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        1,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        1,
+        3
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "D1",
+        "r": 1,
+        "c": 2,
+        "dir": "U",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "D2",
+        "r": 1,
+        "c": 4,
+        "dir": "L",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "L1",
+        "r": 0,
+        "c": 3,
+        "dir": "L",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "S2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "H3",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      }
+    ],
+    "intent": "L3 Mixed Seam Clash (2D+1L) (Mixed Polarity): seam clash across the light/dark boundary, early-freeze statue pivot, convergence clash, mandatory scrap overlap — unique solution S2@[1,2], H3@[1,2].",
+    "expectedTrap": "Spreading scraps without overlapping blocks bright lanes or starves the seam/statue choreography, producing near-miss settles or off-board escapes.",
+    "requiredEvents": [
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "CLASH_CONVERGE",
+      "SEAM_CLASH",
+      "LIGHT_CATCH",
+      "OVERLAP_REQUIRED"
+    ],
+    "_swarm": {
+      "slot": "L3",
+      "bucket": "L3",
+      "rank": 5,
+      "subType": "Mixed Seam Clash (2D+1L)",
+      "naiveLightCoverCount": 6,
+      "ablations": "CCW→CW:0",
+      "samePinnedScrapDualRole": true
+    }
+  },
+  {
+    "id": "light-l4-01-sunbeam",
+    "chapter": 7,
+    "title": "Sunbeam",
+    "role": "exam",
+    "mode": "switcheroo",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        3,
+        0
+      ],
+      [
+        3,
+        3
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "scraps": [
+      {
+        "id": "L4_BL",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          1,
+          1
+        ]
+      }
+    ],
+    "trayArrows": [
+      {
+        "id": "D1",
+        "dir": "R",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "D2",
+        "dir": "R",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "L1",
+        "dir": "D",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "intent": "L4 Mixed Switcheroo (2D+1L, Dual-Role) (Mixed Polarity): parallel seam clash across the light/dark boundary, early-freeze statue pivot — unique solution D1@[3,1], D2@[3,2], L1@[0,2].",
+    "expectedTrap": "Dropping light arrows inside shadow freezes them on T0; misaligned starts miss the required clash/statue timing and scatter into near-misses.",
+    "requiredEvents": [
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "CLASH_HEAD_ON",
+      "CLASH_PARALLEL",
+      "SEAM_CLASH",
+      "LIGHT_CATCH"
+    ],
+    "_swarm": {
+      "slot": "L4",
+      "bucket": "L4",
+      "rank": 1,
+      "subType": "Mixed Switcheroo (2D+1L, Dual-Role)",
+      "naiveLightCoverCount": null,
+      "ablations": "CCW→CW:0",
+      "samePinnedScrapDualRole": true
+    }
+  },
+  {
+    "id": "light-l4-02-backlight",
+    "chapter": 7,
+    "title": "Backlight",
+    "role": "exam",
+    "mode": "switcheroo",
+    "rows": 4,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "scraps": [
+      {
+        "id": "P3",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        "pinnedAt": [
+          1,
+          0
+        ]
+      }
+    ],
+    "trayArrows": [
+      {
+        "id": "D1",
+        "dir": "L",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "D2",
+        "dir": "L",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "L1",
+        "dir": "D",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "intent": "L4 Mixed Switcheroo (2D+1L, Dual-Role) (Mixed Polarity): shared-shadow statue interaction, early-freeze statue pivot — unique solution D1@[1,2], D2@[2,2], L1@[0,0].",
+    "expectedTrap": "Dropping light arrows inside shadow freezes them on T0; misaligned starts miss the required clash/statue timing and scatter into near-misses.",
+    "requiredEvents": [
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "SHARED_SHADOW_STATUE",
+      "LIGHT_CATCH"
+    ],
+    "_swarm": {
+      "slot": "L4",
+      "bucket": "L4",
+      "rank": 2,
+      "subType": "Mixed Switcheroo (2D+1L, Dual-Role)",
+      "naiveLightCoverCount": null,
+      "ablations": "CCW→CW:0, P3→S3:0",
+      "samePinnedScrapDualRole": true
+    }
+  },
+  {
+    "id": "light-l4-03-counterlit",
+    "chapter": 7,
+    "title": "Counterlit",
+    "role": "exam",
+    "mode": "switcheroo",
+    "rows": 4,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        2,
+        2
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        3,
+        4
+      ]
+    ],
+    "scraps": [
+      {
+        "id": "S2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          1,
+          0
+        ]
+      },
+      {
+        "id": "V3",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ],
+        "pinnedAt": [
+          1,
+          4
+        ]
+      }
+    ],
+    "trayArrows": [
+      {
+        "id": "D1",
+        "dir": "R",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "L1",
+        "dir": "R",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "L2",
+        "dir": "L",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "intent": "L4 Mixed Switcheroo (1D+2L, Dual-Role) (Mixed Polarity): shared-shadow statue interaction, early-freeze statue pivot, convergence clash — unique solution D1@[2,1], L1@[3,0], L2@[3,2].",
+    "expectedTrap": "Dropping light arrows inside shadow freezes them on T0; misaligned starts miss the required clash/statue timing and scatter into near-misses.",
+    "requiredEvents": [
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "CLASH_CONVERGE",
+      "SHARED_SHADOW_STATUE",
+      "LIGHT_CATCH"
+    ],
+    "_swarm": {
+      "slot": "L4",
+      "bucket": "L4",
+      "rank": 3,
+      "subType": "Mixed Switcheroo (1D+2L, Dual-Role)",
+      "naiveLightCoverCount": null,
+      "ablations": "CCW→CW:0",
+      "samePinnedScrapDualRole": true
+    }
+  },
+  {
+    "id": "light-l4-04-rimlight",
+    "chapter": 7,
+    "title": "Rimlight",
+    "role": "exercise",
+    "mode": "switcheroo",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        2,
+        2
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "scraps": [
+      {
+        "id": "T4_D",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          0,
+          1
+        ]
+      }
+    ],
+    "trayArrows": [
+      {
+        "id": "D1",
+        "dir": "L",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "L1",
+        "dir": "U",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "intent": "L4 Mixed Switcheroo (1D+1L, Dual-Role) (Mixed Polarity): shared-shadow statue interaction, early-freeze statue pivot — unique solution D1@[0,3], L1@[1,1].",
+    "expectedTrap": "Dropping light arrows inside shadow freezes them on T0; misaligned starts miss the required clash/statue timing and scatter into near-misses.",
+    "requiredEvents": [
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "SHARED_SHADOW_STATUE",
+      "LIGHT_CATCH"
+    ],
+    "_swarm": {
+      "slot": "L4",
+      "bucket": "L4",
+      "rank": 4,
+      "subType": "Mixed Switcheroo (1D+1L, Dual-Role)",
+      "naiveLightCoverCount": null,
+      "ablations": "CCW→CW:0",
+      "samePinnedScrapDualRole": true
+    }
+  },
+  {
+    "id": "light-l4-05-crosscut",
+    "chapter": 7,
+    "title": "Crosscut",
+    "role": "exam",
+    "mode": "switcheroo",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        3,
+        2
+      ]
+    ],
+    "scraps": [
+      {
+        "id": "L4_BL",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          1,
+          1
+        ]
+      },
+      {
+        "id": "H2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          1,
+          2
+        ]
+      }
+    ],
+    "trayArrows": [
+      {
+        "id": "D1",
+        "dir": "R",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "D2",
+        "dir": "D",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "L1",
+        "dir": "U",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "intent": "L4 Mixed Switcheroo (2D+1L, Dual-Role) (Mixed Polarity): seam clash across the light/dark boundary, early-freeze statue pivot, convergence clash — unique solution D1@[1,1], D2@[1,3], L1@[3,3].",
+    "expectedTrap": "Dropping light arrows inside shadow freezes them on T0; misaligned starts miss the required clash/statue timing and scatter into near-misses.",
+    "requiredEvents": [
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "CLASH_CONVERGE",
+      "SEAM_CLASH",
+      "LIGHT_CATCH"
+    ],
+    "_swarm": {
+      "slot": "L4",
+      "bucket": "L4",
+      "rank": 5,
+      "subType": "Mixed Switcheroo (2D+1L, Dual-Role)",
+      "naiveLightCoverCount": null,
+      "ablations": "CCW→CW:0",
+      "samePinnedScrapDualRole": true
+    }
+  },
+  {
+    "id": "light-l5-01-afterglow",
+    "chapter": 7,
+    "title": "Afterglow",
+    "role": "exam",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 5,
+    "blinks": 2,
+    "walls": [],
+    "targets": [
+      [
+        1,
+        0
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "D1",
+        "r": 1,
+        "c": 1,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "D2",
+        "r": 2,
+        "c": 4,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "L1",
+        "r": 1,
+        "c": 4,
+        "dir": "L",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "T4_D",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "L5 Mixed 2B (1sc, 2D+1L) (Mixed Polarity): shared-shadow statue interaction, 2-blink sequencing — unique solution B1(T4_D@[2,2]) -> B2(T4_D@[1,1]).",
+    "expectedTrap": "Attempting to settle targets in 1 Blink fails; Blink 1 must stage an intermediate statue/position without overshooting or locking Blink 2.",
+    "requiredEvents": [
+      "STATUE_BOUNCE",
+      "SHARED_SHADOW_STATUE",
+      "LIGHT_CATCH",
+      "MULTI_BLINK_REQUIRED"
+    ],
+    "_swarm": {
+      "slot": "L5",
+      "bucket": "L5",
+      "rank": 1,
+      "subType": "Mixed 2B (1sc, 2D+1L)",
+      "naiveLightCoverCount": null,
+      "ablations": "CCW→CW:0, 1B:0,uB1:6",
+      "samePinnedScrapDualRole": true
+    }
+  },
+  {
+    "id": "light-l5-02-flashback",
+    "chapter": 7,
+    "title": "Flashback",
+    "role": "exam",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 2,
+    "walls": [
+      [
+        1,
+        3
+      ]
+    ],
+    "targets": [
+      [
+        2,
+        1
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "D1",
+        "r": 2,
+        "c": 0,
+        "dir": "U",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "L1",
+        "r": 1,
+        "c": 0,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "V2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
+    ],
+    "intent": "L5 Mixed 2B (1sc, 1D+1L) (Mixed Polarity): shared-shadow statue interaction, 2-blink sequencing — unique solution B1(V2@[1,0]) -> B2(V2@[2,2]).",
+    "expectedTrap": "Attempting to settle targets in 1 Blink fails; Blink 1 must stage an intermediate statue/position without overshooting or locking Blink 2.",
+    "requiredEvents": [
+      "WALL_BOUNCE",
+      "STATUE_BOUNCE",
+      "SHARED_SHADOW_STATUE",
+      "LIGHT_CATCH",
+      "MULTI_BLINK_REQUIRED"
+    ],
+    "_swarm": {
+      "slot": "L5",
+      "bucket": "L5",
+      "rank": 2,
+      "subType": "Mixed 2B (1sc, 1D+1L)",
+      "naiveLightCoverCount": null,
+      "ablations": "1B:0,uB1:4",
+      "samePinnedScrapDualRole": true
+    }
+  },
+  {
+    "id": "light-l5-03-overexpose",
+    "chapter": 7,
+    "title": "Overexpose",
+    "role": "exam",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 2,
+    "walls": [],
+    "targets": [
+      [
+        3,
+        2
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "D1",
+        "r": 2,
+        "c": 0,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "L1",
+        "r": 2,
+        "c": 3,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "L2",
+        "r": 0,
+        "c": 0,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "H4",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ]
+        ]
+      },
+      {
+        "id": "V4",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ]
+        ]
+      }
+    ],
+    "intent": "L5 Mixed 2B (2sc, 1D+2L) (Mixed Polarity): shared-shadow statue interaction, mandatory scrap overlap, 2-blink sequencing — unique solution B1(H4@[2,0], V4@[0,0]) -> B2(H4@[1,0], V4@[0,1]).",
+    "expectedTrap": "Attempting to settle targets in 1 Blink fails; Blink 1 must stage an intermediate statue/position without overshooting or locking Blink 2.",
+    "requiredEvents": [
+      "STATUE_BOUNCE",
+      "SHARED_SHADOW_STATUE",
+      "LIGHT_CATCH",
+      "OVERLAP_REQUIRED",
+      "MULTI_BLINK_REQUIRED"
+    ],
+    "_swarm": {
+      "slot": "L5",
+      "bucket": "L5",
+      "rank": 3,
+      "subType": "Mixed 2B (2sc, 1D+2L)",
+      "naiveLightCoverCount": null,
+      "ablations": "1B:0,uB1:9",
+      "samePinnedScrapDualRole": true
+    }
+  },
+  {
+    "id": "light-l5-04-relight",
+    "chapter": 7,
+    "title": "Relight",
+    "role": "exam",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 2,
+    "walls": [],
+    "targets": [
+      [
+        0,
+        2
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "D1",
+        "r": 2,
+        "c": 2,
+        "dir": "U",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "L1",
+        "r": 3,
+        "c": 3,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "D2",
+        "r": 0,
+        "c": 3,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "dark"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "V4",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ]
+        ]
+      },
+      {
+        "id": "T4_R",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "L5 Mixed 2B (2sc, 2D+1L) (Mixed Polarity): shared-shadow statue interaction, mandatory scrap overlap, 2-blink sequencing — unique solution B1(V4@[0,3], T4_R@[1,2]) -> B2(V4@[0,0], T4_R@[0,0]).",
+    "expectedTrap": "Attempting to settle targets in 1 Blink fails; Blink 1 must stage an intermediate statue/position without overshooting or locking Blink 2.",
+    "requiredEvents": [
+      "STATUE_BOUNCE",
+      "SHARED_SHADOW_STATUE",
+      "LIGHT_CATCH",
+      "OVERLAP_REQUIRED",
+      "MULTI_BLINK_REQUIRED"
+    ],
+    "_swarm": {
+      "slot": "L5",
+      "bucket": "L5",
+      "rank": 4,
+      "subType": "Mixed 2B (2sc, 2D+1L)",
+      "naiveLightCoverCount": null,
+      "ablations": "1B:0,uB1:6",
+      "samePinnedScrapDualRole": true
+    }
+  },
+  {
+    "id": "light-l5-05-strobe",
+    "chapter": 7,
+    "title": "Strobe",
+    "role": "exam",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 5,
+    "blinks": 2,
+    "walls": [
+      [
+        0,
+        3
+      ]
+    ],
+    "targets": [
+      [
+        3,
+        3
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "D1",
+        "r": 2,
+        "c": 3,
+        "dir": "U",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "L1",
+        "r": 3,
+        "c": 2,
+        "dir": "U",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "Z4_H",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      }
+    ],
+    "intent": "L5 Mixed 2B (1sc, 1D+1L) (Mixed Polarity): shared-shadow statue interaction, early-freeze statue pivot, 2-blink sequencing — unique solution B1(Z4_H@[1,2]) -> B2(Z4_H@[0,2]).",
+    "expectedTrap": "Attempting to settle targets in 1 Blink fails; Blink 1 must stage an intermediate statue/position without overshooting or locking Blink 2.",
+    "requiredEvents": [
+      "WALL_BOUNCE",
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "SHARED_SHADOW_STATUE",
+      "LIGHT_CATCH",
+      "MULTI_BLINK_REQUIRED"
+    ],
+    "_swarm": {
+      "slot": "L5",
+      "bucket": "L5",
+      "rank": 5,
+      "subType": "Mixed 2B (1sc, 1D+1L)",
+      "naiveLightCoverCount": null,
+      "ablations": "CCW→CW:0, 1B:0,uB1:5",
+      "samePinnedScrapDualRole": true
+    }
+  },
+  {
+    "id": "light-l6-01-antumbra",
+    "chapter": 7,
+    "title": "Antumbra",
+    "role": "exam",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [
+      [
+        3,
+        0
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "targets": [
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "D1",
+        "r": 2,
+        "c": 0,
+        "dir": "D",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "L1",
+        "r": 2,
+        "c": 3,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "S2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "H2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "L6 Polarity Symmetry (LR) (Mixed Polarity): parallel seam clash across the light/dark boundary — unique solution S2@[1,0], H2@[0,2].",
+    "expectedTrap": "Naive target-covering placements break the seam clash alignment or catch light arrows one cell early.",
+    "requiredEvents": [
+      "WALL_BOUNCE",
+      "CLASH_HEAD_ON",
+      "CLASH_PARALLEL",
+      "SEAM_CLASH",
+      "LIGHT_CATCH"
+    ],
+    "_swarm": {
+      "slot": "L6",
+      "bucket": "L6",
+      "rank": 1,
+      "subType": "Polarity Symmetry (LR)",
+      "naiveLightCoverCount": 3,
+      "ablations": "sym:LR, allD:0,allL:0, CCW→CW:0",
+      "samePinnedScrapDualRole": false
+    }
+  },
+  {
+    "id": "light-l6-02-polarize",
+    "chapter": 7,
+    "title": "Polarize",
+    "role": "exam",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        2,
+        4
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "D1",
+        "r": 0,
+        "c": 3,
+        "dir": "D",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "L1",
+        "r": 4,
+        "c": 3,
+        "dir": "U",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "D2",
+        "r": 2,
+        "c": 3,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "dark"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "Plus",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "S2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "L6 Polarity Symmetry (TB) (Mixed Polarity): shared-shadow statue interaction, early-freeze statue pivot, mandatory scrap overlap — unique solution Plus@[0,2], S2@[2,2].",
+    "expectedTrap": "Spreading scraps without overlapping blocks bright lanes or starves the seam/statue choreography, producing near-miss settles or off-board escapes.",
+    "requiredEvents": [
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "SHARED_SHADOW_STATUE",
+      "LIGHT_CATCH",
+      "OVERLAP_REQUIRED"
+    ],
+    "_swarm": {
+      "slot": "L6",
+      "bucket": "L6",
+      "rank": 2,
+      "subType": "Polarity Symmetry (TB)",
+      "naiveLightCoverCount": 8,
+      "ablations": "sym:TB, allD:0,allL:0, CCW→CW:0",
+      "samePinnedScrapDualRole": true
+    }
+  },
+  {
+    "id": "light-l6-03-splitbeam",
+    "chapter": 7,
+    "title": "Splitbeam",
+    "role": "exam",
+    "mode": "standard",
+    "rows": 2,
+    "cols": 6,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [
+      [
+        1,
+        4,
+        "H"
+      ],
+      [
+        0,
+        2,
+        "V"
+      ]
+    ],
+    "targets": [
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "D1",
+        "r": 0,
+        "c": 4,
+        "dir": "L",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "L1",
+        "r": 1,
+        "c": 4,
+        "dir": "U",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "H3",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "L3_BR",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "L6 Mixed Edge Ribbon (2x6) (Mixed Polarity): 2 load-bearing internal edge walls, shared-shadow statue interaction, early-freeze statue pivot, mandatory scrap overlap — unique solution H3@[0,2], L3_BR@[0,1].",
+    "expectedTrap": "Spreading scraps without overlapping blocks bright lanes or starves the seam/statue choreography, producing near-miss settles or off-board escapes.",
+    "requiredEvents": [
+      "WALL_BOUNCE",
+      "EDGE_WALL_BOUNCE",
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "SHARED_SHADOW_STATUE",
+      "LIGHT_CATCH",
+      "OVERLAP_REQUIRED"
+    ],
+    "_swarm": {
+      "slot": "L6",
+      "bucket": "L6",
+      "rank": 3,
+      "subType": "Mixed Edge Ribbon (2x6)",
+      "naiveLightCoverCount": 2,
+      "ablations": "CCW→CW:0, intEdge:2LB",
+      "samePinnedScrapDualRole": true
+    }
+  },
+  {
+    "id": "light-l6-04-caustic",
+    "chapter": 7,
+    "title": "Caustic",
+    "role": "exam",
+    "mode": "standard",
+    "rows": 3,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [
+      [
+        0,
+        4,
+        "V"
+      ]
+    ],
+    "targets": [
+      [
+        1,
+        3
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "D1",
+        "r": 1,
+        "c": 2,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "L1",
+        "r": 0,
+        "c": 3,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "V3",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      },
+      {
+        "id": "L3_TL",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
+    ],
+    "intent": "L6 Mixed Edge Ribbon (3x5) (Mixed Polarity): 1 load-bearing internal edge wall, shared-shadow statue interaction, early-freeze statue pivot, mandatory scrap overlap — unique solution V3@[0,1], L3_TL@[1,1].",
+    "expectedTrap": "Spreading scraps without overlapping blocks bright lanes or starves the seam/statue choreography, producing near-miss settles or off-board escapes.",
+    "requiredEvents": [
+      "WALL_BOUNCE",
+      "EDGE_WALL_BOUNCE",
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "SHARED_SHADOW_STATUE",
+      "LIGHT_CATCH",
+      "OVERLAP_REQUIRED"
+    ],
+    "_swarm": {
+      "slot": "L6",
+      "bucket": "L6",
+      "rank": 4,
+      "subType": "Mixed Edge Ribbon (3x5)",
+      "naiveLightCoverCount": 3,
+      "ablations": "intEdge:1LB",
+      "samePinnedScrapDualRole": false
+    }
+  },
+  {
+    "id": "light-l6-05-collimator",
+    "chapter": 7,
+    "title": "Collimator",
+    "role": "exam",
+    "mode": "standard",
+    "rows": 2,
+    "cols": 6,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [
+      [
+        1,
+        1,
+        "V"
+      ]
+    ],
+    "targets": [
+      [
+        1,
+        3
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "D1",
+        "r": 1,
+        "c": 1,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "L1",
+        "r": 0,
+        "c": 0,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "L3_TL",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      {
+        "id": "H2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "L6 Mixed Edge Ribbon (2x6) (Mixed Polarity): 1 load-bearing internal edge wall, shared-shadow statue interaction, early-freeze statue pivot, mandatory scrap overlap — unique solution L3_TL@[0,1], H2@[1,1].",
+    "expectedTrap": "Spreading scraps without overlapping blocks bright lanes or starves the seam/statue choreography, producing near-miss settles or off-board escapes.",
+    "requiredEvents": [
+      "WALL_BOUNCE",
+      "EDGE_WALL_BOUNCE",
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "SHARED_SHADOW_STATUE",
+      "LIGHT_CATCH",
+      "OVERLAP_REQUIRED"
+    ],
+    "_swarm": {
+      "slot": "L6",
+      "bucket": "L6",
+      "rank": 5,
+      "subType": "Mixed Edge Ribbon (2x6)",
+      "naiveLightCoverCount": 7,
+      "ablations": "intEdge:1LB",
+      "samePinnedScrapDualRole": true
+    }
+  }
+]
