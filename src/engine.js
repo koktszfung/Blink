@@ -47,6 +47,8 @@ export const RUNTIME_EVENTS = Object.freeze([
   'SHARED_SHADOW_STATUE',
   'SEAM_CLASH',
   'LIGHT_CATCH',
+  'COLOR_WALL_BOUNCE',
+  'COLOR_WALL_PASS',
 ]);
 
 // Integer encodings for flat typed-array hot paths
@@ -86,6 +88,12 @@ export const EDGE_R = 2;
 export const EDGE_D = 4;
 export const EDGE_L = 8;
 
+// 2-bit edge-wall color codes packed into edgeColorMask (bits [2*dir .. 2*dir+1])
+export const EDGE_COLOR_NONE = 0;
+export const EDGE_COLOR_BLACK = 1;
+export const EDGE_COLOR_RED = 2;
+export const EDGE_COLOR_BLUE = 3;
+
 // Runtime event bitmasks (parallel to RUNTIME_EVENTS)
 export const EV_WALL_BOUNCE = 1 << 0;
 export const EV_EDGE_WALL_BOUNCE = 1 << 1;
@@ -101,6 +109,8 @@ export const EV_SINGLE_GEL_BRAKE_BLACK = 1 << 10;
 export const EV_SHARED_SHADOW_STATUE = 1 << 11;
 export const EV_SEAM_CLASH = 1 << 12;
 export const EV_LIGHT_CATCH = 1 << 13;
+export const EV_COLOR_WALL_BOUNCE = 1 << 14;
+export const EV_COLOR_WALL_PASS = 1 << 15;
 
 // Lookup table indexed by (colorIdx << 3) | (coverMask & 7) -> 1 if hidden/awake, 0 if visible/frozen
 export const HIDDEN_TABLE = new Uint8Array([
@@ -154,6 +164,7 @@ let _aMoved = new Uint8Array(_capArrows);
 let _awake = new Uint8Array(_capArrows);
 let _action = new Uint8Array(_capArrows);
 let _edgeBlocked = new Uint8Array(_capArrows);
+let _edgePass = new Uint8Array(_capArrows);
 let _nextR = new Int16Array(_capArrows);
 let _nextC = new Int16Array(_capArrows);
 let _nextCell = new Int16Array(_capArrows);
@@ -197,6 +208,7 @@ function ensureArrowScratch(n) {
   _awake = new Uint8Array(cap);
   _action = new Uint8Array(cap);
   _edgeBlocked = new Uint8Array(cap);
+  _edgePass = new Uint8Array(cap);
   _nextR = new Int16Array(cap);
   _nextC = new Int16Array(cap);
   _nextCell = new Int16Array(cap);
@@ -214,12 +226,32 @@ export function edgeWallKey(r, c, orient) {
 }
 
 /**
- * Validate whether an edge wall tuple [r, c, orient] is in bounds for a rows x cols grid.
+ * Return normalized color of an edge wall tuple: "black" | "red" | "blue".
+ */
+export function edgeWallColor(edge) {
+  if (Array.isArray(edge) && edge.length >= 4) {
+    if (edge[3] === 'red' || edge[3] === 'blue') return edge[3];
+  }
+  return 'black';
+}
+
+/**
+ * Returns true iff the edge wall tuple is a colored permeable thin wall ("red" or "blue").
+ */
+export function isColoredEdgeWall(edge) {
+  return Array.isArray(edge) && (edge[3] === 'red' || edge[3] === 'blue');
+}
+
+/**
+ * Validate whether an edge wall tuple [r, c, orient] or [r, c, orient, color] is valid for a rows x cols grid.
  */
 export function isValidEdgeWall(rows, cols, edge) {
-  if (!Array.isArray(edge) || edge.length !== 3) return false;
+  if (!Array.isArray(edge) || (edge.length !== 3 && edge.length !== 4)) return false;
   const [r, c, orient] = edge;
   if (!Number.isInteger(r) || !Number.isInteger(c)) return false;
+  if (edge.length === 4 && edge[3] !== 'black' && edge[3] !== 'red' && edge[3] !== 'blue') {
+    return false;
+  }
   if (orient === 'H') return r >= 0 && r <= rows && c >= 0 && c < cols;
   if (orient === 'V') return r >= 0 && r < rows && c >= 0 && c <= cols;
   return false;
@@ -246,6 +278,24 @@ export function edgeWallForStep(r, c, dir) {
 }
 
 /**
+ * Build a fast-lookup Map of valid edge wall keys -> "black" | "red" | "blue" from level.edgeWalls.
+ */
+export function buildEdgeWallMap(level) {
+  const map = new Map();
+  const edgeWalls = level?.edgeWalls;
+  if (!Array.isArray(edgeWalls) || edgeWalls.length === 0) return map;
+  const rows = level.rows;
+  const cols = level.cols;
+  for (let i = 0; i < edgeWalls.length; i++) {
+    const ew = edgeWalls[i];
+    if (isValidEdgeWall(rows, cols, ew)) {
+      map.set(edgeWallKey(ew[0], ew[1], ew[2]), edgeWallColor(ew));
+    }
+  }
+  return map;
+}
+
+/**
  * Build a fast-lookup Set of valid edge wall keys from level.edgeWalls.
  */
 export function buildEdgeWallSet(level) {
@@ -265,14 +315,25 @@ export function buildEdgeWallSet(level) {
 
 /**
  * Check whether an arrow at [r, c] attempting direction `dir` is blocked by an edge wall.
+ * Accepts either a Map (from buildEdgeWallMap) or a Set (from buildEdgeWallSet).
+ * When `edgeMapOrSet` is a Map and `arrowColor` is given, matching colored walls do NOT block.
  */
-export function hasEdgeWall(edgeSet, r, c, dir) {
-  if (!edgeSet || edgeSet.size === 0) return false;
-  if (dir === 'U') return edgeSet.has(edgeWallKey(r, c, 'H'));
-  if (dir === 'D') return edgeSet.has(edgeWallKey(r + 1, c, 'H'));
-  if (dir === 'L') return edgeSet.has(edgeWallKey(r, c, 'V'));
-  if (dir === 'R') return edgeSet.has(edgeWallKey(r, c + 1, 'V'));
-  return false;
+export function hasEdgeWall(edgeMapOrSet, r, c, dir, arrowColor = null) {
+  if (!edgeMapOrSet || edgeMapOrSet.size === 0) return false;
+  let key = null;
+  if (dir === 'U') key = edgeWallKey(r, c, 'H');
+  else if (dir === 'D') key = edgeWallKey(r + 1, c, 'H');
+  else if (dir === 'L') key = edgeWallKey(r, c, 'V');
+  else if (dir === 'R') key = edgeWallKey(r, c + 1, 'V');
+  else return false;
+
+  if (edgeMapOrSet instanceof Map) {
+    const edgeColor = edgeMapOrSet.get(key);
+    if (!edgeColor) return false;
+    if (!arrowColor) return true;
+    return edgeColor === 'black' || edgeColor !== arrowColor;
+  }
+  return edgeMapOrSet.has(key);
 }
 
 /**
@@ -288,20 +349,21 @@ export function getPerimeterEdgeWalls(rows, cols) {
 }
 
 /**
- * Returns true iff all 2 * rows + 2 * cols outer perimeter edges are present in level.edgeWalls.
+ * Returns true iff all 2 * rows + 2 * cols outer perimeter edges are present in level.edgeWalls
+ * and are solid "black" (opaque to all arrow colors).
  */
 export function isPerimeterSealed(level) {
   if (!level || !Number.isInteger(level.rows) || !Number.isInteger(level.cols)) return false;
   if (level.rows <= 0 || level.cols <= 0) return false;
-  const edgeSet = buildEdgeWallSet(level);
-  if (edgeSet.size < 2 * level.rows + 2 * level.cols) return false;
+  const edgeMap = buildEdgeWallMap(level);
+  if (edgeMap.size < 2 * level.rows + 2 * level.cols) return false;
   for (let c = 0; c < level.cols; c++) {
-    if (!edgeSet.has(edgeWallKey(0, c, 'H'))) return false;
-    if (!edgeSet.has(edgeWallKey(level.rows, c, 'H'))) return false;
+    if (edgeMap.get(edgeWallKey(0, c, 'H')) !== 'black') return false;
+    if (edgeMap.get(edgeWallKey(level.rows, c, 'H')) !== 'black') return false;
   }
   for (let r = 0; r < level.rows; r++) {
-    if (!edgeSet.has(edgeWallKey(r, 0, 'V'))) return false;
-    if (!edgeSet.has(edgeWallKey(r, level.cols, 'V'))) return false;
+    if (edgeMap.get(edgeWallKey(r, 0, 'V')) !== 'black') return false;
+    if (edgeMap.get(edgeWallKey(r, level.cols, 'V')) !== 'black') return false;
   }
   return true;
 }
@@ -404,7 +466,9 @@ export function compileLevel(level) {
   }
 
   const edgeMask = new Uint8Array(size);
+  const edgeColorMask = new Uint8Array(size);
   let hasAnyEdgeWalls = false;
+  let hasColoredEdgeWalls = false;
   const edgeWalls = level.edgeWalls;
   if (Array.isArray(edgeWalls) && edgeWalls.length > 0) {
     for (let i = 0; i < edgeWalls.length; i++) {
@@ -413,12 +477,35 @@ export function compileLevel(level) {
       hasAnyEdgeWalls = true;
       const er = ew[0];
       const ec = ew[1];
+      const ecCode =
+        ew[3] === 'red'
+          ? EDGE_COLOR_RED
+          : ew[3] === 'blue'
+            ? EDGE_COLOR_BLUE
+            : EDGE_COLOR_BLACK;
+      if (ecCode >= EDGE_COLOR_RED) hasColoredEdgeWalls = true;
       if (ew[2] === 'H') {
-        if (er < rows) edgeMask[er * cols + ec] |= EDGE_U;
-        if (er > 0) edgeMask[(er - 1) * cols + ec] |= EDGE_D;
+        if (er < rows) {
+          const idx = er * cols + ec;
+          edgeMask[idx] |= EDGE_U;
+          edgeColorMask[idx] = (edgeColorMask[idx] & ~3) | ecCode;
+        }
+        if (er > 0) {
+          const idx = (er - 1) * cols + ec;
+          edgeMask[idx] |= EDGE_D;
+          edgeColorMask[idx] = (edgeColorMask[idx] & ~(3 << 4)) | (ecCode << 4);
+        }
       } else {
-        if (ec < cols) edgeMask[er * cols + ec] |= EDGE_L;
-        if (ec > 0) edgeMask[er * cols + (ec - 1)] |= EDGE_R;
+        if (ec < cols) {
+          const idx = er * cols + ec;
+          edgeMask[idx] |= EDGE_L;
+          edgeColorMask[idx] = (edgeColorMask[idx] & ~(3 << 6)) | (ecCode << 6);
+        }
+        if (ec > 0) {
+          const idx = er * cols + (ec - 1);
+          edgeMask[idx] |= EDGE_R;
+          edgeColorMask[idx] = (edgeColorMask[idx] & ~(3 << 2)) | (ecCode << 2);
+        }
       }
     }
   }
@@ -478,7 +565,9 @@ export function compileLevel(level) {
     size,
     wallGrid,
     edgeMask,
+    edgeColorMask,
     hasAnyEdgeWalls,
+    hasColoredEdgeWalls,
     targetCells,
     targetMask,
     numTargets: targets.length,
@@ -698,7 +787,7 @@ export function simulateBlink(level, initialArrows, scrapPlacements = null, opti
   const cols = comp.cols;
   const size = comp.size;
   const wallGrid = comp.wallGrid;
-  const edgeMask = comp.edgeMask;
+  const edgeColorMask = comp.edgeColorMask;
   const hasAnyEdgeWalls = comp.hasAnyEdgeWalls;
   const targetCells = comp.targetCells;
   const numTargets = comp.numTargets;
@@ -752,6 +841,7 @@ export function simulateBlink(level, initialArrows, scrapPlacements = null, opti
   const awake = _awake;
   const action = _action;
   const edgeBlocked = _edgeBlocked;
+  const edgePass = _edgePass;
   const nextR = _nextR;
   const nextC = _nextC;
   const nextCell = _nextCell;
@@ -914,6 +1004,7 @@ export function simulateBlink(level, initialArrows, scrapPlacements = null, opti
     for (let i = 0; i < n; i++) {
       if (!awake[i]) {
         edgeBlocked[i] = 0;
+        edgePass[i] = 0;
         nextR[i] = aR[i];
         nextC[i] = aC[i];
         nextCell[i] = aCell[i];
@@ -921,15 +1012,30 @@ export function simulateBlink(level, initialArrows, scrapPlacements = null, opti
         continue;
       }
       const d = aDir[i];
-      if (hasAnyEdgeWalls && (edgeMask[aCell[i]] & DIR_EDGE_BIT[d]) !== 0) {
-        edgeBlocked[i] = 1;
-        nextR[i] = aR[i];
-        nextC[i] = aC[i];
-        nextCell[i] = aCell[i];
-        action[i] = ACT_TURN;
-        continue;
+      if (hasAnyEdgeWalls) {
+        const ec = (edgeColorMask[aCell[i]] >> (d << 1)) & 3;
+        if (ec !== 0) {
+          // Blocked iff solid black (1) OR colored edge not matching arrow color
+          if (ec === EDGE_COLOR_BLACK || ec !== aColor[i] + 1) {
+            edgeBlocked[i] = ec;
+            edgePass[i] = 0;
+            nextR[i] = aR[i];
+            nextC[i] = aC[i];
+            nextCell[i] = aCell[i];
+            action[i] = ACT_TURN;
+            continue;
+          }
+          // Matching colored wall: arrow is permeable to this edge
+          edgeBlocked[i] = 0;
+          edgePass[i] = ec;
+        } else {
+          edgeBlocked[i] = 0;
+          edgePass[i] = 0;
+        }
+      } else {
+        edgeBlocked[i] = 0;
+        edgePass[i] = 0;
       }
-      edgeBlocked[i] = 0;
       const nr = aR[i] + DIR_DR[d];
       const nc = aC[i] + DIR_DC[d];
       nextR[i] = nr;
@@ -1001,10 +1107,12 @@ export function simulateBlink(level, initialArrows, scrapPlacements = null, opti
     // Emit edge-wall bounce events for edge-blocked arrows
     if (hasAnyEdgeWalls) {
       for (let i = 0; i < n; i++) {
-        if (!edgeBlocked[i]) continue;
+        const eb = edgeBlocked[i];
+        if (!eb) continue;
         const r = aR[i];
         const c = aC[i];
         const d = aDir[i];
+        const isColored = eb >= EDGE_COLOR_RED;
         eventMask |= EV_WALL_BOUNCE | EV_EDGE_WALL_BOUNCE;
         const isPerim =
           (d === 0 && r === 0) ||
@@ -1012,15 +1120,33 @@ export function simulateBlink(level, initialArrows, scrapPlacements = null, opti
           (d === 2 && r === rows - 1) ||
           (d === 3 && c === 0);
         if (isPerim) eventMask |= EV_PERIMETER_WALL_BOUNCE;
+        if (isColored) eventMask |= EV_COLOR_WALL_BOUNCE;
         if (recordEventLog) {
-          const edge =
-            d === 0 ? [r, c, 'H'] : d === 2 ? [r + 1, c, 'H'] : d === 3 ? [r, c, 'V'] : [r, c + 1, 'V'];
+          const edgeColor = eb === EDGE_COLOR_RED ? 'red' : eb === EDGE_COLOR_BLUE ? 'blue' : null;
+          const edge = isColored
+            ? d === 0
+              ? [r, c, 'H', edgeColor]
+              : d === 2
+                ? [r + 1, c, 'H', edgeColor]
+                : d === 3
+                  ? [r, c, 'V', edgeColor]
+                  : [r, c + 1, 'V', edgeColor]
+            : d === 0
+              ? [r, c, 'H']
+              : d === 2
+                ? [r + 1, c, 'H']
+                : d === 3
+                  ? [r, c, 'V']
+                  : [r, c + 1, 'V'];
           const ids = [arrowIds[i]];
           const cellArr = [r, c];
           eventLog.push({ tick, event: 'WALL_BOUNCE', arrows: ids, cell: cellArr, edge });
           eventLog.push({ tick, event: 'EDGE_WALL_BOUNCE', arrows: ids, cell: cellArr, edge });
           if (isPerim) {
             eventLog.push({ tick, event: 'PERIMETER_WALL_BOUNCE', arrows: ids, cell: cellArr, edge });
+          }
+          if (isColored) {
+            eventLog.push({ tick, event: 'COLOR_WALL_BOUNCE', arrows: ids, cell: cellArr, edge, edgeColor });
           }
         }
         if (recordFrames) bumps.push([r, c]);
@@ -1258,6 +1384,31 @@ export function simulateBlink(level, initialArrows, scrapPlacements = null, opti
         aC[i] = nc;
         aCell[i] = nCell;
         aMoved[i] = 1;
+
+        const ep = edgePass[i];
+        if (ep !== 0) {
+          eventMask |= EV_COLOR_WALL_PASS;
+          if (recordEventLog) {
+            const edgeColor = ep === EDGE_COLOR_RED ? 'red' : 'blue';
+            const edge =
+              prevDir === 0
+                ? [prevR, prevC, 'H', edgeColor]
+                : prevDir === 2
+                  ? [prevR + 1, prevC, 'H', edgeColor]
+                  : prevDir === 3
+                    ? [prevR, prevC, 'V', edgeColor]
+                    : [prevR, prevC + 1, 'V', edgeColor];
+            eventLog.push({
+              tick,
+              event: 'COLOR_WALL_PASS',
+              arrows: [arrowIds[i]],
+              cell: [prevR, prevC],
+              to: [nr, nc],
+              edge,
+              edgeColor,
+            });
+          }
+        }
 
         const cov = coverMask[nCell] & 7;
         const nowAwake = AWAKE_TABLE[aVisOffset[i] | cov];

@@ -6,13 +6,16 @@
 
 import {
   COV_ANY,
+  buildEdgeWallMap,
   buildEdgeWallSet,
   compileLevel,
   computeOpaquePocketZonesFlat,
   computeVisibilityGrid,
+  edgeWallColor,
   edgeWallKey,
   eventMaskToArray,
   hashCoverageMask,
+  isColoredEdgeWall,
   isPerimeterEdgeWall,
   isPerimeterSealed,
   isValidEdgeWall,
@@ -22,13 +25,17 @@ import {
 } from './engine.js';
 
 /**
- * Validate level.edgeWalls bounds, orientation ("H" | "V"), and absence of duplicates.
+ * Validate level.edgeWalls bounds, orientation ("H" | "V"), optional color ("black" | "red" | "blue"),
+ * and absence of duplicate (r, c, orient) coordinates regardless of color.
  */
 export function validateEdgeWalls(level) {
   const errors = [];
   if (level?.edgeWalls === undefined) return { valid: true, errors };
   if (!Array.isArray(level.edgeWalls)) {
-    return { valid: false, errors: ['Field "edgeWalls" must be an array of [r, c, "H"|"V"] tuples.'] };
+    return {
+      valid: false,
+      errors: ['Field "edgeWalls" must be an array of [r, c, "H"|"V", ("black"|"red"|"blue")?] tuples.'],
+    };
   }
   const seen = new Set();
   for (let i = 0; i < level.edgeWalls.length; i++) {
@@ -50,7 +57,8 @@ export function validateEdgeWalls(level) {
 /**
  * Validate polarity constraints:
  * - Arrow polarity must be "dark" or "light" (defaults to "dark").
- * - Any level with polarity: "light" arrows MUST be strictly monochrome (opaque scraps only, black arrows only).
+ * - Any level with polarity: "light" arrows MUST be strictly monochrome (opaque scraps only,
+ *   black arrows only, and no colored red/blue edge walls).
  */
 export function validatePolarityConstraints(level) {
   const errors = [];
@@ -91,6 +99,14 @@ export function validatePolarityConstraints(level) {
       const color = allArrows[i]?.color || 'black';
       if (color !== 'black') {
         errors.push(`Light-mover level cannot mix colored arrow "${allArrows[i].id || i}" (color: "${color}").`);
+      }
+    }
+    const edgeWalls = Array.isArray(level?.edgeWalls) ? level.edgeWalls : [];
+    for (let i = 0; i < edgeWalls.length; i++) {
+      if (isColoredEdgeWall(edgeWalls[i])) {
+        errors.push(
+          `Light-mover level cannot mix colored edgeWall [${edgeWalls[i][0]}, ${edgeWalls[i][1]}, "${edgeWalls[i][2]}", "${edgeWalls[i][3]}"].`
+        );
       }
     }
   }
@@ -395,16 +411,16 @@ export function formatAsciiBoard(level) {
     }
   }
 
-  const edgeSet = buildEdgeWallSet(level);
-  if (edgeSet.size === 0) {
+  const edgeMap = buildEdgeWallMap(level);
+  if (edgeMap.size === 0) {
     return grid.map((row, r) => `${r}: ${row.map((c) => c.padEnd(3)).join(' ')}`).join('\n');
   }
 
   const cornerChar = (r, c) => {
-    const up = r > 0 && edgeSet.has(edgeWallKey(r - 1, c, 'V'));
-    const dn = r < rows && edgeSet.has(edgeWallKey(r, c, 'V'));
-    const lt = c > 0 && edgeSet.has(edgeWallKey(r, c - 1, 'H'));
-    const rt = c < cols && edgeSet.has(edgeWallKey(r, c, 'H'));
+    const up = r > 0 && edgeMap.has(edgeWallKey(r - 1, c, 'V'));
+    const dn = r < rows && edgeMap.has(edgeWallKey(r, c, 'V'));
+    const lt = c > 0 && edgeMap.has(edgeWallKey(r, c - 1, 'H'));
+    const rt = c < cols && edgeMap.has(edgeWallKey(r, c, 'H'));
     const mask = (up ? 1 : 0) | (rt ? 2 : 0) | (dn ? 4 : 0) | (lt ? 8 : 0);
     const map = {
       0: ' ',
@@ -427,12 +443,27 @@ export function formatAsciiBoard(level) {
     return map[mask] || '+';
   };
 
+  const hSeg = (r, c) => {
+    const col = edgeMap.get(edgeWallKey(r, c, 'H'));
+    if (!col) return '   ';
+    if (col === 'red') return '─R─';
+    if (col === 'blue') return '─B─';
+    return '───';
+  };
+  const vSeg = (r, c) => {
+    const col = edgeMap.get(edgeWallKey(r, c, 'V'));
+    if (!col) return ' ';
+    if (col === 'red') return 'R';
+    if (col === 'blue') return 'B';
+    return '│';
+  };
+
   const lines = [];
   for (let r = 0; r <= rows; r++) {
     let hLine = '   ';
     for (let c = 0; c < cols; c++) {
       hLine += cornerChar(r, c);
-      hLine += edgeSet.has(edgeWallKey(r, c, 'H')) ? '───' : '   ';
+      hLine += hSeg(r, c);
     }
     hLine += cornerChar(r, cols);
     lines.push(hLine.replace(/\s+$/, ''));
@@ -440,11 +471,11 @@ export function formatAsciiBoard(level) {
     if (r < rows) {
       let cLine = `${r}: `;
       for (let c = 0; c < cols; c++) {
-        cLine += edgeSet.has(edgeWallKey(r, c, 'V')) ? '│' : ' ';
+        cLine += vSeg(r, c);
         const cellTxt = grid[r][c];
         cLine += cellTxt.length === 1 ? ` ${cellTxt} ` : cellTxt.length === 2 ? ` ${cellTxt}` : cellTxt.slice(0, 3);
       }
-      cLine += edgeSet.has(edgeWallKey(r, cols, 'V')) ? '│' : ' ';
+      cLine += vSeg(r, cols);
       lines.push(cLine.replace(/\s+$/, ''));
     }
   }
@@ -1181,6 +1212,141 @@ export function auditInternalEdgeWalls(
 }
 
 /**
+ * Colored Edge-Wall Dual-Ablation Audit:
+ * For every colored ("red" | "blue") edge wall on a level:
+ *   1. Remove-wall ablation: removing the edge wall must yield 0 wins (or break uniqueness / non-pass required events)
+ *      -> proves a mismatched/Black arrow genuinely bounces off it.
+ *   2. Solidify-wall ablation: turning the edge wall solid "black" must yield 0 wins
+ *      -> proves a matching-color arrow genuinely passes through it.
+ * Any colored edge wall failing either ablation is flagged as non-load-bearing / decorative.
+ */
+export function auditColoredEdgeWalls(
+  level,
+  { baseResult = null, maxStates = Infinity, maxMs = Infinity } = {}
+) {
+  const edgeWalls = Array.isArray(level?.edgeWalls) ? level.edgeWalls : [];
+  const coloredIndices = [];
+  for (let i = 0; i < edgeWalls.length; i++) {
+    const ew = edgeWalls[i];
+    if (isValidEdgeWall(level.rows, level.cols, ew) && isColoredEdgeWall(ew)) {
+      coloredIndices.push(i);
+    }
+  }
+
+  if (coloredIndices.length === 0) {
+    return {
+      coloredCount: 0,
+      results: [],
+      failedRemoveWalls: [],
+      failedSolidifyWalls: [],
+      nonLoadBearingColoredWalls: [],
+      allPassed: true,
+      allStrictPassed: true,
+    };
+  }
+
+  const base =
+    baseResult ||
+    runSearch(level, {
+      forbidOverlap: false,
+      stopOnFirst: false,
+      computeMetrics: false,
+      includeEventLog: false,
+      maxStates,
+      maxMs,
+    });
+
+  const baseKeySet = new Set(base.effectiveSolutions.map((s) => s.effectiveKey));
+  const baseKeys = Array.from(baseKeySet).sort().join('||');
+  const reqNonPass = (level.requiredEvents || []).filter((ev) => ev !== 'COLOR_WALL_PASS');
+
+  const results = [];
+  const failedRemoveWalls = [];
+  const failedSolidifyWalls = [];
+  const nonLoadBearingColoredWalls = [];
+
+  for (const idx of coloredIndices) {
+    const ew = edgeWalls[idx];
+    const [er, ec, orient] = ew;
+    const color = edgeWallColor(ew);
+
+    // 1. Remove-wall ablation
+    const subRemoveLevel = {
+      ...level,
+      edgeWalls: edgeWalls.filter((_, i) => i !== idx),
+    };
+    const subRemove = runSearch(subRemoveLevel, {
+      forbidOverlap: false,
+      stopOnFirst: false,
+      computeMetrics: false,
+      includeEventLog: false,
+      maxStates,
+      maxMs,
+    });
+
+    const removeKeys = subRemove.effectiveSolutions.map((s) => s.effectiveKey).sort().join('||');
+    const removeZeroWins = !subRemove.aborted && subRemove.rawSolutions === 0;
+    const removeBreaksUniqueness =
+      !subRemove.aborted &&
+      (subRemove.rawSolutions !== base.rawSolutions ||
+        subRemove.uniqueEffectiveSolutions !== base.uniqueEffectiveSolutions ||
+        removeKeys !== baseKeys);
+    let removeLostNonPassReq = false;
+    if (!subRemove.aborted && !removeZeroWins && !removeBreaksUniqueness && reqNonPass.length > 0) {
+      const subEvents = new Set();
+      for (const s of subRemove.effectiveSolutions) {
+        for (const ev of s.events || []) subEvents.add(ev);
+      }
+      removeLostNonPassReq = reqNonPass.some((ev) => !subEvents.has(ev));
+    }
+    const removePassed = !subRemove.aborted && (removeZeroWins || removeBreaksUniqueness || removeLostNonPassReq);
+
+    // 2. Solidify-wall ablation (change to solid black)
+    const subSolidLevel = {
+      ...level,
+      edgeWalls: edgeWalls.map((e, i) => (i === idx ? [er, ec, orient] : e)),
+    };
+    const subSolid = runSearch(subSolidLevel, {
+      forbidOverlap: false,
+      stopOnFirst: true,
+      computeMetrics: false,
+      includeEventLog: false,
+      maxStates,
+      maxMs,
+    });
+    const solidifyPassed = !subSolid.aborted && subSolid.rawSolutions === 0;
+
+    const passed = removePassed && solidifyPassed;
+    const strictPassed = removeZeroWins && solidifyPassed;
+    const entry = {
+      edge: [er, ec, orient, color],
+      removeRawSolutions: subRemove.rawSolutions,
+      removeEffectiveSolutions: subRemove.uniqueEffectiveSolutions,
+      removeZeroWins,
+      removePassed,
+      solidifyRawSolutions: subSolid.rawSolutions,
+      solidifyPassed,
+      passed,
+      strictPassed,
+    };
+    results.push(entry);
+    if (!removePassed) failedRemoveWalls.push(entry);
+    if (!solidifyPassed) failedSolidifyWalls.push(entry);
+    if (!passed) nonLoadBearingColoredWalls.push(entry);
+  }
+
+  return {
+    coloredCount: coloredIndices.length,
+    results,
+    failedRemoveWalls,
+    failedSolidifyWalls,
+    nonLoadBearingColoredWalls,
+    allPassed: nonLoadBearingColoredWalls.length === 0,
+    allStrictPassed: results.every((r) => r.strictPassed),
+  };
+}
+
+/**
  * Compute distinct edge walls & perimeter sides hit in a solution's eventLog.
  */
 function summarizeEdgeWallHits(level, solution) {
@@ -1197,7 +1363,7 @@ function summarizeEdgeWallHits(level, solution) {
   }
   const { rows, cols } = level;
   for (const ev of solution.eventLog) {
-    if (ev.event !== 'EDGE_WALL_BOUNCE' || !Array.isArray(ev.edge) || ev.edge.length !== 3) continue;
+    if (ev.event !== 'EDGE_WALL_BOUNCE' || !Array.isArray(ev.edge) || ev.edge.length < 3) continue;
     const [er, ec, orient] = ev.edge;
     const key = edgeWallKey(er, ec, orient);
     edgeKeys.add(key);
@@ -1309,6 +1475,20 @@ export function solveLevel(level, { maxStates = Infinity, maxMs = Infinity } = {
       ? auditInternalEdgeWalls(level, { baseResult: base, maxStates, maxMs })
       : { internalCount: 0, redundantInternalEdgeWalls: [], loadBearingInternalEdgeWalls: [] };
 
+  // 3c. Dual-ablation: colored ("red" | "blue") edge walls
+  const coloredEdgeWallAudit =
+    !base.aborted && base.rawSolutions > 0 && comp.hasColoredEdgeWalls
+      ? auditColoredEdgeWalls(level, { baseResult: base, maxStates, maxMs })
+      : {
+          coloredCount: 0,
+          results: [],
+          failedRemoveWalls: [],
+          failedSolidifyWalls: [],
+          nonLoadBearingColoredWalls: [],
+          allPassed: true,
+          allStrictPassed: true,
+        };
+
   // 4. Enrich effective solutions with full tick traces, eventLog & solver ablation events
   const enrichedSolutions = base.effectiveSolutions.map((sol) => {
     const simRes =
@@ -1386,6 +1566,7 @@ export function solveLevel(level, { maxStates = Infinity, maxMs = Infinity } = {
     offBoardCount: base.offBoardCount,
     loopCount: base.loopCount,
     isPerimeterSealed: perimeterSealed,
+    hasColoredEdgeWalls: comp.hasColoredEdgeWalls,
     distinctEdgeWallsHit: edgeHitStats.distinctEdgeWallsHit,
     distinctInternalEdgeWallsHit: edgeHitStats.distinctInternalEdgeWallsHit,
     distinctPerimeterSidesHit: edgeHitStats.distinctPerimeterSidesHit,
@@ -1397,6 +1578,8 @@ export function solveLevel(level, { maxStates = Infinity, maxMs = Infinity } = {
     isMixedPolarity: polarityValidation.isMixedPolarity,
     hasDeadDumpOverlap,
     redundantInternalEdgeWalls: internalEdgeAudit.redundantInternalEdgeWalls,
+    coloredEdgeWallAudit,
+    nonLoadBearingColoredWalls: coloredEdgeWallAudit.nonLoadBearingColoredWalls,
     couplingDepth,
     visualFitRisk,
     requiresOverlap,
@@ -1481,11 +1664,30 @@ export function evaluateAudit(level, audit) {
     criticFlags.push('REDUNDANT_PIECE');
   }
 
+  const flaggedColoredKeys = new Set();
+  if (audit.nonLoadBearingColoredWalls && audit.nonLoadBearingColoredWalls.length > 0) {
+    const parts = audit.nonLoadBearingColoredWalls.map((entry) => {
+      const [r, c, o, col] = entry.edge;
+      flaggedColoredKeys.add(edgeWallKey(r, c, o));
+      const reasons = [];
+      if (!entry.removePassed) reasons.push('no-bounce');
+      if (!entry.solidifyPassed) reasons.push('no-pass');
+      return `[${r},${c},${o},${col}](${reasons.join('+')})`;
+    });
+    warnings.push(`non-load-bearing colored edge walls: ${parts.join(', ')}`);
+    criticFlags.push('NON_LOAD_BEARING_COLOR_WALL');
+  }
+
   if (audit.redundantInternalEdgeWalls && audit.redundantInternalEdgeWalls.length > 0) {
-    warnings.push(
-      `redundant internal edge walls: ${audit.redundantInternalEdgeWalls.map(([r, c, o]) => `[${r},${c},${o}]`).join(', ')}`
+    const remainingRedundant = audit.redundantInternalEdgeWalls.filter(
+      (ew) => !flaggedColoredKeys.has(edgeWallKey(ew[0], ew[1], ew[2]))
     );
-    criticFlags.push('REDUNDANT_EDGE_WALL');
+    if (remainingRedundant.length > 0) {
+      warnings.push(
+        `redundant internal edge walls: ${remainingRedundant.map(([r, c, o]) => `[${r},${c},${o}]`).join(', ')}`
+      );
+      criticFlags.push('REDUNDANT_EDGE_WALL');
+    }
   }
 
   if (audit.visualFitRisk) {

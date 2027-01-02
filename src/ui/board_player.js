@@ -12,7 +12,7 @@ import {
   isValidArrowPlacement,
   isValidScrapPlacement,
   simulateBlink,
-} from '../engine.js?v=22';
+} from '../engine.js?v=26';
 import {
   DIR_DEG,
   addTrailSVG,
@@ -29,7 +29,7 @@ import {
   scrapBounds,
   updateArrowFootprintSVG,
   updateScrapFootprintSVG,
-} from './render.js?v=25';
+} from './render.js?v=26';
 
 const TOUCH_DRAG_OFFSET_Y = 48;
 const DRAG_MOVE_THRESHOLD_PX = 6;
