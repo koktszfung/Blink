@@ -163,10 +163,9 @@ export function checkWallsLoadBearing(level, audit) {
 
   const coloredEdges = (level.edgeWalls || []).filter((ew) => isColoredEdgeWall(ew));
   if (coloredEdges.length > 0) {
-    const cwAudit = auditColoredEdgeWalls(level, audit);
-    const failed = (cwAudit?.details || []).filter((d) => !d.loadBearing);
-    for (const f of failed) {
-      issues.push(`colored edgeWall [${f.edge.join(',')}] failed dual-ablation`);
+    const cwAudit = auditColoredEdgeWalls(level, { baseResult: audit });
+    for (const ew of cwAudit.nonLoadBearingColoredWalls || []) {
+      issues.push(`colored edgeWall [${ew.join(',')}] failed dual-ablation`);
     }
   }
 

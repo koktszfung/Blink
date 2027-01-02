@@ -5820,5 +5820,841 @@
     ],
     "intent": "Zero-wall Open Optics Switcheroo upgrade for Refract: Tick-1 Blue convergence shoots B1 up into [1,3] and turns B2 left into a Tick-2 head-on clash with R1.",
     "expectedTrap": "Dropping R1 straight left of [0,2] leaves no upward mover able to reach [1,3]."
+  },
+  {
+    "id": "rw-ch9-01-crossgate",
+    "chapter": 9,
+    "title": "Crossgate",
+    "role": "exercise",
+    "mode": "switcheroo",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [
+      [
+        1,
+        1,
+        "V",
+        "blue"
+      ]
+    ],
+    "targets": [
+      [
+        3,
+        1
+      ],
+      [
+        3,
+        3
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "trayArrows": [
+      {
+        "id": "R1",
+        "dir": "L",
+        "turn": "CCW",
+        "color": "red",
+        "polarity": "dark"
+      },
+      {
+        "id": "B1",
+        "dir": "U",
+        "turn": "CCW",
+        "color": "blue",
+        "polarity": "dark"
+      },
+      {
+        "id": "B2",
+        "dir": "R",
+        "turn": "CW",
+        "color": "blue",
+        "polarity": "dark"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "L3_TR_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          0,
+          0
+        ]
+      },
+      {
+        "id": "R2x3_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "pinnedAt": [
+          1,
+          1
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "COLOR_WALL_PASS",
+      "COLOR_WALL_BOUNCE",
+      "CLASH_CONVERGE"
+    ],
+    "replaces": "optic-walls-v2 (Sw)",
+    "intent": "Wave 4B Open Optics-Wall Sw (replaces cramped optic-walls-v2): Red bounces off the Blue thin wall while two wall-blind Blue arrows execute a mutual double-converge handshake to turn twice and pass through the Blue gate."
+  },
+  {
+    "id": "rw-ch9-02-twinpane",
+    "chapter": 9,
+    "title": "Twinpane",
+    "role": "exercise",
+    "mode": "switcheroo",
+    "rows": 4,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [
+      [
+        1,
+        1
+      ]
+    ],
+    "edgeWalls": [
+      [
+        2,
+        4,
+        "V",
+        "blue"
+      ],
+      [
+        2,
+        3,
+        "V",
+        "red"
+      ]
+    ],
+    "targets": [
+      [
+        3,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        4
+      ]
+    ],
+    "trayArrows": [
+      {
+        "id": "R1",
+        "dir": "U",
+        "turn": "CW",
+        "color": "red",
+        "polarity": "dark"
+      },
+      {
+        "id": "B1",
+        "dir": "L",
+        "turn": "CCW",
+        "color": "blue",
+        "polarity": "dark"
+      },
+      {
+        "id": "B2",
+        "dir": "R",
+        "turn": "CW",
+        "color": "blue",
+        "polarity": "dark"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "T4_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "pinnedAt": [
+          1,
+          1
+        ]
+      },
+      {
+        "id": "L3_TL_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "pinnedAt": [
+          2,
+          2
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "COLOR_WALL_PASS",
+      "COLOR_WALL_BOUNCE",
+      "CLASH_HEAD_ON"
+    ],
+    "replaces": "optic-walls-v2 (Sw)",
+    "intent": "Wave 4B Open Optics-Wall Sw (replaces cramped optic-walls-v2): Twin back-to-back Red and Blue thin walls; Red climbs into a head-on clash with wall-bounced Blue, then passes the Red gate and immediately ricochets off the Blue gate."
+  },
+  {
+    "id": "rw-ch9-03-redrelay",
+    "chapter": 9,
+    "title": "Redrelay",
+    "role": "exercise",
+    "mode": "switcheroo",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [
+      [
+        1,
+        2,
+        "H",
+        "red"
+      ]
+    ],
+    "targets": [
+      [
+        0,
+        2
+      ],
+      [
+        3,
+        3
+      ],
+      [
+        1,
+        3
+      ]
+    ],
+    "trayArrows": [
+      {
+        "id": "R1",
+        "dir": "U",
+        "turn": "CW",
+        "color": "red",
+        "polarity": "dark"
+      },
+      {
+        "id": "B1",
+        "dir": "U",
+        "turn": "CW",
+        "color": "blue",
+        "polarity": "dark"
+      },
+      {
+        "id": "K1",
+        "dir": "L",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "dark"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "R3x2_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          1,
+          1
+        ]
+      },
+      {
+        "id": "V3_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ],
+        "pinnedAt": [
+          1,
+          1
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "COLOR_WALL_PASS",
+      "COLOR_WALL_BOUNCE",
+      "CLASH_CONVERGE"
+    ],
+    "replaces": "optic-walls-v2 (Sw)",
+    "intent": "Wave 4B Open Optics-Wall Sw (replaces cramped optic-walls-v2): Red vacates through the Red gate while Black clashes with Blue to turn upward and immediately use that vacated Red gate as a bounce pad."
+  },
+  {
+    "id": "rw-ch9-04-mirrorgate",
+    "chapter": 9,
+    "title": "Mirrorgate",
+    "role": "exercise",
+    "mode": "switcheroo",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [
+      [
+        3,
+        3
+      ]
+    ],
+    "edgeWalls": [
+      [
+        3,
+        1,
+        "H",
+        "blue"
+      ]
+    ],
+    "targets": [
+      [
+        0,
+        1
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        0,
+        3
+      ]
+    ],
+    "trayArrows": [
+      {
+        "id": "R1",
+        "dir": "D",
+        "turn": "CCW",
+        "color": "red",
+        "polarity": "dark"
+      },
+      {
+        "id": "B1",
+        "dir": "D",
+        "turn": "CCW",
+        "color": "blue",
+        "polarity": "dark"
+      },
+      {
+        "id": "B2",
+        "dir": "D",
+        "turn": "CW",
+        "color": "blue",
+        "polarity": "dark"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "T4_D_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          1,
+          0
+        ]
+      },
+      {
+        "id": "L3_BR_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          1,
+          2
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "COLOR_WALL_PASS",
+      "COLOR_WALL_BOUNCE",
+      "CLASH_CONVERGE"
+    ],
+    "replaces": "optic-walls-v2 (Sw)",
+    "intent": "Wave 4B Open Optics-Wall Sw (replaces cramped optic-walls-v2): Blue passes through the Blue gate while Red follows in and bounces right, meeting a solid-wall-bounced Blue in a mirror-twin converge clash that sends both straight up."
+  },
+  {
+    "id": "rw-ch9-05-spanfold",
+    "chapter": 9,
+    "title": "Spanfold",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 5,
+    "blinks": 2,
+    "walls": [],
+    "edgeWalls": [
+      [
+        2,
+        3,
+        "V",
+        "blue"
+      ]
+    ],
+    "targets": [
+      [
+        2,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        3,
+        1
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "B1",
+        "r": 2,
+        "c": 4,
+        "dir": "L",
+        "turn": "CW",
+        "color": "blue",
+        "polarity": "dark"
+      },
+      {
+        "id": "R1",
+        "r": 2,
+        "c": 2,
+        "dir": "R",
+        "turn": "CCW",
+        "color": "red",
+        "polarity": "dark"
+      },
+      {
+        "id": "K1",
+        "r": 1,
+        "c": 1,
+        "dir": "D",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "dark"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "T4_D_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "MULTI_BLINK_REQUIRED",
+      "COLOR_WALL_PASS",
+      "COLOR_WALL_BOUNCE"
+    ],
+    "replaces": "optic-walls-v2 (2B)",
+    "intent": "Wave 4B Open Optics-Wall 2B (replaces greedy/cramped optic-walls-v2): Greedy Blink-1 target grabs strand Blue 4 cells away; starting right bounces Red off the Blue gate while Blue passes through it, folding all three arrows into one synchronized Blink-2 T-sweep."
+  },
+  {
+    "id": "rw-ch9-06-bankgate",
+    "chapter": 9,
+    "title": "Bankgate",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 5,
+    "blinks": 2,
+    "walls": [
+      [
+        0,
+        1
+      ]
+    ],
+    "edgeWalls": [
+      [
+        2,
+        1,
+        "V",
+        "blue"
+      ]
+    ],
+    "targets": [
+      [
+        2,
+        0
+      ],
+      [
+        1,
+        3
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "B1",
+        "r": 2,
+        "c": 2,
+        "dir": "L",
+        "turn": "CW",
+        "color": "blue",
+        "polarity": "dark"
+      },
+      {
+        "id": "R1",
+        "r": 2,
+        "c": 1,
+        "dir": "L",
+        "turn": "CW",
+        "color": "red",
+        "polarity": "dark"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "L3_BR_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "MULTI_BLINK_REQUIRED",
+      "COLOR_WALL_PASS",
+      "COLOR_WALL_BOUNCE"
+    ],
+    "replaces": "optic-walls-v2 (2B)",
+    "intent": "Wave 4B Open Optics-Wall 2B (replaces greedy/cramped optic-walls-v2): Waking both arrows together causes Blue to rear-end Red turning off the Blue gate; Blink 1 isolates Red for a 2-wall bank-shot (Blue gate then solid wall) before Blink 2 sweeps both home."
+  },
+  {
+    "id": "rw-ch9-07-doorstep",
+    "chapter": 9,
+    "title": "Doorstep",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 5,
+    "blinks": 2,
+    "walls": [
+      [
+        1,
+        0
+      ]
+    ],
+    "edgeWalls": [
+      [
+        1,
+        1,
+        "H",
+        "blue"
+      ]
+    ],
+    "targets": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        3
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "B1",
+        "r": 2,
+        "c": 1,
+        "dir": "U",
+        "turn": "CW",
+        "color": "blue",
+        "polarity": "dark"
+      },
+      {
+        "id": "K1",
+        "r": 1,
+        "c": 1,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "dark"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "T4_D_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "MULTI_BLINK_REQUIRED",
+      "COLOR_WALL_PASS",
+      "COLOR_WALL_BOUNCE"
+    ],
+    "replaces": "optic-walls-v2 (2B)",
+    "intent": "Wave 4B Open Optics-Wall 2B (replaces greedy/cramped optic-walls-v2): Waking both arrows together grabs a target in Blink 1 but rear-ends Black during its 2-wall in-place U-turn; Blink 1 wakes Black alone to clear the doorstep for Blue to glide through the Blue gate in Blink 2."
+  },
+  {
+    "id": "rw-ch9-08-liftgate",
+    "chapter": 9,
+    "title": "Liftgate",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 5,
+    "blinks": 2,
+    "walls": [],
+    "edgeWalls": [
+      [
+        1,
+        2,
+        "V",
+        "red"
+      ]
+    ],
+    "targets": [
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "R1",
+        "r": 1,
+        "c": 2,
+        "dir": "L",
+        "turn": "CCW",
+        "color": "red",
+        "polarity": "dark"
+      },
+      {
+        "id": "B1",
+        "r": 1,
+        "c": 3,
+        "dir": "L",
+        "turn": "CW",
+        "color": "blue",
+        "polarity": "dark"
+      },
+      {
+        "id": "R2",
+        "r": 3,
+        "c": 1,
+        "dir": "U",
+        "turn": "CCW",
+        "color": "red",
+        "polarity": "dark"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "T4_D_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "MULTI_BLINK_REQUIRED",
+      "COLOR_WALL_PASS",
+      "COLOR_WALL_BOUNCE"
+    ],
+    "replaces": "optic-walls-v2 (2B)",
+    "intent": "Wave 4B Open Optics-Wall 2B (replaces greedy/cramped optic-walls-v2): Greedy Blink-1 grabs two targets immediately across the Red gate but strands the southern Red arrow 3 rows short; Blink 1 stages the lift into a synchronized Blink-2 vacate-and-pass Red-gate sweep."
   }
 ]

@@ -275,3 +275,74 @@ Every shortlisted candidate from Waves 1–4 is audited under the **Human-Eye 4-
    - **Pass 3 Verdict:** **`EARNED`**.
 
 ---
+
+
+---
+
+## Wave 4B — Open-Grid Optics-Wall Gems (Chapter 9) & `optic_wall_candidates.json` Audit
+
+> Note: The standalone 4-pass audit of all 11 existing levels in `src/levels/optic_wall_candidates.json` is recorded in `docs/deduction_audit/optic_walls_audit.md` (**0/11 open-grid `EARNED`** — 1 clean lesson `Sieve`, 3 greedy-B1 `SHALLOW`/`ZERO_THOUGHT`, 7 suffocated `3×3` / `|S|=36` `TRIAL_AND_ERROR` including 2 with silent chain-blocks).
+
+### Accepted `EARNED` Wave 4B Open-Grid Chapter 9 Puzzles (8)
+
+#### 4B-1. `rw-ch9-01-crossgate` — **Crossgate** (Ch. 9 Open Optics-Wall Sw 1B, `4×4`, Blue V-wall `[1,1,"V","blue"]`)
+- **Pass 1 (Still-Board Chain):**
+  - *Broken First Instinct:* Target `[1,0]` sits immediately left of `[1,1]` across the Blue thin wall, and `R1` starts pointing Left—placing `R1` at `[1,1]` to glide straight into `[1,0]` bounces off the Blue wall instead.
+  - *Visible Still-Board Anchor:* There are zero solid walls and an unsealed border; the lone Blue thin wall only turns `R1` (downward to `[3,1]`). Neither `B1(U,CCW)` nor `B2(R,CW)` can bounce off the Blue wall, so both Blue arrows must turn **twice** via a mutual double-converge handshake (`B1@[2,3]`, `B2@[1,2]`): Tick 1 clash at `[1,3]` turns them inward, Tick 2 clash at `[2,2]` sends `B1` down to `[3,3]` and `B2` left through the Blue gate into `[1,0]`, forcing `R1` onto `[1,1]` to keep `[1,2]` free for `B2`.
+- **Pass 2 (Hostile Solver Verification):** `raw=1, eff=1, 0 WARN`, `|S|=1716, allAw=336`, `t=4`, `efs=false, sil=0, locL=0.000`, colored wall dual-ablation PASS. Solo reachability confirms `SOLO B1: NONE` and `SOLO B2: NONE` (both must clash).
+- **Pass 3 Verdict:** **`EARNED`** (Accepted).
+
+#### 4B-2. `rw-ch9-02-twinpane` — **Twinpane** (Ch. 9 Open Optics-Wall Sw 1B, `4×5`, Twin Red+Blue V-walls `[2,3,"V","red"]`, `[2,4,"V","blue"]` + wall `[1,1]`)
+- **Pass 1 (Still-Board Chain):**
+  - *Broken First Instinct:* Dropping `B2@[2,3]` passes straight through the Blue gate into `[2,4]`, and trying `R1@[2,1]` solo bounces off `[1,1]` through the Red gate and off the Blue gate into `[3,3]`—leaving `B1(L,CCW)` with no shadow cell able to reach `[1,3]`.
+  - *Visible Still-Board Anchor:* `B1(L,CCW)` at `[1,2]` bounces off wall `[1,1]` (`L→D`) and needs a second CCW turn (`D→R`) right at `[1,2]` to enter `[1,3]`. That locks `R1(U,CW)` climbing column 2 from `[3,2]` to clash head-on with `B1` on Tick 2—turning `B1` right into `[1,3]` while turning `R1` right through the Red gate `[2,3,"V","red"]` and bouncing immediately off the Blue gate `[2,4,"V","blue"]` into `[3,3]`.
+- **Pass 2 (Hostile Solver Verification):** `raw=1, eff=1, 0 WARN`, `|S|=3360, allAw=60`, `t=5`, `efs=false, sil=0, locL=0.000`, both colored walls pass dual-ablation (`COLOR_WALL_PASS` on Red, `COLOR_WALL_PASS` + `COLOR_WALL_BOUNCE` on Blue).
+- **Pass 3 Verdict:** **`EARNED`** (Accepted).
+
+#### 4B-3. `rw-ch9-03-redrelay` — **Redrelay** (Ch. 9 Open Optics-Wall Sw 1B, `4×4`, Red H-wall `[1,2,"H","red"]`)
+- **Pass 1 (Still-Board Chain):**
+  - *Broken First Instinct:* Dropping `R1@[1,2]` glides straight up through the Red H-wall into `[0,2]`, and dropping `B1@[2,2]` bounces off the Red H-wall into `[1,3]`—leaving leftward Black arrow `K1(L,CW)` on a wall-free board with nowhere to turn.
+  - *Visible Still-Board Anchor:* With zero solid walls, `K1(L,CW)` cannot bounce off anything leftward and must converge-clash on Tick 1 with `B1(U,CW)` (`B1@[3,1]` + `K1@[2,2]` converging on `[2,1]`): `B1` turns right along row 3 to `[3,3]` while `K1` turns up, steps into `[1,2]` vacated by `R1`, and bounces off the Red H-wall into `[1,3]`.
+- **Pass 2 (Hostile Solver Verification):** `raw=1, eff=1, 0 WARN`, `|S|=1716, allAw=120`, `t=4`, `efs=false, sil=0, locL=0.000`, colored wall dual-ablation PASS. Solo check confirms `SOLO K1: NONE`.
+- **Pass 3 Verdict:** **`EARNED`** (Accepted).
+
+#### 4B-4. `rw-ch9-04-mirrorgate` — **Mirrorgate** (Ch. 9 Open Optics-Wall Sw 1B, `4×4`, Blue H-wall `[3,1,"H","blue"]` + wall `[3,3]`)
+- **Pass 1 (Still-Board Chain):**
+  - *Broken First Instinct:* Dropping a Blue arrow above `[3,1]` glides through the Blue H-wall, while trying to bounce downward `R1(D,CCW)` off the Blue H-wall sends `R1` right along row 2 instead of upward toward `[0,1]`.
+  - *Visible Still-Board Anchor:* Neither `R1(D,CCW)` nor `B2(D,CW)` can reach top targets `[0,1]`/`[0,3]` on a single wall bounce (`R1` turns `R` off the Blue gate; `B2` turns `L` off solid wall `[3,3]`). Stacking `R1@[1,1]` directly behind `B1@[2,1]` with `B2@[1,3]` mirrors them onto row 2 (`B1` slips through the Blue gate into `[3,1]`, `R1` follows into `[2,1]` and bounces `R`, `B2` bounces `L` off `[3,3]`), forcing a Tick-3 mirror-twin convergence at `[2,2]` that turns both straight up into `[0,1]` and `[0,3]`.
+- **Pass 2 (Hostile Solver Verification):** `raw=1, eff=1, 0 WARN`, `|S|=1320, allAw=210`, `t=5`, `efs=false, sil=0, locL=0.000`, colored wall dual-ablation PASS. Solo check confirms `SOLO R1: NONE`.
+- **Pass 3 Verdict:** **`EARNED`** (Accepted).
+
+#### 4B-5. `rw-ch9-05-spanfold` — **Spanfold** (Ch. 9 Open Optics-Wall Std 2B, `4×5`, `T4_D`, Blue V-wall `[2,3,"V","blue"]`)
+- **Pass 1 (Still-Board Chain):**
+  - *Broken First Instinct:* Dropping `T4_D` on the left in Blink 1 immediately lands `K1` on `[3,1]` (or `R1` on `[0,2]`), leaving `B1@[2,4]` stranded 4 cells from `[2,0]` with only one 3-wide scrap left.
+  - *Visible Still-Board Anchor:* Because `B1@[2,4]` must cross 4 columns with a 3-wide scrap, Blink 1 must start on the right (`T4_D@[2,2]`): `R1@[2,2]` bounces off the Blue V-wall up to `[1,2]` while `B1` slips through the Blue V-wall into `[2,1]`, folding all three arrows into the exact `T4_D@[1,0]` footprint for a synchronized 3-arrow Blink-2 finish.
+- **Pass 2 (Hostile Solver Verification):** `raw=1, eff=1, 0 WARN`, `|S|=81, 1B:0, sB1=9, gP=2, gW=0`, `t=3+2=5`, `efs=false, sil=0, locL=0.000`, colored wall dual-ablation PASS.
+- **Pass 3 Verdict:** **`EARNED`** (Accepted).
+
+#### 4B-6. `rw-ch9-06-bankgate` — **Bankgate** (Ch. 9 Open Optics-Wall Std 2B, `4×5`, `L3_BR`, Blue V-wall `[2,1,"V","blue"]` + wall `[0,1]`)
+- **Pass 1 (Still-Board Chain):**
+  - *Broken First Instinct:* Covering both adjacent arrows (`R1@[2,1]` and `B1@[2,2]`) in Blink 1 causes `B1` to rear-end `R1` while `R1` turns off the Blue V-wall, deflecting `B1` upward off-target.
+  - *Visible Still-Board Anchor:* `R1@[2,1]` (facing `L,CW`) needs two turns (`L→U→R`) to head right toward `[1,3]`—first off the Blue V-wall `[2,1,"V","blue"]`, then off solid wall `[0,1]` at `[1,1]`. Covering `[2,1]` and `[1,1]` with `L3_BR@[1,0]` in Blink 1 automatically leaves `B1@[2,2]` asleep (preventing the rear-end) and parks `R1` at `[1,2]` facing right; Blink 2 (`L3_BR@[1,1]`) then wakes both so `B1` passes through the Blue gate to `[2,0]` and `R1` finishes to `[1,3]`.
+- **Pass 2 (Hostile Solver Verification):** `raw=1, eff=1, 0 WARN`, `|S|=144, 1B:0, sB1=12, gP=0, gW=0`, `t=4+2=6`, `efs=false, sil=0, locL=0.000`, colored wall dual-ablation PASS; waking both on B1 confirmed to deflect `B1` to `[0,2]`.
+- **Pass 3 Verdict:** **`EARNED`** (Accepted).
+
+#### 4B-7. `rw-ch9-07-doorstep` — **Doorstep** (Ch. 9 Open Optics-Wall Std 2B, `4×5`, `T4_D`, Blue H-wall `[1,1,"H","blue"]` + wall `[1,0]`)
+- **Pass 1 (Still-Board Chain):**
+  - *Broken First Instinct:* Dropping `T4_D@[1,0]` in Blink 1 wakes both `K1@[1,1]` and `B1@[2,1]` together and immediately lands `K1` on `[1,3]`, but `B1` rear-ends `K1` while `K1` turns in place, deflecting `B1` right to `[2,2]`.
+  - *Visible Still-Board Anchor:* Because `K1@[1,1]` spends two consecutive ticks turning in place (first off solid wall `[1,0]` to face `U`, then off Blue H-wall `[1,1,"H","blue"]` to face `R`), `B1@[2,1]` directly below must stay asleep during Blink 1 (`T4_D@[0,0]` wakes only `K1` and parks it at `[1,2]`). Blink 2 (`T4_D@[1,0]`) clears `K1` into `[1,3]` while `B1` glides straight north through the Blue H-wall into `[0,1]`.
+- **Pass 2 (Hostile Solver Verification):** `raw=1, eff=1, 0 WARN`, `|S|=81, 1B:0, sB1=9, gP=1, gW=0`, `t=3+2=5`, `efs=false, sil=0, locL=0.000`, colored wall dual-ablation PASS.
+- **Pass 3 Verdict:** **`EARNED`** (Accepted).
+
+#### 4B-8. `rw-ch9-08-liftgate` — **Liftgate** (Ch. 9 Open Optics-Wall Std 2B, `4×5`, `T4_D`, Red V-wall `[1,2,"V","red"]`)
+- **Pass 1 (Still-Board Chain):**
+  - *Broken First Instinct:* Dropping `T4_D@[1,1]` in Blink 1 immediately lands **two** arrows on targets (`R1` passes the Red gate to `[1,0]`, `B1` bounces off it to `[0,2]`), but strands `R2@[3,1]` 3 rows below `[0,1]` with only a 2-tall scrap remaining.
+  - *Visible Still-Board Anchor:* `R2@[3,1]` must climb 3 rows using a 2-tall scrap, forcing Blink 1 (`T4_D@[2,0]`) to lift `R2` onto `[1,1]` first. Blink 2 (`T4_D@[1,1]`) then wakes all three simultaneously: `R2` vacates `[1,1]` into `[0,1]` on the exact tick `R1` glides through the Red gate into `[1,1]` en route to `[1,0]`, while `B1` steps into `[1,2]` and bounces off the Red gate into `[0,2]`.
+- **Pass 2 (Hostile Solver Verification):** `raw=1, eff=1, 0 WARN`, `|S|=81, 1B:0, sB1=7, gP=2, gW=0`, `t=2+3=5`, `efs=false, sil=0, locL=0.000`, colored wall dual-ablation PASS.
+- **Pass 3 Verdict:** **`EARNED`** (Accepted).
+
+### Rejected / Held-Out Wave 4B Candidates (10 mined + 11 `optic_wall_candidates.json`)
+- **`OptW_Sw2` (IDX 1), `OptW_Sw3` (IDX 2), `OptW_Sw5` (IDX 4):** Rejected **`SHALLOW`** — zero arrow-arrow coupling; independent lane drops across the colored wall.
+- **`OptW_2B2` (IDX 7), `OptW_2B3` (IDX 8), `OptW_2B4` (IDX 9), `OptW_2B7` (IDX 15):** Rejected **`SHALLOW` / template repeats** — simple 1-turn step-aside without `Bankgate`'s 2-wall bank-shot or `Doorstep`'s in-place 2-wall U-turn.
+- **`OptW_Sw4` (IDX 3), `OptSw1` (IDX 10), `OptSw1b` (IDX 16):** Held out for **structural deduplication** — clean coupled Sw boards whose Red V-wall bounce + clash pattern overlapped too closely with the 4 chosen maximally distinct Ch. 9 Sw archetypes (`Crossgate`, `Twinpane`, `Redrelay`, `Mirrorgate`).
+- **`optic_wall_candidates.json` (11 existing levels):** Audited in `docs/deduction_audit/optic_walls_audit.md` — **0/11 open-grid `EARNED`** (1 clean lesson `Sieve`, 3 greedy-B1 `SHALLOW`/`ZERO_THOUGHT`, 7 suffocated `3×3` / `|S|=36` `TRIAL_AND_ERROR`).

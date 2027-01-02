@@ -2413,7 +2413,7 @@ async function fetchCandidatePool() {
   const pool = [];
   const seen = new Set();
   for (const url of [
-    './src/levels/rework_candidates.json?v=28',
+    './src/levels/rework_candidates.json?v=29',
     './src/levels/optic_wall_candidates.json?v=27',
     './src/levels/replacement_candidates.json?v=22',
     './src/levels/light_ch7_ch8_proposed.json?v=22',
@@ -2453,7 +2453,7 @@ async function init() {
   }
 
   const levelsUrl = IS_REWORK_PACK
-    ? './src/levels/rework_candidates.json?v=28'
+    ? './src/levels/rework_candidates.json?v=29'
     : IS_OPTIC_WALLS_PACK
       ? './src/levels/optic_wall_candidates.json?v=27'
       : IS_SHRUNK_PREVIEW_PACK
