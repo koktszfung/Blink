@@ -1,0 +1,697 @@
+[
+  {
+    "id": "ch1-00-first-brake",
+    "chapter": 1,
+    "title": "Shade",
+    "role": "lesson",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [
+      [
+        1,
+        3
+      ]
+    ],
+    "targets": [
+      [
+        3,
+        2
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 1,
+        "c": 1,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "L3_TR",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "First Lesson (zero aha): teach the core loop with 1 arrow, 1 wall, and 1 scrap—wake in shadow, turn 90 degrees CW off a wall, and brake upon exiting into light on [3,2].",
+    "expectedTrap": "Leaving [1,2] lit stops A before the wall; covering [3,2] makes A overshoot.",
+    "requiredEvents": [
+      "WALL_BOUNCE"
+    ],
+    "_shrinkMeta": {
+      "from": "5×5",
+      "to": "4×4",
+      "crop": "B+R",
+      "origRatio": 6.25,
+      "newRatio": 11.11,
+      "origNM": 2,
+      "newNM": 2
+    }
+  },
+  {
+    "id": "ch2-00-tacked",
+    "chapter": 2,
+    "title": "Tacked",
+    "role": "lesson",
+    "mode": "switcheroo",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [
+      [
+        3,
+        2
+      ]
+    ],
+    "targets": [
+      [
+        2,
+        0
+      ]
+    ],
+    "trayArrows": [
+      {
+        "id": "A1",
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "L3",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          1,
+          1
+        ]
+      }
+    ],
+    "intent": "First Switcheroo lesson (zero aha): pinned L3 stays fixed; place A1(D) under shadow at [2,2] so it bounces CW off wall [3,2] and brakes on lit target [2,0].",
+    "expectedTrap": "Placing A1 in open light freezes it immediately; placing it on another shadow cell misses wall [3,2] and exits off-target.",
+    "requiredEvents": [
+      "WALL_BOUNCE"
+    ],
+    "_shrinkMeta": {
+      "from": "5×5",
+      "to": "4×4",
+      "crop": "B+R",
+      "origRatio": 4.35,
+      "newRatio": 7.14,
+      "origNM": 2,
+      "newNM": 2
+    }
+  },
+  {
+    "id": "ch3-00-left-hook",
+    "chapter": 3,
+    "title": "Left Hook",
+    "role": "lesson",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [
+      [
+        2,
+        3
+      ]
+    ],
+    "targets": [
+      [
+        0,
+        2
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 2,
+        "c": 1,
+        "dir": "R",
+        "turn": "CCW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "L3_BR",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "First Lesson (zero aha): direct mirror of Shade—wake CCW arrow A@[2,1] with L3_BR@[1,1], bounce 90 degrees LEFT (upward) off wall [2,3], and brake into light on [0,2].",
+    "expectedTrap": "Shifting L3_BR left to [1,0] stops A early at [2,2] before reaching the wall; covering [0,2] makes A fly off-board.",
+    "requiredEvents": [
+      "WALL_BOUNCE"
+    ],
+    "_shrinkMeta": {
+      "from": "5×5",
+      "to": "4×4",
+      "crop": "B+R",
+      "origRatio": 6.25,
+      "newRatio": 11.11,
+      "origNM": 2,
+      "newNM": 2
+    }
+  },
+  {
+    "id": "ch4-01-shared-gel",
+    "chapter": 4,
+    "title": "Safelight",
+    "role": "lesson",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        1,
+        3
+      ],
+      [
+        3,
+        2
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "R1",
+        "r": 1,
+        "c": 0,
+        "dir": "R",
+        "turn": "CW",
+        "color": "red"
+      },
+      {
+        "id": "B1",
+        "r": 1,
+        "c": 3,
+        "dir": "D",
+        "turn": "CW",
+        "color": "blue"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "R2x4",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ]
+        ]
+      }
+    ],
+    "intent": "Teach subtractive optics: the 2x4 Red gel is forced to cover Blue arrow B1, proving Blue stays frozen as a statue inside Red gel.",
+    "expectedTrap": "Trying to avoid covering B1 makes it impossible to reach R1 at [1,0].",
+    "requiredEvents": [
+      "SHARED_GEL_STATUE",
+      "STATUE_BOUNCE"
+    ],
+    "_shrinkMeta": {
+      "from": "5×5",
+      "to": "4×4",
+      "crop": "B+R",
+      "origRatio": 12.5,
+      "newRatio": 33.33,
+      "origNM": 1,
+      "newNM": 1
+    }
+  },
+  {
+    "id": "ch5-01-second-wind",
+    "chapter": 5,
+    "title": "Second Wind",
+    "role": "lesson",
+    "mode": "standard",
+    "rows": 3,
+    "cols": 5,
+    "blinks": 2,
+    "walls": [],
+    "targets": [
+      [
+        1,
+        3
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 1,
+        "c": 1,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 0,
+        "c": 3,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "H2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "Teach Double Blink: with only one 1x2 scrap, Blink 1 parks A on [2,3] to act as a statue, and Blink 2 reuses the same scrap at [1,2] to bounce B off A onto [1,1].",
+    "expectedTrap": "Moving B first drops B onto [2,3] with no way for A to climb to [1,1].",
+    "requiredEvents": [
+      "STATUE_BOUNCE",
+      "MULTI_BLINK_REQUIRED"
+    ],
+    "_shrinkMeta": {
+      "from": "5×5",
+      "to": "3×5",
+      "crop": "T+B",
+      "origRatio": 0.25,
+      "newRatio": 0.69,
+      "origNM": 8,
+      "newNM": 8
+    }
+  },
+  {
+    "id": "ch5-02-leapfrog",
+    "chapter": 5,
+    "title": "Leapfrog",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 5,
+    "blinks": 2,
+    "walls": [
+      [
+        3,
+        3
+      ]
+    ],
+    "targets": [
+      [
+        2,
+        2
+      ],
+      [
+        0,
+        3
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 1,
+        "c": 1,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 1,
+        "c": 3,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "L3_TL",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
+    ],
+    "intent": "Mutual statue leapfrog: on Blink 1, A bounces off B@[1,3] to land on [2,2]; on Blink 2, B bounces off wall [3,3] and newly parked A@[2,2] to climb to [0,3].",
+    "expectedTrap": "Moving B first with L3_TL@[1,3] lands B temptingly on [2,2] but leaves A unable to reach [0,3].",
+    "requiredEvents": [
+      "STATUE_BOUNCE",
+      "WALL_BOUNCE",
+      "MULTI_BLINK_REQUIRED"
+    ],
+    "_shrinkMeta": {
+      "from": "5×5",
+      "to": "4×5",
+      "crop": "B",
+      "origRatio": 0.39,
+      "newRatio": 0.69,
+      "origNM": 14,
+      "newNM": 14
+    }
+  },
+  {
+    "id": "ch5-11-turnstile",
+    "chapter": 5,
+    "title": "Turnstile",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 2,
+    "walls": [],
+    "targets": [
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 2,
+        "c": 2,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 3,
+        "c": 1,
+        "dir": "U",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "C",
+        "r": 1,
+        "c": 3,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "S2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "3-arrow musical chairs with Blink 1 converge clash (0 walls, 1 square): on Blink 1, S2@[2,1] converge-clashes pre-solved A with B, sending A up to [1,2] and B right to [3,3]; on Blink 2, S2@[1,3] drops C to bounce off B@[3,3] into A's vacated [2,2].",
+    "expectedTrap": "Moving C first drops C straight past row 2 with no statue at [3,3]; leaving A on [2,2] leaves [1,2] unreachable.",
+    "requiredEvents": [
+      "CLASH_CONVERGE",
+      "STATUE_BOUNCE",
+      "MULTI_BLINK_REQUIRED"
+    ],
+    "_shrinkMeta": {
+      "from": "5×6",
+      "to": "5×5",
+      "crop": "R",
+      "origRatio": 0.25,
+      "newRatio": 0.39,
+      "origNM": 12,
+      "newNM": 12
+    }
+  },
+  {
+    "id": "ch5-08-windup",
+    "chapter": 5,
+    "title": "Windup",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 2,
+    "walls": [],
+    "targets": [
+      [
+        1,
+        0
+      ],
+      [
+        3,
+        2
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 3,
+        "c": 1,
+        "dir": "R",
+        "turn": "CCW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 1,
+        "c": 1,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "C",
+        "r": 3,
+        "c": 3,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "L3_TR",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "CCW Blink 1 staging exercise (0 walls): Blink 1 (L3_TR@[4,1]) drives CCW arrow A past target [4,2] to bounce CCW off C@[4,3] onto [3,2] facing U; Blink 2 (L3_TR@[2,1]) locks A(CCW) and B(CW) into a double converge clash that spins both 180° back onto [4,2] and [2,0].",
+    "expectedTrap": "Parking A directly on [4,2] on Blink 1 looks solved (1 of 2) but leaves B pointing right with no partner to reverse B toward [2,0].",
+    "requiredEvents": [
+      "STATUE_BOUNCE",
+      "CLASH_CONVERGE",
+      "MULTI_BLINK_REQUIRED"
+    ],
+    "_shrinkMeta": {
+      "from": "6×5",
+      "to": "5×5",
+      "crop": "T",
+      "origRatio": 0.25,
+      "newRatio": 0.39,
+      "origNM": 20,
+      "newNM": 20
+    }
+  },
+  {
+    "id": "light-top-ch8-01-duskfall",
+    "chapter": 8,
+    "title": "Duskfall",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 2,
+    "walls": [],
+    "targets": [
+      [
+        2,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "D1",
+        "r": 2,
+        "c": 2,
+        "dir": "L",
+        "turn": "CCW",
+        "color": "black"
+      },
+      {
+        "id": "L1",
+        "r": 2,
+        "c": 3,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "L3_TL",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
+    ],
+    "intent": "Mixed-polarity Double Blink where Blink 1 stages positions for a Blink 2 clash/statue climax.",
+    "expectedTrap": "Trying to settle in one blink fails (1B = 0); front-loading the catch misses the Blink 2 payoff.",
+    "requiredEvents": [
+      "SHARED_SHADOW_STATUE",
+      "STATUE_BOUNCE",
+      "LIGHT_CATCH",
+      "MULTI_BLINK_REQUIRED"
+    ],
+    "_shrinkMeta": {
+      "from": "5×5",
+      "to": "4×4",
+      "crop": "B+R",
+      "origRatio": 0.39,
+      "newRatio": 1.23,
+      "origNM": 6,
+      "newNM": 6
+    }
+  }
+]
