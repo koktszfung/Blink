@@ -1,9 +1,9 @@
 # BLINK— Overnight Curated Rework Pool (`?pack=rework`)
 
 - **Live Preview URL:** https://blink-game.cloud.run/?pack=rework
-- **Total Audited `EARNED` Puzzles:** **47** *(Wave 1: 12 Ch. 7 + Wave 2: 14 Ch. 8 + Wave 3: 12 Surgical + Wave 4A: 9 Bottom-Elo complete; Wave 4B in progress)*
-- **Latest Deployed Commit:** `860057d` *(Wave 4A checkpoint deploying now)*
-- **Locked Invariants Verified:** `git diff main -- src/levels/campaign.json src/engine.js` is empty; `0 WARN`; `1/1` raw/effective solutions; zero silent chain-blocks; all walls/edgeWalls load-bearing.
+- **Total Audited `EARNED` Puzzles:** **55** *(Wave 1: 12 Ch. 7 + Wave 2: 14 Ch. 8 + Wave 3: 12 Surgical + Wave 4A: 9 Bottom-Elo + Wave 4B: 8 Ch. 9 Open-Grid Optics Walls — ALL WAVES COMPLETE)*
+- **Latest Deployed Commit:** `fabba75` *(55-puzzle Wave 4B release on `main`)*
+- **Locked Invariants Verified:** `git diff d548270 -- src/levels/campaign.json src/engine.js` is empty; `0 WARN`; `1/1` raw/effective solutions; zero silent chain-blocks; all solid walls, internal edgeWalls, and colored edgeWalls (dual-ablation) load-bearing.
 
 ---
 
@@ -82,11 +82,30 @@
 
 ---
 
+## Wave 4B — Ch. 9 Open-Grid Optics-Wall Gems (8 `EARNED`, ALL `efs=false`, dual-ablation PASS)
+
+> Existing `src/levels/optic_wall_candidates.json` (11 levels) audited separately in `docs/deduction_audit/optic_walls_audit.md`: **0/11 open-grid `EARNED`** (1 clean lesson `Sieve`, 3 greedy-B1 `SHALLOW`/`ZERO_THOUGHT`, 7 suffocated `3×3` / `|S|=36` `TRIAL_AND_ERROR`).
+
+| Wave | Replaces | ID | Title | Ch | Mode/Blinks | Grid | Arrows | Ticks | \|S\| | Anti-Autopilot Check | Broken First Instinct | Visible Still-Board Anchor |
+|---|---|---|---|---:|---|---|---:|---:|---:|---|---|---|
+| W4B | `optic-walls-v2 (Sw)` | `rw-ch9-01-crossgate` | Crossgate | 9 | Sw / 1B | 4×4 | 3 | 4 | 1716 | `allAw=336, cwDual=PASS, efs=0` | Putting leftward Red directly behind the Blue thin wall to enter `[1,0]` bounces Red downward instead of through. | With zero solid walls, the two wall-blind Blue arrows must execute a mutual double-converge handshake to turn twice and slip through the Blue gate. |
+| W4B | `optic-walls-v2 (Sw)` | `rw-ch9-02-twinpane` | Twinpane | 9 | Sw / 1B | 4×5 | 3 | 5 | 3360 | `allAw=60, 2×cwDual=PASS, efs=0` | Sending Red solo off the solid wall through the Red gate and off the Blue gate into `[3,3]` leaves leftward Blue unable to reach `[1,3]`. | Blue at `[1,2]` bounces downward off wall `[1,1]` and needs Red climbing from `[3,2]` to clash head-on, sending Blue right and Red through the Red gate into the Blue gate. |
+| W4B | `optic-walls-v2 (Sw)` | `rw-ch9-03-redrelay` | Redrelay | 9 | Sw / 1B | 4×4 | 3 | 4 | 1716 | `allAw=120, cwDual=PASS, efs=0` | Dropping Red through the Red gate and Blue bouncing off it into `[1,3]` leaves leftward Black with zero walls to turn. | Black must converge-clash on Tick 1 with Blue (`Blue→[3,3]`), turning Black upward into the cell Red just vacated to bounce off the Red gate into `[1,3]`. |
+| W4B | `optic-walls-v2 (Sw)` | `rw-ch9-04-mirrorgate` | Mirrorgate | 9 | Sw / 1B | 4×4 | 3 | 5 | 1320 | `allAw=210, cwDual=PASS, efs=0` | Bouncing downward Red off the Blue gate sends Red sideways along row 2 instead of upward toward `[0,1]`. | Stack Red behind Blue in col 1 so Blue passes the Blue gate while Red bounces right into a mirror-twin converge clash with solid-wall-bounced Blue, turning both up. |
+| W4B | `optic-walls-v2 (2B)` | `rw-ch9-05-spanfold` | Spanfold | 9 | Std / 2B | 4×5 | 3 | 5 | 81 | `1B:0, sB1=9, gB1=2 (0W), cwDual=PASS` | Dropping the T-scrap on the left in Blink 1 immediately lands Black or Red on a target, stranding Blue 4 columns from `[2,0]`. | Blue must cross 4 columns with a 3-wide scrap, forcing Blink 1 onto the right so Red bounces off the Blue gate while Blue passes through it into a 3-arrow Blink-2 T-sweep. |
+| W4B | `optic-walls-v2 (2B)` | `rw-ch9-06-bankgate` | Bankgate | 9 | Std / 2B | 4×5 | 2 | 6 | 144 | `1B:0, sB1=12, gB1W=0, cwDual=PASS` | Waking both adjacent arrows in Blink 1 causes Blue to rear-end Red while Red turns off the Blue gate, deflecting Blue off-target. | Red needs a 2-wall bank-shot (Blue gate then solid wall `[0,1]`) to face right; Blink 1 isolates Red on col 1 while keeping Blue asleep, then Blink 2 sweeps both home. |
+| W4B | `optic-walls-v2 (2B)` | `rw-ch9-07-doorstep` | Doorstep | 9 | Std / 2B | 4×5 | 2 | 5 | 81 | `1B:0, sB1=9, gB1=1 (0W), cwDual=PASS` | Waking both arrows in Blink 1 immediately lands Black on `[1,3]`, but Blue rear-ends Black during its 2-wall U-turn in place. | Because Black spends two ticks turning in place off wall `[1,0]` and the Blue gate, Blink 1 wakes Black alone to clear the doorstep for Blue to glide through the Blue gate in Blink 2. |
+| W4B | `optic-walls-v2 (2B)` | `rw-ch9-08-liftgate` | Liftgate | 9 | Std / 2B | 4×5 | 3 | 5 | 81 | `1B:0, sB1=7, gB1=2 (0W), cwDual=PASS` | Dropping the T-scrap on row 1 in Blink 1 lands both Red and Blue across the Red gate immediately, stranding the southern Red 3 rows short. | The southern Red must climb 3 rows with a 2-tall scrap, forcing Blink 1 to lift it onto `[1,1]` before Blink 2 runs a synchronized vacate-and-pass Red-gate sweep. |
+
+---
+
 ## Audit Rejection Stats
 
-| Wave | Shortlisted (Hard-Gate Pass) | Audited in Pass 1–3 | Accepted (`EARNED`) | Rejected (`ZERO_THOUGHT` / `SHALLOW` / `TRIAL_AND_ERROR`) | Main Rejection Reasons |
+| Wave | Shortlisted (Hard-Gate Pass) | Audited in Pass 1–3 | Accepted (`EARNED`) | Rejected (`ZERO_THOUGHT` / `SHALLOW` / `TRIAL_AND_ERROR` / Dedup) | Main Rejection Reasons |
 |---|---:|---:|---:|---:|---|
 | Wave 1 (Ch. 7) | 22 + 9 bench | 20 | **12** | **8** | Bench Pure Light Std had `midC=0` open-lane autopilot (4); `Carve1` & `BoxSC1` had `dStartF=0` visual-fit snap (2); `LightSw1` & `LightSw3` had decoupled 1-step drops (2). |
 | Wave 2 (Ch. 8) | 42 | 19 | **14** | **5** | `MixStd3`–`MixStd7` were straight-facing 2-arrow clashes or 2–3 strict polarity fits with no broken first instinct (`SHALLOW`). |
 | Wave 3 (Ch. 1/4/5/6) | 42 | 14 | **12** | **2** | `OptSw3` had a decoupled 1-step drop (`SHALLOW`); `OptSw8` required an opaque 8-tick corner dance (`TRIAL_AND_ERROR`). |
 | Wave 4A (Bottom-Elo) | 24 | 9 | **9** | **0** | Tight pre-gates (all-coupled Sw, chiral ablation, `efs=false`, `naiveW=0`) delivered 9/9 clean `EARNED` upgrades. |
+| Wave 4B (Ch. 9 + `optic_wall_candidates`) | 18 + 11 existing | 29 | **8** | **21** | Existing `optic_wall_candidates.json`: 0/11 open-grid `EARNED` (1 lesson, 3 greedy-B1 `SHALLOW`/`ZERO_THOUGHT`, 7 suffocated `3×3` `TRIAL_AND_ERROR`). Mined Wave 4B: 3 uncoupled Sw (`SHALLOW`), 4 simple 2B repeats (`SHALLOW`), 3 Sw held out for structural deduplication. |
+| **TOTAL** | **168** | **91** | **55** | **36** | **60.4% Pass-3 acceptance rate across 91 human-eye audited candidates; 0 `ZERO_THOUGHT`, 0 `SHALLOW`, 0 `TRIAL_AND_ERROR` admitted.** |
