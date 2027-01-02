@@ -183,12 +183,14 @@ test('Shuffled Elo, Bradley-Terry MLE, and repeat/alias consistency work accurat
   assert.equal(rc.agreementRate, 0.5);
 });
 
-test('Precomputed docs/level_metrics.json covers all 71 levels with complete schema', () => {
+test('Precomputed docs/level_metrics.json covers campaign, prototypes, light_prototypes, and swarm_candidates_light with complete schema', () => {
   const { catalog } = loadLevelCatalog();
   const metrics = loadPrecomputedMetrics();
-  assert.equal(metrics.size, 71);
+  assert.ok(metrics.size >= catalog.size, `Expected at least ${catalog.size} metric entries, got ${metrics.size}`);
   for (const id of catalog.keys()) {
-    const rec = metrics.get(id);
+    assert.ok(metrics.has(id), `Missing precomputed metrics for ${id}`);
+  }
+  for (const [id, rec] of metrics.entries()) {
     assert.ok(rec, `Missing precomputed metrics for ${id}`);
     assert.equal(typeof rec.totalPlacements, 'number');
     assert.equal(typeof rec.minTicks, 'number');
@@ -198,6 +200,7 @@ test('Precomputed docs/level_metrics.json covers all 71 levels with complete sch
     assert.equal(typeof rec.WALL_BOUNCE, 'boolean');
     assert.equal(typeof rec.OVERLAP_REQUIRED, 'boolean');
     assert.equal(typeof rec.MULTI_BLINK_REQUIRED, 'boolean');
+    assert.equal(typeof rec.hasLightArrows, 'boolean');
     if (rec.blinks === 1) assert.equal(rec.ablationSingleBlink, null);
     if (rec.mode === 'switcheroo') assert.equal(rec.ablationOverlapDisabled, null);
   }

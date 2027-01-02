@@ -318,8 +318,17 @@ function main() {
 
   const campaignPath = path.join(ROOT_DIR, 'src/levels/campaign.json');
   const protoPath = path.join(ROOT_DIR, 'src/levels/expansion_prototypes.json');
+  const lightProtoPath = path.join(ROOT_DIR, 'src/levels/light_prototypes.json');
+  const lightCandPath = path.join(ROOT_DIR, 'src/levels/swarm_candidates_light.json');
+
   const campaignLevels = JSON.parse(fs.readFileSync(campaignPath, 'utf8'));
   const protoLevels = JSON.parse(fs.readFileSync(protoPath, 'utf8'));
+  const lightProtoLevels = fs.existsSync(lightProtoPath)
+    ? JSON.parse(fs.readFileSync(lightProtoPath, 'utf8'))
+    : [];
+  const lightCandLevels = fs.existsSync(lightCandPath)
+    ? JSON.parse(fs.readFileSync(lightCandPath, 'utf8'))
+    : [];
 
   const entries = [];
   for (const lvl of campaignLevels) {
@@ -327,6 +336,12 @@ function main() {
   }
   for (const lvl of protoLevels) {
     entries.push(computeLevelMetrics(lvl, 'prototypes'));
+  }
+  for (const lvl of lightProtoLevels) {
+    entries.push(computeLevelMetrics(lvl, 'light_prototypes'));
+  }
+  for (const lvl of lightCandLevels) {
+    entries.push(computeLevelMetrics(lvl, 'light_candidates'));
   }
 
   const elapsedMs = Math.round(performance.now() - t0);
@@ -336,6 +351,8 @@ function main() {
     totalLevels: entries.length,
     campaignCount: campaignLevels.length,
     prototypeCount: protoLevels.length,
+    lightPrototypeCount: lightProtoLevels.length,
+    lightCandidateCount: lightCandLevels.length,
     levels: entries,
   };
 
@@ -343,7 +360,7 @@ function main() {
   fs.writeFileSync(outPath, JSON.stringify(payload, null, 2) + '\n', 'utf8');
 
   console.log(
-    `Exported ${entries.length} level metrics (${campaignLevels.length} campaign + ${protoLevels.length} prototypes) -> ${path.relative(ROOT_DIR, outPath)} in ${elapsedMs}ms`
+    `Exported ${entries.length} level metrics (${campaignLevels.length} campaign + ${protoLevels.length} prototypes + ${lightProtoLevels.length} light_prototypes + ${lightCandLevels.length} light_candidates) -> ${path.relative(ROOT_DIR, outPath)} in ${elapsedMs}ms`
   );
 }
 
