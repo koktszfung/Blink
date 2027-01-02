@@ -530,6 +530,27 @@ html, body {
   opacity: 0.28;
 }
 
+/* High-contrast rag-paper rim + illuminated carved hook for arrows under double gels (Red+Blue plum pockets) */
+.arrow-node.under-double-gel:not(.draggable-arrow),
+.board-frame.phase-playing .arrow-node.under-double-gel {
+  --dart-rim-stroke: #FCF8F0;
+  --dart-rim-fill: #FCF8F0;
+  --dart-rim-opacity: 0.94;
+}
+
+.arrow-node.hidden-under.under-double-gel:not(.draggable-arrow) {
+  opacity: 0.88;
+  --dart-rim-opacity: 0.92;
+}
+
+/* Subtle contrast lift for awake arrows under a matching single gel (keeps red-on-red / blue-on-blue legible) */
+.arrow-node.hidden-under.under-gel:not(.draggable-arrow) {
+  opacity: 0.64;
+  --dart-rim-stroke: #FCF8F0;
+  --dart-rim-fill: #FCF8F0;
+  --dart-rim-opacity: 0.76;
+}
+
 /* Keep Switcheroo raised tokens legible & grabbable even when seated over a pinned scrap */
 .arrow-node.draggable-arrow.hidden-under {
   opacity: 1;
@@ -615,6 +636,12 @@ html, body {
     --light-dart-fill: Canvas;
     --light-dart-stroke: CanvasText;
     --light-dart-hook: CanvasText;
+  }
+
+  .arrow-node.under-double-gel,
+  .arrow-node.under-gel {
+    --dart-rim-stroke: Canvas;
+    --dart-rim-fill: Canvas;
   }
 }
 

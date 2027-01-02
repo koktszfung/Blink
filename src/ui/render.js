@@ -559,7 +559,7 @@ export function arrowGlyphMarkup(color = 'black', turn = 'CW', polarity = 'dark'
   const ink = INK_HEX[color] || INK_HEX.black;
   const maskId = `dart_mask_${++dartMaskCounter}`;
 
-  const cwCore = `<defs><mask id="${maskId}"><rect width="100" height="100" fill="white"/><path d="M31 42 L47 42 L47 54" fill="none" stroke="black" stroke-width="5" stroke-linejoin="miter" stroke-linecap="square"/><path d="M39.5 52 L54.5 52 L47 62 Z" fill="black"/></mask></defs><path d="M12 16 L88 50 L12 84 L24 50 Z" fill="currentColor" mask="url(#${maskId})"/>`;
+  const cwCore = `<defs><mask id="${maskId}"><rect width="100" height="100" fill="white"/><path d="M31 42 L47 42 L47 54" fill="none" stroke="black" stroke-width="5" stroke-linejoin="miter" stroke-linecap="square"/><path d="M39.5 52 L54.5 52 L47 62 Z" fill="black"/></mask></defs><path class="dark-dart-rim" d="M12 16 L88 50 L12 84 L24 50 Z" fill="var(--dart-rim-fill, #FCF8F0)" stroke="var(--dart-rim-stroke, #FCF8F0)" stroke-width="10" stroke-linejoin="round" opacity="var(--dart-rim-opacity, 0)"/><path class="dark-dart-body" d="M12 16 L88 50 L12 84 L24 50 Z" fill="currentColor" mask="url(#${maskId})"/>`;
 
   const body = isCCW
     ? `<g transform="translate(0 100) scale(1 -1)">${cwCore}</g>`

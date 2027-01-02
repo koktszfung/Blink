@@ -27,7 +27,7 @@ import {
   scrapBounds,
   updateArrowFootprintSVG,
   updateScrapFootprintSVG,
-} from './render.js?v=24';
+} from './render.js?v=25';
 import { SoundEngine } from './sound.js?v=22';
 
 const _INIT_PARAMS = new URLSearchParams(window.location.search);
@@ -687,12 +687,26 @@ function updateArrowsDOM(animate = true, gridOverride = null) {
 
     const rr = Math.round(a.r);
     const cc = Math.round(a.c);
+    const cell = rr >= 0 && rr < lvl.rows && cc >= 0 && cc < lvl.cols ? grid[rr][cc] : null;
     const isLight = a.polarity === 'light';
-    const awakeNow =
-      !a.failed && rr >= 0 && rr < lvl.rows && cc >= 0 && cc < lvl.cols
-        ? isArrowHidden(grid[rr][cc], a.color, a.polarity)
-        : false;
+    const awakeNow = !a.failed && cell ? isArrowHidden(cell, a.color, a.polarity) : false;
+    const underDoubleGel =
+      !a.failed &&
+      !isLight &&
+      !!cell &&
+      !cell.hasOpaque &&
+      (isOpaquePocket(cell) || (cell.scrapCount >= 2 && (cell.hasRed || cell.hasBlue)));
+    const underSingleGel =
+      !a.failed &&
+      !isLight &&
+      !!cell &&
+      !cell.hasOpaque &&
+      !underDoubleGel &&
+      (cell.hasRed || cell.hasBlue);
+
     node.classList.toggle('hidden-under', !vellum && !isLight && awakeNow);
+    node.classList.toggle('under-double-gel', underDoubleGel);
+    node.classList.toggle('under-gel', underSingleGel);
     node.classList.toggle('light-covered', isLight && !a.failed && !awakeNow);
 
     node.style.transform = `translate(${a.c * 100}%, ${a.r * 100}%)`;
