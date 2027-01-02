@@ -7,17 +7,18 @@
 
 import {
   RUNTIME_EVENTS,
+  edgeWallColor,
   edgeWallKey,
   getPerimeterEdgeWalls,
   isPerimeterSealed,
   isValidEdgeWall,
   isValidScrapPlacement,
-} from '../engine.js?v=22';
+} from '../engine.js?v=26';
 import {
   evaluateAudit as mainEvaluateAudit,
   solveLevel as mainSolveLevel,
   validateEdgeWalls,
-} from '../solver_core.js?v=22';
+} from '../solver_core.js?v=26';
 import {
   DIR_DEG,
   INK_HEX,
@@ -26,7 +27,7 @@ import {
   humanScrapLabel,
   scrapBounds,
   svgEl,
-} from './render.js?v=22';
+} from './render.js?v=26';
 
 const ALL_REQUIRED_EVENTS = [...RUNTIME_EVENTS, 'OVERLAP_REQUIRED', 'MULTI_BLINK_REQUIRED'];
 const ROLES = ['lesson', 'exercise', 'exam', 'surprise'];
@@ -171,8 +172,12 @@ function normalizeDraft(raw) {
   if (Array.isArray(raw.edgeWalls)) {
     const seenEdges = new Set();
     for (const ew of raw.edgeWalls) {
-      if (!Array.isArray(ew) || ew.length !== 3) continue;
-      const item = [Number(ew[0]), Number(ew[1]), String(ew[2])];
+      if (!Array.isArray(ew) || (ew.length !== 3 && ew.length !== 4)) continue;
+      const color = ew.length === 4 ? String(ew[3]) : 'black';
+      const item =
+        color === 'red' || color === 'blue'
+          ? [Number(ew[0]), Number(ew[1]), String(ew[2]), color]
+          : [Number(ew[0]), Number(ew[1]), String(ew[2])];
       if (!isValidEdgeWall(rows, cols, item)) continue;
       const k = edgeWallKey(item[0], item[1], item[2]);
       if (!seenEdges.has(k)) {
@@ -276,7 +281,9 @@ function toCleanLevelJson(draft) {
   };
 
   if (Array.isArray(draft.edgeWalls) && draft.edgeWalls.length > 0) {
-    clean.edgeWalls = draft.edgeWalls.map(([r, c, o]) => [r, c, o]);
+    clean.edgeWalls = draft.edgeWalls.map((ew) =>
+      ew[3] === 'red' || ew[3] === 'blue' ? [ew[0], ew[1], ew[2], ew[3]] : [ew[0], ew[1], ew[2]]
+    );
   }
 
   clean.targets = draft.targets.map(([r, c]) => [r, c]);
@@ -439,7 +446,7 @@ class SolverRunner {
     if (this.workerBroken || typeof Worker === 'undefined') return null;
     if (this.worker) return this.worker;
     try {
-      const w = new Worker(new URL('./solver_worker.js?v=22', import.meta.url), { type: 'module' });
+      const w = new Worker(new URL('./solver_worker.js?v=26', import.meta.url), { type: 'module' });
       w.addEventListener('message', (e) => {
         const msg = e.data || {};
         if (!this.pending || msg.jobId !== this.pending.jobId) return;
@@ -523,6 +530,7 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
   const swarmCandidates = [];
   const seenCandIds = new Set();
   for (const src of [
+    { url: './src/levels/optic_wall_candidates.json?v=26', group: 'proto' },
     { url: './src/levels/swarm_candidates_light.json?v=22', group: 'swarm' },
     { url: './src/levels/light_prototypes.json?v=22', group: 'proto' },
     { url: './src/levels/expansion_prototypes.json?v=22', group: 'proto' },
@@ -817,7 +825,15 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
     if (state.paintTool === 'edge' && state.hoverEdge) {
       const [er, ec, orient] = state.hoverEdge;
       if (isValidEdgeWall(rows, cols, state.hoverEdge)) {
-        const exists = hasEdgeWallCoord(state.draft.edgeWalls, er, ec, orient);
+        const curColor = getEdgeWallColorAt(state.draft.edgeWalls, er, ec, orient);
+        const nextPreviewStroke =
+          curColor === null
+            ? '#2E6F4E'
+            : curColor === 'black'
+              ? INK_HEX.red
+              : curColor === 'red'
+                ? INK_HEX.blue
+                : '#B85A3A';
         const x1 = ec;
         const y1 = er;
         const x2 = orient === 'H' ? ec + 1 : ec;
@@ -829,7 +845,7 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
             y1,
             x2,
             y2,
-            stroke: exists ? '#B85A3A' : '#2E6F4E',
+            stroke: nextPreviewStroke,
             'stroke-width': 6.5,
             'stroke-linecap': 'square',
             'stroke-dasharray': '5 4',
@@ -864,7 +880,9 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
   function updateCoordBadge() {
     if (!state.draft) return;
     if (state.paintTool === 'edge' && state.hoverEdge) {
-      ui.coordBadge.textContent = `[${state.hoverEdge[0]}, ${state.hoverEdge[1]}, ${state.hoverEdge[2]}]`;
+      const [er, ec, eo] = state.hoverEdge;
+      const col = getEdgeWallColorAt(state.draft.edgeWalls, er, ec, eo);
+      ui.coordBadge.textContent = col && col !== 'black' ? `[${er}, ${ec}, ${eo}, ${col}]` : `[${er}, ${ec}, ${eo}]`;
     } else if (state.hoverCell) {
       ui.coordBadge.textContent = `[${state.hoverCell[0]}, ${state.hoverCell[1]}]`;
     } else {
@@ -908,8 +926,9 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
     return arr.filter(([ar, ac]) => !(ar === r && ac === c));
   }
 
-  function hasEdgeWallCoord(arr, r, c, orient) {
-    return arr.some(([er, ec, eo]) => er === r && ec === c && eo === orient);
+  function getEdgeWallColorAt(arr, r, c, orient) {
+    const found = arr.find(([er, ec, eo]) => er === r && ec === c && eo === orient);
+    return found ? edgeWallColor(found) : null;
   }
 
   function removeEdgeWallCoord(arr, r, c, orient) {
@@ -920,14 +939,20 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
     const d = state.draft;
     const [r, c, orient] = edge;
     if (!isValidEdgeWall(d.rows, d.cols, edge)) return false;
-    const exists = hasEdgeWallCoord(d.edgeWalls, r, c, orient);
+    const curColor = getEdgeWallColorAt(d.edgeWalls, r, c, orient);
     let changed = false;
-    if (strokeMode === 'add' && !exists) {
-      d.edgeWalls.push([r, c, orient]);
-      changed = true;
-    } else if (strokeMode === 'remove' && exists) {
-      d.edgeWalls = removeEdgeWallCoord(d.edgeWalls, r, c, orient);
-      changed = true;
+    if (strokeMode === 'remove') {
+      if (curColor !== null) {
+        d.edgeWalls = removeEdgeWallCoord(d.edgeWalls, r, c, orient);
+        changed = true;
+      }
+    } else {
+      const targetColor = strokeMode === 'red' || strokeMode === 'blue' ? strokeMode : 'black';
+      if (curColor !== targetColor) {
+        d.edgeWalls = removeEdgeWallCoord(d.edgeWalls, r, c, orient);
+        d.edgeWalls.push(targetColor === 'black' ? [r, c, orient] : [r, c, orient, targetColor]);
+        changed = true;
+      }
     }
     if (changed) {
       markDraftChanged({ renderSetup: true, renderPieces: false, renderJson: true });
@@ -1087,8 +1112,17 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
       const edge = getEdgeFromPointer(e);
       if (!edge) return;
       e.preventDefault();
-      const exists = hasEdgeWallCoord(state.draft.edgeWalls, edge[0], edge[1], edge[2]);
-      const strokeMode = e.button === 2 ? 'remove' : exists ? 'remove' : 'add';
+      const curColor = getEdgeWallColorAt(state.draft.edgeWalls, edge[0], edge[1], edge[2]);
+      const strokeMode =
+        e.button === 2
+          ? 'remove'
+          : curColor === null
+            ? 'black'
+            : curColor === 'black'
+              ? 'red'
+              : curColor === 'red'
+                ? 'blue'
+                : 'remove';
       state.dragStroke = {
         pointerId: e.pointerId,
         tool: 'edge',
@@ -1099,8 +1133,9 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
         boardInner.setPointerCapture(e.pointerId);
       } catch (_) {}
       state.hoverEdge = edge;
-      updateCoordBadge();
       applyPaintAtEdge(edge, strokeMode);
+      updateCoordBadge();
+      renderGridOverlay();
       return;
     }
 
@@ -1318,7 +1353,7 @@ export async function initEditor(appApi, { initialCampaignIdx = 0 } = {}) {
 
       const hint = document.createElement('span');
       hint.className = 'ed-paint-hint';
-      hint.textContent = `${state.draft.edgeWalls.length} edge${state.draft.edgeWalls.length === 1 ? '' : 's'} — click/drag any interior or border line.`;
+      hint.textContent = `${state.draft.edgeWalls.length} edge${state.draft.edgeWalls.length === 1 ? '' : 's'} — click cycles black → red → blue → clear.`;
       ui.paintSub.appendChild(hint);
     } else if (state.paintTool === 'arrow' && !isSwitch) {
       const prevBox = document.createElement('div');

@@ -8,11 +8,12 @@
  */
 
 import {
+  edgeWallColor,
   isOpaquePocket,
   isPerimeterEdgeWall,
   isPerimeterSealed,
   isValidEdgeWall,
-} from '../engine.js?v=22';
+} from '../engine.js?v=26';
 
 export const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -637,12 +638,24 @@ export function renderEdgeWallsSVG(level, svgNode) {
     );
   }
 
+  // Partition solid black edges vs colored ("red" | "blue") filter edges so colored edges
+  // sit cleanly above adjacent solid edges at T-junctions while all halos stay underneath.
+  const solidEdges = [];
+  const coloredEdges = [];
   for (const ew of edgeWalls) {
     if (!isValidEdgeWall(rows, cols, ew)) continue;
     const [r, c, orient] = ew;
     const isPerim = isPerimeterEdgeWall(rows, cols, r, c, orient);
     if (sealed && isPerim) continue;
+    const color = edgeWallColor(ew);
+    if (color === 'red' || color === 'blue') {
+      coloredEdges.push([r, c, orient, color, isPerim]);
+    } else {
+      solidEdges.push([r, c, orient, isPerim]);
+    }
+  }
 
+  for (const [r, c, orient, isPerim] of solidEdges) {
     const x1 = c;
     const y1 = r;
     const x2 = orient === 'H' ? c + 1 : c;
@@ -687,6 +700,65 @@ export function renderEdgeWallsSVG(level, svgNode) {
         'stroke-width': 1.15,
         'stroke-linecap': 'butt',
         'vector-effect': 'non-scaling-stroke',
+      },
+      coreGroup
+    );
+  }
+
+  for (const [r, c, orient, color, isPerim] of coloredEdges) {
+    const x1 = c;
+    const y1 = r;
+    const x2 = orient === 'H' ? c + 1 : c;
+    const y2 = orient === 'H' ? r : r + 1;
+    const inkStroke = color === 'red' ? INK_HEX.red : INK_HEX.blue;
+
+    // Layer 1: Wide opaque warm-paper separation casing so Red/Blue gels & plum pockets never bleed into wall color
+    svgEl(
+      'line',
+      {
+        x1,
+        y1,
+        x2,
+        y2,
+        stroke: '#FCF8F0',
+        'stroke-width': isPerim ? 12.2 : 11.8,
+        'stroke-linecap': 'square',
+        'vector-effect': 'non-scaling-stroke',
+        'data-edge-color': color,
+      },
+      haloGroup
+    );
+    // Layer 2: Crisp high-contrast vermilion/cobalt barrier stroke (heavier than scrap outlines)
+    svgEl(
+      'line',
+      {
+        x1,
+        y1,
+        x2,
+        y2,
+        stroke: inkStroke,
+        'stroke-width': isPerim ? 7.6 : 7.2,
+        'stroke-linecap': 'square',
+        'vector-effect': 'non-scaling-stroke',
+        'data-edge-color': color,
+      },
+      inkGroup
+    );
+    // Layer 3: Structural permeability tell (colorblind- & gel-safe segmented optical center slot)
+    svgEl(
+      'line',
+      {
+        x1,
+        y1,
+        x2,
+        y2,
+        stroke: '#FCF8F0',
+        'stroke-width': 2.2,
+        'stroke-linecap': 'butt',
+        'stroke-dasharray': '5 4',
+        'stroke-dashoffset': '2',
+        'vector-effect': 'non-scaling-stroke',
+        'data-edge-color': color,
       },
       coreGroup
     );

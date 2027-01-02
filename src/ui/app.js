@@ -6,11 +6,12 @@
 import {
   computeVisibilityGrid,
   isArrowHidden,
+  isColoredEdgeWall,
   isOpaquePocket,
   isValidArrowPlacement,
   isValidScrapPlacement,
   simulateBlink,
-} from '../engine.js?v=22';
+} from '../engine.js?v=26';
 import {
   DIR_DEG,
   addTrailSVG,
@@ -27,11 +28,12 @@ import {
   scrapBounds,
   updateArrowFootprintSVG,
   updateScrapFootprintSVG,
-} from './render.js?v=25';
+} from './render.js?v=26';
 import { SoundEngine } from './sound.js?v=22';
 
 const _INIT_PARAMS = new URLSearchParams(window.location.search);
 const PACK_PARAM = _INIT_PARAMS.get('pack');
+const IS_OPTIC_WALLS_PACK = PACK_PARAM === 'optic-walls';
 const IS_LIGHT_PACK = PACK_PARAM === 'light';
 const IS_LIGHT_CANDIDATES_PACK = PACK_PARAM === 'light-candidates';
 const IS_REPLACEMENTS_PACK = PACK_PARAM === 'replacements';
@@ -41,28 +43,32 @@ const IS_ANY_LIGHT_PACK = IS_LIGHT_PACK || IS_LIGHT_CANDIDATES_PACK || IS_LIGHT_
 const IS_EDITOR_QUERY = _INIT_PARAMS.get('editor') === '1';
 const IS_RANK_QUERY = _INIT_PARAMS.get('rank') === '1';
 
-const STORAGE_KEY = IS_REPLACEMENTS_PACK
-  ? 'blink_replacements_solved_ids_v1'
-  : IS_LIGHT_CH7_PACK
-    ? 'blink_light_ch7_solved_ids_v1'
-    : IS_LIGHT_CH8_PACK
-      ? 'blink_light_ch8_solved_ids_v1'
-      : IS_LIGHT_CANDIDATES_PACK
-        ? 'blink_light_candidates_solved_ids_v1'
-        : IS_LIGHT_PACK
-          ? 'blink_light_solved_ids_v1'
-          : 'blink_solved_ids_v1';
-const HIGHEST_KEY = IS_REPLACEMENTS_PACK
-  ? 'blink_replacements_highest_reached_v1'
-  : IS_LIGHT_CH7_PACK
-    ? 'blink_light_ch7_highest_reached_v1'
-    : IS_LIGHT_CH8_PACK
-      ? 'blink_light_ch8_highest_reached_v1'
-      : IS_LIGHT_CANDIDATES_PACK
-        ? 'blink_light_candidates_highest_reached_v1'
-        : IS_LIGHT_PACK
-          ? 'blink_light_highest_reached_v1'
-          : 'blink_highest_reached_v1';
+const STORAGE_KEY = IS_OPTIC_WALLS_PACK
+  ? 'blink_optic_walls_solved_ids_v1'
+  : IS_REPLACEMENTS_PACK
+    ? 'blink_replacements_solved_ids_v1'
+    : IS_LIGHT_CH7_PACK
+      ? 'blink_light_ch7_solved_ids_v1'
+      : IS_LIGHT_CH8_PACK
+        ? 'blink_light_ch8_solved_ids_v1'
+        : IS_LIGHT_CANDIDATES_PACK
+          ? 'blink_light_candidates_solved_ids_v1'
+          : IS_LIGHT_PACK
+            ? 'blink_light_solved_ids_v1'
+            : 'blink_solved_ids_v1';
+const HIGHEST_KEY = IS_OPTIC_WALLS_PACK
+  ? 'blink_optic_walls_highest_reached_v1'
+  : IS_REPLACEMENTS_PACK
+    ? 'blink_replacements_highest_reached_v1'
+    : IS_LIGHT_CH7_PACK
+      ? 'blink_light_ch7_highest_reached_v1'
+      : IS_LIGHT_CH8_PACK
+        ? 'blink_light_ch8_highest_reached_v1'
+        : IS_LIGHT_CANDIDATES_PACK
+          ? 'blink_light_candidates_highest_reached_v1'
+          : IS_LIGHT_PACK
+            ? 'blink_light_highest_reached_v1'
+            : 'blink_highest_reached_v1';
 const TOUCH_DRAG_OFFSET_Y = 48;
 const DRAG_MOVE_THRESHOLD_PX = 6;
 
@@ -248,6 +254,22 @@ const FIELD_GUIDE_LIGHT_ENTRY = {
     '<strong>Inverted Polarity:</strong> Hollow light-ink darts wake in open light and freeze solid when covered by any opaque scrap.',
     '<strong>Catch &amp; Pin:</strong> Stepping onto a covered cell catches and freezes a light dart; covering a light dart pins it as a statue inside shadow.',
     '<strong>Seam Clashes:</strong> A dark dart in shadow and a light dart in open light can clash head-on or converge right across a shadow boundary.',
+  ],
+};
+
+const FIELD_GUIDE_OPTIC_WALLS_ENTRY = {
+  title: 'Optic Filter Walls',
+  icon: `
+    <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+      <line x1="12" y1="5" x2="12" y2="31" stroke="#D13B2E" stroke-width="6" stroke-linecap="square" />
+      <line x1="12" y1="5" x2="12" y2="31" stroke="#FCF8F0" stroke-width="1.8" stroke-dasharray="4 3" />
+      <line x1="24" y1="5" x2="24" y2="31" stroke="#1D63A8" stroke-width="6" stroke-linecap="square" />
+      <line x1="24" y1="5" x2="24" y2="31" stroke="#FCF8F0" stroke-width="1.8" stroke-dasharray="4 3" />
+    </svg>
+  `,
+  bullets: [
+    '<strong>Matching Passes:</strong> Perforated Red thin walls let Red darts pass straight through; Blue thin walls let Blue darts pass straight through.',
+    '<strong>Mismatched Bounces:</strong> Opposite-color and charcoal darts bounce 90° off colored thin walls. Solid black bars block every color.',
   ],
 };
 
@@ -1899,25 +1921,37 @@ function levelHasMixedPolarity(lvl) {
   return hasDark && hasLight;
 }
 
+function levelHasColoredEdgeWalls(lvl) {
+  if (!lvl || !Array.isArray(lvl.edgeWalls)) return false;
+  return lvl.edgeWalls.some((ew) => isColoredEdgeWall(ew));
+}
+
 function openFieldGuide() {
   const unlockedLevel = getUnlockedLevelNumber();
   const activeLvl = getLevel();
   const hasLight = levelHasLightArrows(activeLvl);
   const hasMixed = levelHasMixedPolarity(activeLvl);
+  const hasColoredWalls = IS_OPTIC_WALLS_PACK || levelHasColoredEdgeWalls(activeLvl);
   dom.rulesGrid.innerHTML = '';
 
   if (IS_ANY_LIGHT_PACK) {
     dom.rulesGrid.appendChild(renderFieldGuideRow(FIELD_GUIDE_LIGHT_ENTRY, true));
+  }
+  if (hasColoredWalls) {
+    dom.rulesGrid.appendChild(renderFieldGuideRow(FIELD_GUIDE_OPTIC_WALLS_ENTRY, true));
   }
 
   for (const entry of FIELD_GUIDE_ENTRIES) {
     if (IS_ANY_LIGHT_PACK && (entry.unlockChapter === 4 || entry.unlockChapter === 7 || entry.unlockChapter === 8)) {
       continue; // Light preview packs use the standalone monochrome Light-Movers card above
     }
+    if (IS_OPTIC_WALLS_PACK && (entry.unlockChapter === 7 || entry.unlockChapter === 8)) {
+      continue; // Optic walls preview never mixes with Light-Movers
+    }
     const directLightUnlock =
       (entry.unlockChapter === 7 && hasLight) || (entry.unlockChapter === 8 && hasMixed);
     const unlocked =
-      IS_ANY_LIGHT_PACK || IS_REPLACEMENTS_PACK || directLightUnlock
+      IS_ANY_LIGHT_PACK || IS_REPLACEMENTS_PACK || IS_OPTIC_WALLS_PACK || directLightUnlock
         ? true
         : unlockedLevel >= getEntryUnlockLevel(entry);
     dom.rulesGrid.appendChild(renderFieldGuideRow(entry, unlocked));
@@ -2367,6 +2401,7 @@ async function fetchCandidatePool() {
   const pool = [];
   const seen = new Set();
   for (const url of [
+    './src/levels/optic_wall_candidates.json?v=26',
     './src/levels/replacement_candidates.json?v=22',
     './src/levels/light_ch7_ch8_proposed.json?v=22',
     './src/levels/light_topups.json?v=22',
@@ -2404,15 +2439,17 @@ async function init() {
     return;
   }
 
-  const levelsUrl = IS_REPLACEMENTS_PACK
-    ? './src/levels/replacement_candidates.json?v=22'
-    : IS_LIGHT_CH7_PACK || IS_LIGHT_CH8_PACK
-      ? './src/levels/light_ch7_ch8_proposed.json?v=22'
-      : IS_LIGHT_CANDIDATES_PACK
-        ? './src/levels/swarm_candidates_light.json?v=22'
-        : IS_LIGHT_PACK
-          ? './src/levels/light_prototypes.json?v=22'
-          : './src/levels/campaign.json?v=23';
+  const levelsUrl = IS_OPTIC_WALLS_PACK
+    ? './src/levels/optic_wall_candidates.json?v=26'
+    : IS_REPLACEMENTS_PACK
+      ? './src/levels/replacement_candidates.json?v=22'
+      : IS_LIGHT_CH7_PACK || IS_LIGHT_CH8_PACK
+        ? './src/levels/light_ch7_ch8_proposed.json?v=22'
+        : IS_LIGHT_CANDIDATES_PACK
+          ? './src/levels/swarm_candidates_light.json?v=22'
+          : IS_LIGHT_PACK
+            ? './src/levels/light_prototypes.json?v=22'
+            : './src/levels/campaign.json?v=23';
   const resp = await fetch(levelsUrl, { cache: 'no-cache' });
   const loaded = await resp.json();
   LEVELS = IS_LIGHT_CH7_PACK
@@ -2440,7 +2477,7 @@ async function init() {
     await loadStylesheet('./src/ui/editor.css?v=22');
     const appApi = buildEditorAppApi();
     window.__BLINK_APP__ = appApi;
-    const { initEditor } = await import('./editor.js?v=22');
+    const { initEditor } = await import('./editor.js?v=26');
     await initEditor(appApi, { initialCampaignIdx: startIdx });
     return;
   }

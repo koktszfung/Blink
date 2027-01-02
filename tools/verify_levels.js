@@ -60,6 +60,15 @@ function buildFixSuggestions(level, audit) {
     );
   }
 
+  if (audit.nonLoadBearingColoredWalls && audit.nonLoadBearingColoredWalls.length > 0) {
+    const desc = audit.nonLoadBearingColoredWalls
+      .map((e) => `[${e.edge.join(',')}] (${!e.removePassed ? 'no bounce' : 'no pass'})`)
+      .join(', ');
+    suggestions.push(
+      `Colored edge wall(s) failed dual-ablation: ${desc}. Remove decorative colored wall or adjust arrows so both a matching arrow passes through and a mismatched/black arrow bounces off.`
+    );
+  }
+
   if (audit.missingRequiredEvents.length > 0) {
     for (const ev of audit.missingRequiredEvents) {
       if (ev === 'OPAQUE_POCKET_WAKE') {

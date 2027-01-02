@@ -5,6 +5,7 @@
 
 export {
   arrowSignature,
+  auditColoredEdgeWalls,
   auditInternalEdgeWalls,
   computeHasDeadDumpOverlap,
   enumerateSingleBlinkPlacements,
