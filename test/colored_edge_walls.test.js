@@ -339,3 +339,32 @@ test('5. Dual-ablation auditColoredEdgeWalls catches no-bounce walls, no-pass wa
   assert.equal(dualAudit.coloredEdgeWallAudit.allStrictPassed, true);
   assert.equal(evaluateAudit(dualPassLevel, dualAudit).status, 'PASS');
 });
+
+test('6. eval_fun_metric reports colored-wall metrics (trapDensity, hasEarlyFreezeStatue, coloredWallCount, hasBothWallColors, crossBlinkWallReuse)', async () => {
+  const { evaluateFunMetric } = await import('../tools/eval_fun_metric.js');
+  const dualPassLevel = {
+    id: 'test-fun-cw',
+    role: 'lesson',
+    mode: 'standard',
+    rows: 2,
+    cols: 4,
+    blinks: 1,
+    walls: [],
+    edgeWalls: [[0, 2, 'V', 'red']],
+    targets: [[0, 3], [1, 1]],
+    arrows: [
+      { id: 'R', r: 0, c: 1, dir: 'R', turn: 'CW', color: 'red' },
+      { id: 'B', r: 0, c: 0, dir: 'R', turn: 'CW', color: 'blue' },
+    ],
+    scraps: [{ id: 'H3', kind: 'opaque', shape: [[0, 0], [0, 1], [0, 2]] }],
+    requiredEvents: ['COLOR_WALL_PASS', 'COLOR_WALL_BOUNCE'],
+  };
+  const fm = evaluateFunMetric(dualPassLevel);
+  assert.equal(fm.coloredWallCount, 1);
+  assert.equal(fm.hasBothWallColors, false);
+  assert.equal(fm.hasEarlyFreezeStatue, false);
+  assert.equal(fm.crossBlinkWallReuse, null);
+  assert.equal(fm.activeTrapDensity, null);
+  assert.equal(fm.trapDensity, fm.nearMissCount / fm.totalPlacements);
+});
+

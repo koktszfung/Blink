@@ -1,289 +1,93 @@
 [
   {
-    "id": "ow-intro-01-baffle",
+    "id": "ow2-intro-01-sieve",
     "chapter": 4,
-    "title": "Baffle",
+    "title": "Sieve",
     "role": "lesson",
     "mode": "standard",
-    "rows": 4,
+    "rows": 3,
     "cols": 4,
     "blinks": 1,
     "walls": [
       [
-        3,
-        0
+        2,
+        2
       ]
     ],
     "edgeWalls": [
       [
-        2,
-        2,
+        1,
+        1,
         "V",
-        "red"
+        "blue"
       ]
     ],
     "targets": [
       [
-        2,
+        1,
         2
       ],
       [
         1,
-        1
-      ]
-    ],
-    "arrows": [
-      {
-        "id": "A",
-        "r": 3,
-        "c": 1,
-        "dir": "L",
-        "turn": "CW",
-        "color": "red"
-      },
-      {
-        "id": "B",
-        "r": 2,
-        "c": 1,
-        "dir": "R",
-        "turn": "CCW",
-        "color": "blue"
-      }
-    ],
-    "scraps": [
-      {
-        "id": "R1_V3",
-        "kind": "red",
-        "shape": [
-          [
-            0,
-            0
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            2,
-            0
-          ]
-        ]
-      },
-      {
-        "id": "B1_Z4_V",
-        "kind": "blue",
-        "shape": [
-          [
-            0,
-            1
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            1,
-            1
-          ],
-          [
-            2,
-            0
-          ]
-        ]
-      }
-    ],
-    "intent": "Crisp red thin-wall split (STATUE_BOUNCE + EARLY_FREEZE_STATUE + SHARED_GEL_STATUE + OPAQUE_POCKET_WAKE) on 4×4.",
-    "requiredEvents": [
-      "COLOR_WALL_PASS",
-      "COLOR_WALL_BOUNCE",
-      "OPAQUE_POCKET_WAKE"
-    ],
-    "_opticWalls": {
-      "bucket": "OW-INTRO",
-      "shrinkNote": "4×4 (crop row 0 → |S|=12<24)"
-    }
-  },
-  {
-    "id": "ow-intro-02-filter",
-    "chapter": 4,
-    "title": "Filter",
-    "role": "lesson",
-    "mode": "standard",
-    "rows": 4,
-    "cols": 4,
-    "blinks": 1,
-    "walls": [
+        0
+      ],
       [
         0,
         1
       ]
     ],
-    "edgeWalls": [
-      [
-        1,
-        3,
-        "V",
-        "blue"
-      ]
-    ],
-    "targets": [
-      [
-        1,
-        3
-      ],
-      [
-        2,
-        2
-      ]
-    ],
     "arrows": [
       {
         "id": "A",
-        "r": 0,
-        "c": 2,
-        "dir": "L",
-        "turn": "CCW",
-        "color": "blue"
-      },
-      {
-        "id": "B",
         "r": 1,
-        "c": 2,
-        "dir": "R",
+        "c": 1,
+        "dir": "L",
         "turn": "CW",
         "color": "red"
-      }
-    ],
-    "scraps": [
-      {
-        "id": "R1_L4_4",
-        "kind": "red",
-        "shape": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            1
-          ],
-          [
-            1,
-            1
-          ],
-          [
-            2,
-            1
-          ]
-        ]
-      },
-      {
-        "id": "B1_V3",
-        "kind": "blue",
-        "shape": [
-          [
-            0,
-            0
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            2,
-            0
-          ]
-        ]
-      }
-    ],
-    "intent": "Crisp blue thin-wall split (STATUE_BOUNCE + EARLY_FREEZE_STATUE + SHARED_GEL_STATUE + COLOR_WALL_BOUNCE) on 4×4.",
-    "requiredEvents": [
-      "COLOR_WALL_PASS",
-      "COLOR_WALL_BOUNCE",
-      "SHARED_GEL_STATUE"
-    ],
-    "_opticWalls": {
-      "bucket": "OW-INTRO",
-      "shrinkNote": "4×4 (crop col 0 drops nm 7→5)"
-    }
-  },
-  {
-    "id": "ow-intro-03-sieve",
-    "chapter": 4,
-    "title": "Sieve",
-    "role": "lesson",
-    "mode": "standard",
-    "rows": 4,
-    "cols": 4,
-    "blinks": 1,
-    "walls": [
-      [
-        1,
-        1
-      ]
-    ],
-    "edgeWalls": [
-      [
-        2,
-        3,
-        "V",
-        "blue"
-      ]
-    ],
-    "targets": [
-      [
-        2,
-        3
-      ],
-      [
-        3,
-        2
-      ]
-    ],
-    "arrows": [
-      {
-        "id": "A",
-        "r": 1,
-        "c": 3,
-        "dir": "L",
-        "turn": "CCW",
-        "color": "blue"
       },
       {
         "id": "B",
         "r": 2,
-        "c": 2,
+        "c": 0,
         "dir": "R",
-        "turn": "CW",
-        "color": "red"
+        "turn": "CCW",
+        "color": "blue"
+      },
+      {
+        "id": "C",
+        "r": 0,
+        "c": 1,
+        "dir": "L",
+        "turn": "CCW",
+        "color": "black"
       }
     ],
     "scraps": [
       {
-        "id": "G1_L4_3",
-        "kind": "blue",
+        "id": "R1_S4_H",
+        "kind": "red",
         "shape": [
           [
             0,
-            0
+            1
           ],
           [
             0,
-            1
+            2
           ],
           [
             1,
             0
           ],
           [
-            2,
-            0
+            1,
+            1
           ]
         ]
       },
       {
-        "id": "O1_T4_L",
-        "kind": "opaque",
+        "id": "B1_L3_BR",
+        "kind": "blue",
         "shape": [
           [
             0,
@@ -295,28 +99,24 @@
           ],
           [
             1,
-            1
-          ],
-          [
-            2,
             1
           ]
         ]
       }
     ],
-    "intent": "Crisp blue thin-wall split (STATUE_BOUNCE + EARLY_FREEZE_STATUE + SHARED_GEL_STATUE + COLOR_WALL_BOUNCE) on 4×4.",
     "requiredEvents": [
       "COLOR_WALL_PASS",
       "COLOR_WALL_BOUNCE",
       "SHARED_GEL_STATUE"
     ],
+    "intent": "Clean blue thin-wall lesson (STATUE_BOUNCE + SHARED_GEL_STATUE + COLOR_WALL_BOUNCE + COLOR_WALL_PASS) on 3×4.",
     "_opticWalls": {
-      "bucket": "OW-INTRO",
-      "shrinkNote": "4×4 (crop col 0 → |S|=16<24)"
+      "bucket": "OW2-INTRO",
+      "shrinkNote": "3×4 (crop col 3 drops prior 0.06)"
     }
   },
   {
-    "id": "ow-split-01-prism",
+    "id": "ow2-clash-01-prism",
     "chapter": 4,
     "title": "Prism",
     "role": "exam",
@@ -327,61 +127,116 @@
     "walls": [
       [
         2,
-        0
+        3
       ],
       [
-        3,
+        0,
         1
+      ],
+      [
+        1,
+        3
       ]
     ],
     "edgeWalls": [
       [
-        2,
         3,
-        "V",
+        2,
+        "H",
+        "red"
+      ],
+      [
+        2,
+        2,
+        "H",
         "blue"
+      ],
+      [
+        2,
+        0,
+        "V"
+      ],
+      [
+        4,
+        2,
+        "H"
+      ],
+      [
+        4,
+        0,
+        "H"
       ]
     ],
     "targets": [
       [
-        3,
-        2
+        2,
+        1
       ],
       [
-        2,
-        3
+        1,
+        1
       ]
     ],
     "arrows": [
       {
         "id": "A",
         "r": 2,
-        "c": 2,
-        "dir": "L",
-        "turn": "CW",
+        "c": 0,
+        "dir": "R",
+        "turn": "CCW",
         "color": "red"
       },
       {
         "id": "B",
-        "r": 2,
+        "r": 1,
         "c": 1,
-        "dir": "R",
-        "turn": "CCW",
+        "dir": "D",
+        "turn": "CW",
         "color": "blue"
       },
       {
         "id": "C",
-        "r": 1,
+        "r": 2,
         "c": 2,
-        "dir": "D",
+        "dir": "U",
         "turn": "CW",
-        "color": "black"
+        "color": "red"
       }
     ],
     "scraps": [
       {
-        "id": "R1_Z4_H",
+        "id": "R1_R2x3",
         "kind": "red",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "B1_L4_4",
+        "kind": "blue",
         "shape": [
           [
             0,
@@ -396,8 +251,148 @@
             1
           ],
           [
+            2,
+            1
+          ]
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "COLOR_WALL_PASS",
+      "COLOR_WALL_BOUNCE",
+      "CLASH_HEAD_ON",
+      "CLASH_PARALLEL"
+    ],
+    "intent": "Dual-color (blue+red) thin-wall clash (PERIMETER_WALL_BOUNCE + CLASH_HEAD_ON + CLASH_PARALLEL + CLASH_CONVERGE) on 4×4.",
+    "_opticWalls": {
+      "bucket": "OW2-CLASH",
+      "shrinkNote": "4×4 tight"
+    }
+  },
+  {
+    "id": "ow2-clash-02-sluice",
+    "chapter": 4,
+    "title": "Sluice",
+    "role": "exam",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [
+      [
+        3,
+        3
+      ]
+    ],
+    "edgeWalls": [
+      [
+        2,
+        1,
+        "V",
+        "red"
+      ],
+      [
+        2,
+        2,
+        "V",
+        "blue"
+      ],
+      [
+        3,
+        0,
+        "V"
+      ],
+      [
+        4,
+        1,
+        "H"
+      ],
+      [
+        2,
+        0,
+        "V"
+      ]
+    ],
+    "targets": [
+      [
+        3,
+        2
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 2,
+        "c": 0,
+        "dir": "R",
+        "turn": "CW",
+        "color": "red"
+      },
+      {
+        "id": "B",
+        "r": 3,
+        "c": 2,
+        "dir": "R",
+        "turn": "CCW",
+        "color": "blue"
+      },
+      {
+        "id": "C",
+        "r": 3,
+        "c": 0,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "D",
+        "r": 1,
+        "c": 2,
+        "dir": "U",
+        "turn": "CW",
+        "color": "red"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "R1_R3x2",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
             1,
-            2
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
           ]
         ]
       },
@@ -424,209 +419,278 @@
         ]
       }
     ],
-    "intent": "Cross-color blue thin-wall split coupled with CLASH_HEAD_ON + CLASH_PARALLEL + CLASH_CONVERGE + OPAQUE_POCKET_WAKE.",
     "requiredEvents": [
       "COLOR_WALL_PASS",
       "COLOR_WALL_BOUNCE",
       "CLASH_HEAD_ON",
       "CLASH_PARALLEL"
     ],
+    "intent": "Dual-color (blue+red) thin-wall clash (PERIMETER_WALL_BOUNCE + STATUE_BOUNCE + SHARED_GEL_STATUE + CLASH_HEAD_ON) on 4×4.",
     "_opticWalls": {
-      "bucket": "OW-SPLIT",
-      "shrinkNote": "4×4 tight"
+      "bucket": "OW2-CLASH",
+      "shrinkNote": "4×4 (crop row 0 drops NM/|S| 31%→0%)"
     }
   },
   {
-    "id": "ow-split-02-weir",
+    "id": "ow2-sw-01-loom",
     "chapter": 4,
-    "title": "Weir",
+    "title": "Loom",
     "role": "exam",
-    "mode": "standard",
-    "rows": 4,
-    "cols": 5,
+    "mode": "switcheroo",
+    "rows": 3,
+    "cols": 3,
     "blinks": 1,
-    "walls": [
-      [
-        3,
-        2
-      ]
-    ],
+    "walls": [],
     "edgeWalls": [
       [
+        0,
+        0,
+        "H"
+      ],
+      [
+        0,
+        1,
+        "H"
+      ],
+      [
+        0,
         2,
+        "H"
+      ],
+      [
+        0,
+        0,
+        "V"
+      ],
+      [
+        1,
+        0,
+        "V"
+      ],
+      [
+        2,
+        0,
+        "V"
+      ],
+      [
+        0,
+        3,
+        "V"
+      ],
+      [
+        1,
+        3,
+        "V"
+      ],
+      [
+        2,
+        3,
+        "V"
+      ],
+      [
+        2,
+        0,
+        "H",
+        "red"
+      ],
+      [
+        1,
         1,
         "V",
-        "red"
+        "blue"
       ]
     ],
     "targets": [
       [
-        2,
-        0
+        0,
+        1
       ],
       [
-        1,
-        1
+        0,
+        2
+      ],
+      [
+        2,
+        0
       ]
     ],
-    "arrows": [
+    "scraps": [
       {
-        "id": "A",
-        "r": 3,
-        "c": 1,
+        "id": "R1_S4_V",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          0,
+          0
+        ]
+      },
+      {
+        "id": "B1_T4",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "pinnedAt": [
+          0,
+          0
+        ]
+      }
+    ],
+    "trayArrows": [
+      {
+        "id": "A1",
         "dir": "R",
         "turn": "CCW",
         "color": "red"
       },
       {
-        "id": "B",
-        "r": 2,
-        "c": 1,
-        "dir": "L",
-        "turn": "CW",
-        "color": "blue"
-      }
-    ],
-    "scraps": [
-      {
-        "id": "R1_L4_3",
-        "kind": "red",
-        "shape": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            1
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            2,
-            0
-          ]
-        ]
-      },
-      {
-        "id": "B1_S4_V",
-        "kind": "blue",
-        "shape": [
-          [
-            0,
-            0
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            1,
-            1
-          ],
-          [
-            2,
-            1
-          ]
-        ]
-      }
-    ],
-    "intent": "Cross-color red thin-wall split coupled with STATUE_BOUNCE + EARLY_FREEZE_STATUE + SHARED_GEL_STATUE + OPAQUE_POCKET_WAKE.",
-    "requiredEvents": [
-      "COLOR_WALL_PASS",
-      "COLOR_WALL_BOUNCE",
-      "OPAQUE_POCKET_WAKE",
-      "SHARED_GEL_STATUE"
-    ],
-    "_opticWalls": {
-      "bucket": "OW-SPLIT",
-      "shrinkNote": "4×5 (crop row 0 → |S|=16<24)"
-    }
-  },
-  {
-    "id": "ow-split-03-louvre",
-    "chapter": 4,
-    "title": "Louvre",
-    "role": "exam",
-    "mode": "standard",
-    "rows": 4,
-    "cols": 4,
-    "blinks": 1,
-    "walls": [
-      [
-        2,
-        0
-      ]
-    ],
-    "edgeWalls": [
-      [
-        2,
-        2,
-        "H",
-        "blue"
-      ],
-      [
-        3,
-        1,
-        "H"
-      ]
-    ],
-    "targets": [
-      [
-        1,
-        2
-      ],
-      [
-        2,
-        3
-      ]
-    ],
-    "arrows": [
-      {
-        "id": "A",
-        "r": 2,
-        "c": 2,
+        "id": "A2",
         "dir": "L",
         "turn": "CCW",
         "color": "blue"
       },
       {
-        "id": "B",
-        "r": 3,
-        "c": 2,
-        "dir": "U",
-        "turn": "CW",
-        "color": "black"
+        "id": "A3",
+        "dir": "R",
+        "turn": "CCW",
+        "color": "red"
       }
+    ],
+    "requiredEvents": [
+      "COLOR_WALL_PASS",
+      "COLOR_WALL_BOUNCE",
+      "OPAQUE_POCKET_WAKE"
+    ],
+    "intent": "Multi-topology Switcheroo across blue+red thin wall(s) (PERIMETER_WALL_BOUNCE + OPAQUE_POCKET_WAKE + COLOR_WALL_BOUNCE + COLOR_WALL_PASS).",
+    "_opticWalls": {
+      "bucket": "OW2-SW",
+      "shrinkNote": "3×3 tight"
+    }
+  },
+  {
+    "id": "ow2-sw-02-lattice",
+    "chapter": 4,
+    "title": "Lattice",
+    "role": "exam",
+    "mode": "switcheroo",
+    "rows": 3,
+    "cols": 3,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [
+      [
+        0,
+        0,
+        "H"
+      ],
+      [
+        0,
+        1,
+        "H"
+      ],
+      [
+        0,
+        2,
+        "H"
+      ],
+      [
+        0,
+        0,
+        "V"
+      ],
+      [
+        1,
+        0,
+        "V"
+      ],
+      [
+        2,
+        0,
+        "V"
+      ],
+      [
+        0,
+        3,
+        "V"
+      ],
+      [
+        1,
+        3,
+        "V"
+      ],
+      [
+        2,
+        3,
+        "V"
+      ],
+      [
+        1,
+        1,
+        "H",
+        "red"
+      ],
+      [
+        1,
+        2,
+        "V",
+        "blue"
+      ],
+      [
+        2,
+        0,
+        "H"
+      ]
+    ],
+    "targets": [
+      [
+        0,
+        1
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        0,
+        0
+      ]
     ],
     "scraps": [
       {
-        "id": "R1_L4_3",
+        "id": "R1_H3",
         "kind": "red",
-        "shape": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            1
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            2,
-            0
-          ]
-        ]
-      },
-      {
-        "id": "B1_T4_D",
-        "kind": "blue",
         "shape": [
           [
             0,
@@ -639,45 +703,145 @@
           [
             0,
             2
+          ]
+        ],
+        "pinnedAt": [
+          1,
+          0
+        ]
+      },
+      {
+        "id": "B1_T4_R",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
           ],
           [
             1,
             1
+          ],
+          [
+            2,
+            0
           ]
+        ],
+        "pinnedAt": [
+          0,
+          1
         ]
       }
     ],
-    "intent": "Cross-color blue thin-wall split coupled with STATUE_BOUNCE + EARLY_FREEZE_STATUE + SHARED_GEL_STATUE + OPAQUE_POCKET_WAKE.",
+    "trayArrows": [
+      {
+        "id": "A1",
+        "dir": "L",
+        "turn": "CCW",
+        "color": "red"
+      },
+      {
+        "id": "A2",
+        "dir": "U",
+        "turn": "CW",
+        "color": "blue"
+      },
+      {
+        "id": "A3",
+        "dir": "U",
+        "turn": "CW",
+        "color": "red"
+      }
+    ],
     "requiredEvents": [
       "COLOR_WALL_PASS",
       "COLOR_WALL_BOUNCE",
-      "OPAQUE_POCKET_WAKE",
-      "SINGLE_GEL_BRAKE_BLACK"
+      "OPAQUE_POCKET_WAKE"
     ],
+    "intent": "Multi-topology Switcheroo across blue+red thin wall(s) (PERIMETER_WALL_BOUNCE + OPAQUE_POCKET_WAKE + COLOR_WALL_BOUNCE + COLOR_WALL_PASS).",
     "_opticWalls": {
-      "bucket": "OW-SPLIT",
-      "shrinkNote": "cropped 4×5→4×4 (crop row 0 → |S|=12<24)"
+      "bucket": "OW2-SW",
+      "shrinkNote": "3×3 tight"
     }
   },
   {
-    "id": "ow-split-04-dichro",
+    "id": "ow2-sw-03-pane",
     "chapter": 4,
-    "title": "Dichro",
+    "title": "Pane",
     "role": "exam",
-    "mode": "standard",
-    "rows": 4,
-    "cols": 4,
+    "mode": "switcheroo",
+    "rows": 3,
+    "cols": 3,
     "blinks": 1,
-    "walls": [
+    "walls": [],
+    "edgeWalls": [
+      [
+        0,
+        0,
+        "H"
+      ],
+      [
+        0,
+        1,
+        "H"
+      ],
+      [
+        0,
+        2,
+        "H"
+      ],
+      [
+        3,
+        0,
+        "H"
+      ],
+      [
+        3,
+        1,
+        "H"
+      ],
+      [
+        3,
+        2,
+        "H"
+      ],
+      [
+        0,
+        0,
+        "V"
+      ],
+      [
+        1,
+        0,
+        "V"
+      ],
       [
         2,
-        1
-      ]
-    ],
-    "edgeWalls": [
+        0,
+        "V"
+      ],
+      [
+        0,
+        3,
+        "V"
+      ],
       [
         1,
         3,
+        "V"
+      ],
+      [
+        2,
+        3,
+        "V"
+      ],
+      [
+        1,
+        2,
         "V",
         "blue"
       ]
@@ -685,30 +849,384 @@
     "targets": [
       [
         0,
+        0
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "scraps": [
+      {
+        "id": "R1_T4",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "pinnedAt": [
+          0,
+          0
+        ]
+      },
+      {
+        "id": "O1_T4_L",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          0,
+          0
+        ]
+      }
+    ],
+    "trayArrows": [
+      {
+        "id": "A1",
+        "dir": "D",
+        "turn": "CCW",
+        "color": "red"
+      },
+      {
+        "id": "A2",
+        "dir": "L",
+        "turn": "CCW",
+        "color": "blue"
+      },
+      {
+        "id": "A3",
+        "dir": "U",
+        "turn": "CCW",
+        "color": "red"
+      }
+    ],
+    "requiredEvents": [
+      "COLOR_WALL_PASS",
+      "COLOR_WALL_BOUNCE",
+      "CLASH_HEAD_ON",
+      "CLASH_CONVERGE"
+    ],
+    "intent": "Multi-topology Switcheroo across blue thin wall(s) (PERIMETER_WALL_BOUNCE + CLASH_HEAD_ON + CLASH_CONVERGE + COLOR_WALL_BOUNCE).",
+    "_opticWalls": {
+      "bucket": "OW2-SW",
+      "shrinkNote": "3×3 tight"
+    }
+  },
+  {
+    "id": "ow2-box-01-vault",
+    "chapter": 4,
+    "title": "Vault",
+    "role": "exam",
+    "mode": "switcheroo",
+    "rows": 3,
+    "cols": 3,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [
+      [
+        0,
+        0,
+        "H"
+      ],
+      [
+        0,
+        1,
+        "H"
+      ],
+      [
+        0,
+        2,
+        "H"
+      ],
+      [
+        3,
+        0,
+        "H"
+      ],
+      [
+        3,
+        1,
+        "H"
+      ],
+      [
+        3,
+        2,
+        "H"
+      ],
+      [
+        0,
+        0,
+        "V"
+      ],
+      [
+        1,
+        0,
+        "V"
+      ],
+      [
+        2,
+        0,
+        "V"
+      ],
+      [
+        0,
+        3,
+        "V"
+      ],
+      [
+        1,
+        3,
+        "V"
+      ],
+      [
+        2,
+        3,
+        "V"
+      ],
+      [
+        1,
+        1,
+        "V",
+        "red"
+      ],
+      [
+        2,
+        2,
+        "H",
+        "blue"
+      ]
+    ],
+    "targets": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "scraps": [
+      {
+        "id": "R1_T4",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "pinnedAt": [
+          0,
+          0
+        ]
+      },
+      {
+        "id": "B1_S2",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          1,
+          1
+        ]
+      }
+    ],
+    "trayArrows": [
+      {
+        "id": "A1",
+        "dir": "D",
+        "turn": "CW",
+        "color": "red"
+      },
+      {
+        "id": "A2",
+        "dir": "D",
+        "turn": "CCW",
+        "color": "blue"
+      },
+      {
+        "id": "A3",
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "requiredEvents": [
+      "COLOR_WALL_PASS",
+      "COLOR_WALL_BOUNCE",
+      "PERIMETER_WALL_BOUNCE",
+      "SINGLE_GEL_BRAKE_BLACK"
+    ],
+    "intent": "Sealed 3×3 clockwork box split by blue+red internal baffles (PERIMETER_WALL_BOUNCE + OPAQUE_POCKET_WAKE + SINGLE_GEL_BRAKE_BLACK + COLOR_WALL_BOUNCE).",
+    "_opticWalls": {
+      "bucket": "OW2-BOX",
+      "shrinkNote": "3×3 tight"
+    }
+  },
+  {
+    "id": "ow2-box-02-cavity",
+    "chapter": 4,
+    "title": "Cavity",
+    "role": "exam",
+    "mode": "switcheroo",
+    "rows": 3,
+    "cols": 3,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [
+      [
+        0,
+        0,
+        "H"
+      ],
+      [
+        0,
+        1,
+        "H"
+      ],
+      [
+        0,
+        2,
+        "H"
+      ],
+      [
+        3,
+        0,
+        "H"
+      ],
+      [
+        3,
+        1,
+        "H"
+      ],
+      [
+        3,
+        2,
+        "H"
+      ],
+      [
+        0,
+        0,
+        "V"
+      ],
+      [
+        1,
+        0,
+        "V"
+      ],
+      [
+        2,
+        0,
+        "V"
+      ],
+      [
+        0,
+        3,
+        "V"
+      ],
+      [
+        1,
+        3,
+        "V"
+      ],
+      [
+        2,
+        3,
+        "V"
+      ],
+      [
+        2,
+        2,
+        "H",
+        "red"
+      ],
+      [
+        1,
+        1,
+        "V",
+        "blue"
+      ]
+    ],
+    "targets": [
+      [
+        2,
         2
       ],
       [
         1,
         0
+      ],
+      [
+        0,
+        2
       ]
-    ],
-    "arrows": [
-      {
-        "id": "A",
-        "r": 1,
-        "c": 3,
-        "dir": "L",
-        "turn": "CW",
-        "color": "blue"
-      },
-      {
-        "id": "B",
-        "r": 0,
-        "c": 1,
-        "dir": "D",
-        "turn": "CCW",
-        "color": "red"
-      }
     ],
     "scraps": [
       {
@@ -731,479 +1249,15 @@
             1,
             1
           ]
+        ],
+        "pinnedAt": [
+          0,
+          1
         ]
       },
       {
-        "id": "B1_H3",
+        "id": "B1_T4_R",
         "kind": "blue",
-        "shape": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            1
-          ],
-          [
-            0,
-            2
-          ]
-        ]
-      }
-    ],
-    "intent": "Cross-color blue thin-wall split coupled with STATUE_BOUNCE + EARLY_FREEZE_STATUE + SHARED_GEL_STATUE + OPAQUE_POCKET_WAKE.",
-    "requiredEvents": [
-      "COLOR_WALL_PASS",
-      "COLOR_WALL_BOUNCE",
-      "OPAQUE_POCKET_WAKE",
-      "SHARED_GEL_STATUE"
-    ],
-    "_opticWalls": {
-      "bucket": "OW-SPLIT",
-      "shrinkNote": "4×4 (crop row 3 drops nm 8→5)"
-    }
-  },
-  {
-    "id": "ow-chamber-01-vault",
-    "chapter": 4,
-    "title": "Vault",
-    "role": "exam",
-    "mode": "standard",
-    "rows": 4,
-    "cols": 4,
-    "blinks": 1,
-    "walls": [],
-    "edgeWalls": [
-      [
-        0,
-        0,
-        "H"
-      ],
-      [
-        0,
-        1,
-        "H"
-      ],
-      [
-        0,
-        2,
-        "H"
-      ],
-      [
-        0,
-        3,
-        "H"
-      ],
-      [
-        4,
-        0,
-        "H"
-      ],
-      [
-        4,
-        1,
-        "H"
-      ],
-      [
-        4,
-        2,
-        "H"
-      ],
-      [
-        4,
-        3,
-        "H"
-      ],
-      [
-        0,
-        0,
-        "V"
-      ],
-      [
-        1,
-        0,
-        "V"
-      ],
-      [
-        2,
-        0,
-        "V"
-      ],
-      [
-        3,
-        0,
-        "V"
-      ],
-      [
-        0,
-        4,
-        "V"
-      ],
-      [
-        1,
-        4,
-        "V"
-      ],
-      [
-        2,
-        4,
-        "V"
-      ],
-      [
-        3,
-        4,
-        "V"
-      ],
-      [
-        3,
-        2,
-        "H",
-        "red"
-      ]
-    ],
-    "targets": [
-      [
-        3,
-        2
-      ],
-      [
-        2,
-        3
-      ]
-    ],
-    "arrows": [
-      {
-        "id": "A",
-        "r": 1,
-        "c": 2,
-        "dir": "D",
-        "turn": "CW",
-        "color": "red"
-      },
-      {
-        "id": "B",
-        "r": 3,
-        "c": 2,
-        "dir": "U",
-        "turn": "CW",
-        "color": "blue"
-      }
-    ],
-    "scraps": [
-      {
-        "id": "R1_L3",
-        "kind": "red",
-        "shape": [
-          [
-            0,
-            0
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            1,
-            1
-          ]
-        ]
-      },
-      {
-        "id": "B1_H2",
-        "kind": "blue",
-        "shape": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            1
-          ]
-        ]
-      }
-    ],
-    "intent": "Sealed 4×4 clockwork box split by red internal baffle(s) (PERIMETER_WALL_BOUNCE + STATUE_BOUNCE + EARLY_FREEZE_STATUE + SHARED_GEL_STATUE).",
-    "requiredEvents": [
-      "COLOR_WALL_PASS",
-      "COLOR_WALL_BOUNCE",
-      "PERIMETER_WALL_BOUNCE",
-      "SHARED_GEL_STATUE"
-    ],
-    "_opticWalls": {
-      "bucket": "OW-CHAMBER",
-      "shrinkNote": "4×4 (crop row 0+col 0 drops nm 31→5)"
-    }
-  },
-  {
-    "id": "ow-chamber-02-cavity",
-    "chapter": 4,
-    "title": "Cavity",
-    "role": "exam",
-    "mode": "standard",
-    "rows": 4,
-    "cols": 4,
-    "blinks": 1,
-    "walls": [],
-    "edgeWalls": [
-      [
-        0,
-        0,
-        "H"
-      ],
-      [
-        0,
-        1,
-        "H"
-      ],
-      [
-        0,
-        2,
-        "H"
-      ],
-      [
-        0,
-        3,
-        "H"
-      ],
-      [
-        4,
-        0,
-        "H"
-      ],
-      [
-        4,
-        1,
-        "H"
-      ],
-      [
-        4,
-        2,
-        "H"
-      ],
-      [
-        4,
-        3,
-        "H"
-      ],
-      [
-        0,
-        0,
-        "V"
-      ],
-      [
-        1,
-        0,
-        "V"
-      ],
-      [
-        2,
-        0,
-        "V"
-      ],
-      [
-        3,
-        0,
-        "V"
-      ],
-      [
-        0,
-        4,
-        "V"
-      ],
-      [
-        1,
-        4,
-        "V"
-      ],
-      [
-        2,
-        4,
-        "V"
-      ],
-      [
-        3,
-        4,
-        "V"
-      ],
-      [
-        3,
-        1,
-        "H",
-        "red"
-      ]
-    ],
-    "targets": [
-      [
-        3,
-        1
-      ],
-      [
-        1,
-        0
-      ]
-    ],
-    "arrows": [
-      {
-        "id": "A",
-        "r": 1,
-        "c": 1,
-        "dir": "D",
-        "turn": "CCW",
-        "color": "red"
-      },
-      {
-        "id": "B",
-        "r": 3,
-        "c": 1,
-        "dir": "U",
-        "turn": "CCW",
-        "color": "blue"
-      }
-    ],
-    "scraps": [
-      {
-        "id": "R1_L3_TR",
-        "kind": "red",
-        "shape": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            1
-          ],
-          [
-            1,
-            1
-          ]
-        ]
-      },
-      {
-        "id": "B1_L3",
-        "kind": "blue",
-        "shape": [
-          [
-            0,
-            0
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            1,
-            1
-          ]
-        ]
-      }
-    ],
-    "intent": "Sealed 4×4 clockwork box split by red internal baffle(s) (PERIMETER_WALL_BOUNCE + STATUE_BOUNCE + EARLY_FREEZE_STATUE + SHARED_GEL_STATUE).",
-    "requiredEvents": [
-      "COLOR_WALL_PASS",
-      "COLOR_WALL_BOUNCE",
-      "PERIMETER_WALL_BOUNCE",
-      "SHARED_GEL_STATUE"
-    ],
-    "_opticWalls": {
-      "bucket": "OW-CHAMBER",
-      "shrinkNote": "4×4 (crop row 0+col 3 → |S|=16<24)"
-    }
-  },
-  {
-    "id": "ow-chamber-03-bellows",
-    "chapter": 4,
-    "title": "Bellows",
-    "role": "exam",
-    "mode": "switcheroo",
-    "rows": 3,
-    "cols": 3,
-    "blinks": 1,
-    "walls": [],
-    "edgeWalls": [
-      [
-        0,
-        0,
-        "H"
-      ],
-      [
-        0,
-        1,
-        "H"
-      ],
-      [
-        0,
-        2,
-        "H"
-      ],
-      [
-        3,
-        0,
-        "H"
-      ],
-      [
-        3,
-        1,
-        "H"
-      ],
-      [
-        3,
-        2,
-        "H"
-      ],
-      [
-        0,
-        0,
-        "V"
-      ],
-      [
-        1,
-        0,
-        "V"
-      ],
-      [
-        2,
-        0,
-        "V"
-      ],
-      [
-        0,
-        3,
-        "V"
-      ],
-      [
-        1,
-        3,
-        "V"
-      ],
-      [
-        2,
-        3,
-        "V"
-      ],
-      [
-        1,
-        1,
-        "V",
-        "blue"
-      ]
-    ],
-    "targets": [
-      [
-        0,
-        2
-      ],
-      [
-        2,
-        0
-      ]
-    ],
-    "scraps": [
-      {
-        "id": "R1_T4_R",
-        "kind": "red",
         "shape": [
           [
             0,
@@ -1224,7 +1278,129 @@
         ],
         "pinnedAt": [
           0,
-          0
+          1
+        ]
+      }
+    ],
+    "trayArrows": [
+      {
+        "id": "A1",
+        "dir": "U",
+        "turn": "CW",
+        "color": "red"
+      },
+      {
+        "id": "A2",
+        "dir": "D",
+        "turn": "CCW",
+        "color": "blue"
+      },
+      {
+        "id": "A3",
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "requiredEvents": [
+      "COLOR_WALL_PASS",
+      "COLOR_WALL_BOUNCE",
+      "PERIMETER_WALL_BOUNCE",
+      "SINGLE_GEL_BRAKE_BLACK"
+    ],
+    "intent": "Sealed 3×3 clockwork box split by blue+red internal baffles (PERIMETER_WALL_BOUNCE + OPAQUE_POCKET_WAKE + SINGLE_GEL_BRAKE_BLACK + COLOR_WALL_BOUNCE).",
+    "_opticWalls": {
+      "bucket": "OW2-BOX",
+      "shrinkNote": "3×3 tight"
+    }
+  },
+  {
+    "id": "ow2-2b-01-reticle",
+    "chapter": 5,
+    "title": "Reticle",
+    "role": "exam",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 3,
+    "blinks": 2,
+    "walls": [],
+    "edgeWalls": [
+      [
+        0,
+        2,
+        "V",
+        "red"
+      ]
+    ],
+    "targets": [
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        0
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 0,
+        "c": 0,
+        "dir": "R",
+        "turn": "CW",
+        "color": "red"
+      },
+      {
+        "id": "B",
+        "r": 0,
+        "c": 2,
+        "dir": "L",
+        "turn": "CCW",
+        "color": "blue"
+      },
+      {
+        "id": "C",
+        "r": 2,
+        "c": 2,
+        "dir": "U",
+        "turn": "CCW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "R1_R3x2",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ]
         ]
       },
       {
@@ -1247,234 +1423,78 @@
             1,
             1
           ]
-        ],
-        "pinnedAt": [
-          1,
-          0
         ]
       }
     ],
-    "trayArrows": [
-      {
-        "id": "A1",
-        "dir": "L",
-        "turn": "CCW",
-        "color": "blue"
-      },
-      {
-        "id": "A2",
-        "dir": "R",
-        "turn": "CW",
-        "color": "black"
-      }
-    ],
-    "intent": "Sealed 3×3 clockwork box split by blue internal baffle(s) (PERIMETER_WALL_BOUNCE + STATUE_BOUNCE + EARLY_FREEZE_STATUE + OPAQUE_POCKET_WAKE).",
     "requiredEvents": [
       "COLOR_WALL_PASS",
       "COLOR_WALL_BOUNCE",
-      "PERIMETER_WALL_BOUNCE",
-      "OPAQUE_POCKET_WAKE"
+      "MULTI_BLINK_REQUIRED",
+      "SINGLE_GEL_BRAKE_BLACK"
     ],
+    "intent": "Double-Blink red thin-wall puzzle (STATUE_BOUNCE + OPAQUE_POCKET_WAKE + SINGLE_GEL_BRAKE_BLACK + COLOR_WALL_BOUNCE) with Blink-2 causal climax.",
     "_opticWalls": {
-      "bucket": "OW-CHAMBER",
-      "shrinkNote": "3×3 tight"
+      "bucket": "OW2-2B",
+      "shrinkNote": "cropped 4×4→4×3"
     }
   },
   {
-    "id": "ow-chamber-04-casement",
-    "chapter": 4,
-    "title": "Casement",
+    "id": "ow2-2b-02-vernier",
+    "chapter": 5,
+    "title": "Vernier",
     "role": "exam",
-    "mode": "switcheroo",
+    "mode": "standard",
     "rows": 3,
-    "cols": 3,
-    "blinks": 1,
+    "cols": 4,
+    "blinks": 2,
     "walls": [],
     "edgeWalls": [
       [
-        0,
-        0,
-        "H"
-      ],
-      [
-        0,
-        1,
-        "H"
-      ],
-      [
-        0,
-        2,
-        "H"
-      ],
-      [
-        3,
-        0,
-        "H"
-      ],
-      [
-        3,
-        1,
-        "H"
-      ],
-      [
-        3,
-        2,
-        "H"
-      ],
-      [
-        0,
-        0,
-        "V"
-      ],
-      [
-        1,
-        0,
-        "V"
-      ],
-      [
-        2,
-        0,
-        "V"
-      ],
-      [
-        0,
-        3,
-        "V"
-      ],
-      [
-        1,
-        3,
-        "V"
-      ],
-      [
-        2,
-        3,
-        "V"
-      ],
-      [
         1,
         1,
-        "H",
+        "V",
         "red"
       ]
     ],
     "targets": [
       [
+        1,
+        0
+      ],
+      [
         0,
-        1
+        0
       ],
       [
         2,
-        0
+        1
       ]
     ],
-    "scraps": [
+    "arrows": [
       {
-        "id": "R1_T4",
-        "kind": "red",
-        "shape": [
-          [
-            0,
-            1
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            1,
-            1
-          ],
-          [
-            1,
-            2
-          ]
-        ],
-        "pinnedAt": [
-          1,
-          0
-        ]
-      },
-      {
-        "id": "B1_L3_BR",
-        "kind": "blue",
-        "shape": [
-          [
-            0,
-            1
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            1,
-            1
-          ]
-        ],
-        "pinnedAt": [
-          0,
-          0
-        ]
-      }
-    ],
-    "trayArrows": [
-      {
-        "id": "A1",
-        "dir": "U",
+        "id": "A",
+        "r": 1,
+        "c": 3,
+        "dir": "L",
         "turn": "CW",
         "color": "red"
       },
       {
-        "id": "A2",
-        "dir": "U",
+        "id": "B",
+        "r": 1,
+        "c": 0,
+        "dir": "R",
         "turn": "CCW",
         "color": "blue"
+      },
+      {
+        "id": "C",
+        "r": 0,
+        "c": 1,
+        "dir": "L",
+        "turn": "CCW",
+        "color": "black"
       }
-    ],
-    "intent": "Sealed 3×3 clockwork box split by red internal baffle(s) (PERIMETER_WALL_BOUNCE + STATUE_BOUNCE + EARLY_FREEZE_STATUE + SHARED_GEL_STATUE).",
-    "requiredEvents": [
-      "COLOR_WALL_PASS",
-      "COLOR_WALL_BOUNCE",
-      "PERIMETER_WALL_BOUNCE",
-      "SHARED_GEL_STATUE"
-    ],
-    "_opticWalls": {
-      "bucket": "OW-CHAMBER",
-      "shrinkNote": "3×3 tight"
-    }
-  },
-  {
-    "id": "ow-sw-01-loom",
-    "chapter": 4,
-    "title": "Loom",
-    "role": "exam",
-    "mode": "switcheroo",
-    "rows": 4,
-    "cols": 3,
-    "blinks": 1,
-    "walls": [],
-    "edgeWalls": [
-      [
-        3,
-        1,
-        "H",
-        "red"
-      ]
-    ],
-    "targets": [
-      [
-        3,
-        1
-      ],
-      [
-        2,
-        0
-      ],
-      [
-        1,
-        0
-      ]
     ],
     "scraps": [
       {
@@ -1497,14 +1517,10 @@
             2,
             0
           ]
-        ],
-        "pinnedAt": [
-          0,
-          1
         ]
       },
       {
-        "id": "B1_L4_3",
+        "id": "B1_R2x3",
         "kind": "blue",
         "shape": [
           [
@@ -1516,232 +1532,106 @@
             1
           ],
           [
+            0,
+            2
+          ],
+          [
             1,
             0
           ],
           [
-            2,
-            0
+            1,
+            1
+          ],
+          [
+            1,
+            2
           ]
-        ],
-        "pinnedAt": [
-          1,
-          1
         ]
       }
     ],
-    "trayArrows": [
-      {
-        "id": "A1",
-        "dir": "L",
-        "turn": "CCW",
-        "color": "red"
-      },
-      {
-        "id": "A2",
-        "dir": "D",
-        "turn": "CW",
-        "color": "blue"
-      },
-      {
-        "id": "A3",
-        "dir": "L",
-        "turn": "CW",
-        "color": "blue"
-      }
-    ],
-    "intent": "Multi-topology Switcheroo where mixed-color darts read different mazes across red thin wall(s) (STATUE_BOUNCE + EARLY_FREEZE_STATUE + OPAQUE_POCKET_WAKE + COLOR_WALL_BOUNCE).",
     "requiredEvents": [
       "COLOR_WALL_PASS",
       "COLOR_WALL_BOUNCE",
-      "OPAQUE_POCKET_WAKE",
-      "STATUE_BOUNCE"
+      "MULTI_BLINK_REQUIRED",
+      "SINGLE_GEL_BRAKE_BLACK"
     ],
+    "intent": "Double-Blink red thin-wall puzzle (STATUE_BOUNCE + OPAQUE_POCKET_WAKE + SINGLE_GEL_BRAKE_BLACK + COLOR_WALL_BOUNCE) with Blink-2 causal climax.",
     "_opticWalls": {
-      "bucket": "OW-SW",
-      "shrinkNote": "cropped 4×4→4×3"
+      "bucket": "OW2-2B",
+      "shrinkNote": "cropped 4×4→3×4"
     }
   },
   {
-    "id": "ow-sw-02-lattice",
-    "chapter": 4,
-    "title": "Lattice",
+    "id": "ow2-2b-03-diaphragm",
+    "chapter": 5,
+    "title": "Diaphragm",
     "role": "exam",
-    "mode": "switcheroo",
-    "rows": 4,
-    "cols": 3,
-    "blinks": 1,
+    "mode": "standard",
+    "rows": 3,
+    "cols": 4,
+    "blinks": 2,
     "walls": [],
     "edgeWalls": [
       [
-        2,
-        0,
+        1,
+        1,
         "H",
         "blue"
       ]
     ],
     "targets": [
       [
-        3,
-        1
+        1,
+        2
       ],
       [
-        3,
-        0
+        0,
+        1
       ],
       [
         2,
         2
       ]
     ],
-    "scraps": [
+    "arrows": [
       {
-        "id": "R1_T4",
-        "kind": "red",
-        "shape": [
-          [
-            0,
-            1
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            1,
-            1
-          ],
-          [
-            1,
-            2
-          ]
-        ],
-        "pinnedAt": [
-          1,
-          0
-        ]
-      },
-      {
-        "id": "B1_L4_1",
-        "kind": "blue",
-        "shape": [
-          [
-            0,
-            0
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            2,
-            0
-          ],
-          [
-            2,
-            1
-          ]
-        ],
-        "pinnedAt": [
-          0,
-          0
-        ]
-      }
-    ],
-    "trayArrows": [
-      {
-        "id": "A1",
+        "id": "A",
+        "r": 1,
+        "c": 1,
         "dir": "U",
         "turn": "CW",
         "color": "red"
       },
       {
-        "id": "A2",
-        "dir": "D",
-        "turn": "CW",
+        "id": "B",
+        "r": 2,
+        "c": 0,
+        "dir": "R",
+        "turn": "CCW",
         "color": "blue"
       },
       {
-        "id": "A3",
-        "dir": "R",
+        "id": "C",
+        "r": 0,
+        "c": 2,
+        "dir": "D",
         "turn": "CW",
         "color": "black"
       }
     ],
-    "intent": "Multi-topology Switcheroo where mixed-color darts read different mazes across blue thin wall(s) (STATUE_BOUNCE + EARLY_FREEZE_STATUE + SHARED_GEL_STATUE + OPAQUE_POCKET_WAKE).",
-    "requiredEvents": [
-      "COLOR_WALL_PASS",
-      "COLOR_WALL_BOUNCE",
-      "OPAQUE_POCKET_WAKE",
-      "SINGLE_GEL_BRAKE_BLACK"
-    ],
-    "_opticWalls": {
-      "bucket": "OW-SW",
-      "shrinkNote": "cropped 4×4→4×3"
-    }
-  },
-  {
-    "id": "ow-sw-03-pane",
-    "chapter": 4,
-    "title": "Pane",
-    "role": "exam",
-    "mode": "switcheroo",
-    "rows": 3,
-    "cols": 4,
-    "blinks": 1,
-    "walls": [],
-    "edgeWalls": [
-      [
-        2,
-        2,
-        "H",
-        "red"
-      ]
-    ],
-    "targets": [
-      [
-        2,
-        2
-      ],
-      [
-        1,
-        3
-      ]
-    ],
     "scraps": [
       {
-        "id": "R1_T4",
+        "id": "R1_R3x2",
         "kind": "red",
         "shape": [
           [
             0,
-            1
-          ],
-          [
-            1,
             0
           ],
-          [
-            1,
-            1
-          ],
-          [
-            1,
-            2
-          ]
-        ],
-        "pinnedAt": [
-          0,
-          0
-        ]
-      },
-      {
-        "id": "B1_S4_V",
-        "kind": "blue",
-        "shape": [
           [
             0,
-            0
+            1
           ],
           [
             1,
@@ -1753,39 +1643,43 @@
           ],
           [
             2,
+            0
+          ],
+          [
+            2,
             1
           ]
-        ],
-        "pinnedAt": [
-          0,
-          1
+        ]
+      },
+      {
+        "id": "B1_L3_BR",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
         ]
       }
     ],
-    "trayArrows": [
-      {
-        "id": "A1",
-        "dir": "R",
-        "turn": "CW",
-        "color": "red"
-      },
-      {
-        "id": "A2",
-        "dir": "D",
-        "turn": "CCW",
-        "color": "blue"
-      }
-    ],
-    "intent": "Multi-topology Switcheroo where mixed-color darts read different mazes across red thin wall(s) (STATUE_BOUNCE + EARLY_FREEZE_STATUE + OPAQUE_POCKET_WAKE + COLOR_WALL_BOUNCE).",
     "requiredEvents": [
       "COLOR_WALL_PASS",
       "COLOR_WALL_BOUNCE",
-      "OPAQUE_POCKET_WAKE",
-      "STATUE_BOUNCE"
+      "MULTI_BLINK_REQUIRED",
+      "SINGLE_GEL_BRAKE_BLACK"
     ],
+    "intent": "Double-Blink blue thin-wall puzzle (STATUE_BOUNCE + OPAQUE_POCKET_WAKE + SINGLE_GEL_BRAKE_BLACK + COLOR_WALL_BOUNCE) with Blink-2 causal climax.",
     "_opticWalls": {
-      "bucket": "OW-SW",
-      "shrinkNote": "cropped 4×4→3×4"
+      "bucket": "OW2-2B",
+      "shrinkNote": "3×4 tight"
     }
   }
 ]

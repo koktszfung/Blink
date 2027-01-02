@@ -12,9 +12,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  TURN_CCW,
+  TURN_CW,
   compileLevel,
   computeVisibilityGrid,
+  edgeWallColor,
+  edgeWallKey,
   isArrowHidden,
+  isColoredEdgeWall,
   isPerimeterEdgeWall,
   isValidEdgeWall,
   simulateBlink,
@@ -224,11 +229,102 @@ function computeWakeExactWinSet(level, sol) {
 }
 
 /**
+ * Build lookup maps for colored-wall naive prior raycasting.
+ */
+function buildColoredWallPriorContext(level) {
+  const edgeMap = new Map();
+  let hasColoredWalls = false;
+  for (const ew of level.edgeWalls || []) {
+    if (!isValidEdgeWall(level.rows, level.cols, ew)) continue;
+    const col = edgeWallColor(ew);
+    edgeMap.set(edgeWallKey(ew[0], ew[1], ew[2]), col);
+    if (col === 'red' || col === 'blue') hasColoredWalls = true;
+  }
+  if (!hasColoredWalls) return null;
+  const wallSet = new Set((level.walls || []).map(([r, c]) => `${r},${c}`));
+  const targetSet = new Set((level.targets || []).map(([r, c]) => `${r},${c}`));
+  return { edgeMap, wallSet, targetSet };
+}
+
+/**
+ * Colored-Wall Naive Prior bonus for a single arrow under a visibility grid:
+ * - +1.5 when the arrow's initial ray faces directly into a matching-color thin wall
+ *   without an intervening solid wall (instinct: pass through same-color door).
+ * - +1.5 when the arrow's initial ray faces directly into a mismatched-color thin wall
+ *   whose 90° turn points cleanly toward an open target (instinct: bounce off opposite wall onto ring).
+ */
+function coloredWallRayBonus(rows, cols, arrow, grid, ctx) {
+  if (!ctx) return 0;
+  const { edgeMap, wallSet, targetSet } = ctx;
+  const ac = arrow.color || 'black';
+  const pol = arrow.polarity || 'dark';
+  const dir = arrow.dir;
+  const dr = DR[dir] ?? 0;
+  const dc = DC[dir] ?? 0;
+  let cr = arrow.r;
+  let cc = arrow.c;
+
+  while (cr >= 0 && cr < rows && cc >= 0 && cc < cols) {
+    if (!isArrowHidden(grid[cr][cc], ac, pol)) return 0;
+
+    const ek =
+      dir === 'U'
+        ? edgeWallKey(cr, cc, 'H')
+        : dir === 'D'
+          ? edgeWallKey(cr + 1, cc, 'H')
+          : dir === 'L'
+            ? edgeWallKey(cr, cc, 'V')
+            : edgeWallKey(cr, cc + 1, 'V');
+    const ec = edgeMap.get(ek);
+
+    if (ec === 'black') return 0;
+    if (ec === 'red' || ec === 'blue') {
+      if (ac === ec) return 1.5;
+      // Mismatched-color thin wall: check if 90° turn points cleanly toward an open target
+      const turnDir = (arrow.turn || 'CW') === 'CCW' ? TURN_CCW[dir] : TURN_CW[dir];
+      const tdr = DR[turnDir] ?? 0;
+      const tdc = DC[turnDir] ?? 0;
+      let tr = cr;
+      let tc = cc;
+      while (true) {
+        const tek =
+          turnDir === 'U'
+            ? edgeWallKey(tr, tc, 'H')
+            : turnDir === 'D'
+              ? edgeWallKey(tr + 1, tc, 'H')
+              : turnDir === 'L'
+                ? edgeWallKey(tr, tc, 'V')
+                : edgeWallKey(tr, tc + 1, 'V');
+        const tec = edgeMap.get(tek);
+        if (tec && tec !== ac) return 0;
+        const ntr = tr + tdr;
+        const ntc = tc + tdc;
+        if (ntr < 0 || ntr >= rows || ntc < 0 || ntc >= cols) return 0;
+        const nk = `${ntr},${ntc}`;
+        if (wallSet.has(nk)) return 0;
+        if (targetSet.has(nk)) return 1.5;
+        tr = ntr;
+        tc = ntc;
+      }
+    }
+
+    const nr = cr + dr;
+    const nc = cc + dc;
+    if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) return 0;
+    if (wallSet.has(`${nr},${nc}`)) return 0;
+    cr = nr;
+    cc = nc;
+  }
+  return 0;
+}
+
+/**
  * Fix #4 & Standard 1B Naive Prior + Top-K Clean Failure + Local Neighborhood Metrics.
  * - Monochrome Dark: +2 per dark start covered, -2 per target covered, -1.5 per overlap cell.
  * - Optics: +2 per arrow woken at T0, -2 per target covered (naive players avoid covering targets), -1 per overlap cell.
  * - Pure Light: +2 per covered target, -2 per covered light-arrow start, -1.5 per overlap cell.
  * - Mixed Polarity: +2 per Dark start covered / Light target covered, -2 per Light start covered / Dark target covered, -1 per overlap cell.
+ * - Colored Thin Walls: +1.5 per awake arrow ray facing matching-color thin wall or bouncing off mismatched thin wall cleanly onto an open target.
  */
 function analyzeStandard1BPriorAndLocal(level, audit, sol, sim) {
   const { rows, cols } = level;
@@ -239,6 +335,7 @@ function analyzeStandard1BPriorAndLocal(level, audit, sol, sim) {
   const placements = enumerateSingleBlinkPlacements(level);
   const compiled = compileLevel(level);
   const baseArrows = arrows.map((a) => ({ ...a }));
+  const cwPriorCtx = buildColoredWallPriorContext(level);
 
   const isPureLight = Boolean(audit.isPureLight);
   const isMixedPolarity = Boolean(audit.isMixedPolarity);
@@ -312,6 +409,12 @@ function analyzeStandard1BPriorAndLocal(level, audit, sol, sim) {
         if (grid[tr][tc].scrapCount > 0) score -= 2.0;
       }
       score -= 1.5 * overlapCount;
+    }
+
+    if (cwPriorCtx) {
+      for (const a of arrows) {
+        score += coloredWallRayBonus(rows, cols, a, grid, cwPriorCtx);
+      }
     }
 
     let isWin = true;
@@ -411,6 +514,7 @@ function analyzeSwitcherooPriorAndLocal(level, audit, sol) {
 
   const targetSet = new Set((level.targets || []).map(([r, c]) => `${r},${c}`));
   const wallSet = new Set((level.walls || []).map(([r, c]) => `${r},${c}`));
+  const cwPriorCtx = buildColoredWallPriorContext(level);
   const validCells = [];
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
@@ -454,6 +558,9 @@ function analyzeSwitcherooPriorAndLocal(level, audit, sol) {
         const nc = c + dc;
         if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) {
           if (!audit.isPerimeterSealed) sc -= 1.0;
+        }
+        if (cwPriorCtx) {
+          sc += coloredWallRayBonus(rows, cols, { ...ta, r, c }, grid, cwPriorCtx);
         }
       } else if (plausible) {
         sc += 0.25;
@@ -594,6 +701,7 @@ function analyzeSwitcherooPriorAndLocal(level, audit, sol) {
   return {
     solPriorPercentile,
     solPriorActivePct,
+    activePlacements: actTotal,
     activeSubsetSize: actTotal,
     visualFitTrapCount: null,
     naiveTopKFailClean,
@@ -717,6 +825,31 @@ function analyzeDoubleBlink(level, audit, sol, sim) {
     }
   }
 
+  // Cross-blink colored wall reuse: true if a single colored wall triggers both PASS and BOUNCE
+  // OR is used in both Blink 1 and Blink 2.
+  const b1WallKeys = new Set();
+  const b2WallKeys = new Set();
+  const wallEventTypes = new Map();
+  const recordWallUsage = (br, usedSet) => {
+    for (const ev of br?.eventLog || []) {
+      if ((ev.event === 'COLOR_WALL_PASS' || ev.event === 'COLOR_WALL_BOUNCE') && ev.edge) {
+        const k = edgeWallKey(ev.edge[0], ev.edge[1], ev.edge[2]);
+        usedSet.add(k);
+        if (!wallEventTypes.has(k)) wallEventTypes.set(k, new Set());
+        wallEventTypes.get(k).add(ev.event);
+      }
+    }
+  };
+  recordWallUsage(b1, b1WallKeys);
+  recordWallUsage(b2, b2WallKeys);
+  let crossBlinkWallReuse = false;
+  for (const [k, evTypes] of wallEventTypes.entries()) {
+    if ((evTypes.has('COLOR_WALL_PASS') && evTypes.has('COLOR_WALL_BOUNCE')) || (b1WallKeys.has(k) && b2WallKeys.has(k))) {
+      crossBlinkWallReuse = true;
+      break;
+    }
+  }
+
   return {
     b1EventCount,
     b2EventCount,
@@ -727,6 +860,7 @@ function analyzeDoubleBlink(level, audit, sol, sim) {
     uniqB1: movedStates.size,
     singleBlinkSpace: pls.length,
     b1Entropy,
+    crossBlinkWallReuse,
     solPriorPercentile: null,
     solPriorActivePct: null,
     visualFitTrapCount: null,
@@ -751,6 +885,10 @@ export function evaluateFunMetric(level, { audit: existingAudit = null } = {}) {
   const boardArea = level.rows * level.cols;
   const entityCount = arrowsSource.length + scraps.length;
   const internalEdgeWallCount = countInternalEdgeWalls(level);
+  const coloredEdges = (level.edgeWalls || []).filter(isColoredEdgeWall);
+  const coloredWallCount = coloredEdges.length;
+  const cwColors = new Set(coloredEdges.map((e) => e[3]));
+  const hasBothWallColors = cwColors.has('red') && cwColors.has('blue');
   const symmetryClass = classifySymmetry(level);
   const isRot180SymmetricWin = symmetryClass === 'ROT180';
 
@@ -770,6 +908,12 @@ export function evaluateFunMetric(level, { audit: existingAudit = null } = {}) {
       scrapCount: scraps.length,
       wallCount: (level.walls || []).length,
       internalEdgeWallCount,
+      coloredWallCount,
+      hasBothWallColors,
+      crossBlinkWallReuse: blinks === 2 ? false : null,
+      trapDensity: 0,
+      activeTrapDensity: null,
+      hasEarlyFreezeStatue: false,
       entityCount,
       solverStatus,
       solverWarnings,
@@ -823,6 +967,14 @@ export function evaluateFunMetric(level, { audit: existingAudit = null } = {}) {
       modeMetrics.visualFitTrapCount === 0 ||
       (audit.naiveCoverCount === 1 && arrowsSource.length <= (level.targets || []).length));
 
+  const trapDensity = audit.totalPlacements > 0 ? audit.nearMissCount / audit.totalPlacements : 0;
+  const activeTrapDensity =
+    mode === 'switcheroo' && modeMetrics.activeSubsetSize > 0
+      ? audit.nearMissCount / modeMetrics.activeSubsetSize
+      : null;
+  const hasEarlyFreezeStatue = (audit.eventsHit || []).includes('EARLY_FREEZE_STATUE');
+  const crossBlinkWallReuse = blinks === 2 ? Boolean(modeMetrics.crossBlinkWallReuse) : null;
+
   // Hygiene gate flags
   const hygieneFlags = [];
   if (audit.hasDeadDumpOverlap) hygieneFlags.push('DEAD_DUMP_OVERLAP');
@@ -853,6 +1005,9 @@ export function evaluateFunMetric(level, { audit: existingAudit = null } = {}) {
     scrapCount: scraps.length,
     wallCount: (level.walls || []).length,
     internalEdgeWallCount,
+    coloredWallCount,
+    hasBothWallColors,
+    crossBlinkWallReuse,
     entityCount,
     isOptics: hasOpticsScraps(level),
     isPureLight: Boolean(audit.isPureLight),
@@ -870,6 +1025,9 @@ export function evaluateFunMetric(level, { audit: existingAudit = null } = {}) {
     minTicks: audit.minTicks,
     maxTicks: audit.maxTicks,
     nearMissCount: audit.nearMissCount,
+    trapDensity,
+    activeTrapDensity,
+    hasEarlyFreezeStatue,
     naiveCoverCount: audit.naiveCoverCount,
     couplingDepth: audit.couplingDepth,
     loopCount: audit.loopCount,
@@ -985,7 +1143,7 @@ function main() {
 
   for (const r of results) {
     console.log(
-      `${(r.hygienePass ? 'PASS' : 'FLAG').padEnd(4)} | ${r.id.padEnd(24)} | ${r.title.padEnd(12)} | ${r.mode.slice(0, 3)}/B${r.blinks} ${r.rows}x${r.cols} | ent=${r.entityCount} |S|=${String(r.totalPlacements).padStart(5)} nm=${String(r.nearMissCount).padStart(3)} t=${r.minTicks} | prior=${fmtNum(r.solPriorPercentile)} act=${fmtNum(r.solPriorActivePct)} topK=${fmtNum(r.naiveTopKFailClean)} b2R=${fmtNum(r.b2PayoffRatio)} H1=${fmtNum(r.b1Entropy)} locT=${fmtNum(r.localAvgTicks)} locL=${fmtNum(r.localLoopRate)} | flags=[${r.hygieneFlags.join(',')}]`
+      `${(r.hygienePass ? 'PASS' : 'FLAG').padEnd(4)} | ${r.id.padEnd(24)} | ${r.title.padEnd(12)} | ${r.mode.slice(0, 3)}/B${r.blinks} ${r.rows}x${r.cols} | ent=${r.entityCount} cw=${r.coloredWallCount} |S|=${String(r.totalPlacements).padStart(5)} nm=${String(r.nearMissCount).padStart(3)} (${fmtNum(r.trapDensity)}) t=${r.minTicks} | prior=${fmtNum(r.solPriorPercentile)} act=${fmtNum(r.solPriorActivePct)} topK=${fmtNum(r.naiveTopKFailClean)} b2R=${fmtNum(r.b2PayoffRatio)} H1=${fmtNum(r.b1Entropy)} locT=${fmtNum(r.localAvgTicks)} locL=${fmtNum(r.localLoopRate)} | flags=[${r.hygieneFlags.join(',')}]`
     );
   }
 }
