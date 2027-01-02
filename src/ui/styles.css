@@ -1210,11 +1210,18 @@ html, body {
 
 .chapter-card-head {
   display: flex;
-  align-items: baseline;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
   border-bottom: 1px solid var(--hairline);
   padding-bottom: 6px;
+}
+
+.chapter-head-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 
 .chapter-title {
@@ -1224,11 +1231,20 @@ html, body {
   color: var(--ink);
 }
 
+.chapter-cue {
+  margin: 0;
+  font-size: var(--text-xs, 12px);
+  font-style: italic;
+  line-height: 1.35;
+  color: var(--ink-muted);
+}
+
 .chapter-count {
   font-variant-numeric: tabular-nums;
   font-size: var(--text-sm);
   font-weight: 600;
   color: var(--ink-muted);
+  white-space: nowrap;
 }
 
 .chapter-count.complete {

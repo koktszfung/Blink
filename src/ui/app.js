@@ -82,6 +82,17 @@ const CHAPTER_NAMES = {
   8: 'Mixed Polarity',
 };
 
+const CHAPTER_CUES = {
+  1: 'Covered ink wakes. Open light is your brake.',
+  2: 'Pinned scraps stay fixed. Place every tray arrow.',
+  3: 'Carved darts turn 90° on walls or clashes.',
+  4: 'Matching gels wake ink. Red + Blue makes shadow.',
+  5: 'Positions and headings carry across two blinks.',
+  6: 'Combined mechanics from every earlier chapter.',
+  7: 'Hollow ink wakes in light. Shadow is your brake.',
+  8: 'Solid ink wakes in shadow. Hollow ink wakes in light.',
+};
+
 /**
  * Progressive Field Guide entries (unlocked dynamically by chapter or level ID,
  * verified verbatim against src/engine.js).
@@ -186,6 +197,39 @@ const FIELD_GUIDE_ENTRIES = [
     bullets: [
       '<strong>Two Blinks:</strong> After Blink 1 settles, arrows keep their new positions and headings. Rearrange scraps for Blink 2.',
       '<strong>Win Condition:</strong> All target rings must be occupied by frozen arrows after the final Blink settles.',
+    ],
+  },
+  {
+    unlockChapter: 7,
+    sealedLabel: 'Chapter VII: Sealed',
+    title: 'Pure Light',
+    icon: `
+      <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+        <path d="M 6 9 L 31 18 L 6 27 L 10.5 18 Z" fill="#FFFFFF" stroke="#181715" stroke-width="2.4" stroke-linejoin="miter" />
+        <path d="M 12.5 15.8 L 17.5 15.8 L 17.5 19.6" stroke="#181715" stroke-width="1.8" stroke-linecap="square" />
+        <path d="M 15.2 19 L 19.8 19 L 17.5 22 Z" fill="#181715" />
+      </svg>
+    `,
+    bullets: [
+      '<strong>Hollow Ink:</strong> Hollow ink wakes in light. Shadow is your brake.',
+      '<strong>Catch &amp; Pin:</strong> Stepping onto a covered cell catches and freezes a light dart; covering it pins it as a statue inside shadow.',
+      '<strong>Monochrome Only:</strong> Light-Mover boards never use colored gels.',
+    ],
+  },
+  {
+    unlockChapter: 8,
+    sealedLabel: 'Chapter VIII: Sealed',
+    title: 'Mixed Polarity',
+    icon: `
+      <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+        <path d="M 4 10 L 18 18 L 4 26 L 7 18 Z" fill="#181715" />
+        <path d="M 32 10 L 18 18 L 32 26 L 29 18 Z" fill="#FFFFFF" stroke="#181715" stroke-width="2" stroke-linejoin="miter" />
+      </svg>
+    `,
+    bullets: [
+      '<strong>Dual Polarity:</strong> Solid ink wakes in shadow. Hollow ink wakes in light.',
+      '<strong>Shared Shadow Statues:</strong> Covered light darts freeze solid as statues for dark darts; lit dark darts freeze solid for light darts.',
+      '<strong>Seam Clashes:</strong> A dark dart in shadow and a light dart in open light can clash head-on or converge right across a shadow edge.',
     ],
   },
 ];
@@ -324,7 +368,7 @@ function getUnlockedLevelNumber() {
     if (solvedIds.has(lvl.id) && idx > maxSolvedIdx) maxSolvedIdx = idx;
   });
   const unlockedIdx = Math.max(highestReachedIdx, levelIdx, maxSolvedIdx + 1);
-  return Math.min(LEVELS.length || 45, unlockedIdx + 1);
+  return Math.min(LEVELS.length || 80, unlockedIdx + 1);
 }
 
 function getLevel() {
@@ -1815,19 +1859,39 @@ function renderFieldGuideRow(entry, unlocked) {
   return row;
 }
 
+function levelHasMixedPolarity(lvl) {
+  if (!lvl) return false;
+  const arr = lvl.mode === 'switcheroo' ? lvl.trayArrows || [] : lvl.arrows || [];
+  let hasDark = false;
+  let hasLight = false;
+  for (const a of arr) {
+    if (a.polarity === 'light') hasLight = true;
+    else hasDark = true;
+  }
+  return hasDark && hasLight;
+}
+
 function openFieldGuide() {
   const unlockedLevel = getUnlockedLevelNumber();
   const activeLvl = getLevel();
-  const showLightGuide = IS_ANY_LIGHT_PACK || levelHasLightArrows(activeLvl);
+  const hasLight = levelHasLightArrows(activeLvl);
+  const hasMixed = levelHasMixedPolarity(activeLvl);
   dom.rulesGrid.innerHTML = '';
 
-  if (showLightGuide) {
+  if (IS_ANY_LIGHT_PACK) {
     dom.rulesGrid.appendChild(renderFieldGuideRow(FIELD_GUIDE_LIGHT_ENTRY, true));
   }
 
   for (const entry of FIELD_GUIDE_ENTRIES) {
-    if (IS_ANY_LIGHT_PACK && entry.unlockChapter === 4) continue; // Light-Movers are strictly monochrome
-    const unlocked = IS_ANY_LIGHT_PACK || IS_REPLACEMENTS_PACK ? true : unlockedLevel >= getEntryUnlockLevel(entry);
+    if (IS_ANY_LIGHT_PACK && (entry.unlockChapter === 4 || entry.unlockChapter === 7 || entry.unlockChapter === 8)) {
+      continue; // Light preview packs use the standalone monochrome Light-Movers card above
+    }
+    const directLightUnlock =
+      (entry.unlockChapter === 7 && hasLight) || (entry.unlockChapter === 8 && hasMixed);
+    const unlocked =
+      IS_ANY_LIGHT_PACK || IS_REPLACEMENTS_PACK || directLightUnlock
+        ? true
+        : unlockedLevel >= getEntryUnlockLevel(entry);
     dom.rulesGrid.appendChild(renderFieldGuideRow(entry, unlocked));
   }
 
@@ -1894,6 +1958,7 @@ function renderChapterDrawerContent() {
 
   for (const [ch, entries] of byChapter.entries()) {
     const chapterName = CHAPTER_NAMES[ch] || `Chapter ${ch}`;
+    const chapterCue = CHAPTER_CUES[ch] || '';
     const solvedInCh = entries.filter(({ lvl }) => solvedIds.has(lvl.id)).length;
     const isComplete = solvedInCh === entries.length;
 
@@ -1903,7 +1968,10 @@ function renderChapterDrawerContent() {
     const head = document.createElement('div');
     head.className = 'chapter-card-head';
     head.innerHTML = `
-      <span class="chapter-title">${chapterName}</span>
+      <div class="chapter-head-main">
+        <span class="chapter-title">${chapterName}</span>
+        ${chapterCue ? `<p class="chapter-cue">${chapterCue}</p>` : ''}
+      </div>
       <span class="chapter-count${isComplete ? ' complete' : ''}">${solvedInCh} / ${entries.length}</span>
     `;
     card.appendChild(head);
@@ -2316,7 +2384,7 @@ async function init() {
         ? './src/levels/swarm_candidates_light.json?v=22'
         : IS_LIGHT_PACK
           ? './src/levels/light_prototypes.json?v=22'
-          : './src/levels/campaign.json?v=22';
+          : './src/levels/campaign.json?v=23';
   const resp = await fetch(levelsUrl, { cache: 'no-cache' });
   const loaded = await resp.json();
   LEVELS = IS_LIGHT_CH7_PACK

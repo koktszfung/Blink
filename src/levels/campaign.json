@@ -219,6 +219,444 @@
     ]
   },
   {
+    "id": "rep-ch1-key-03-eyepiece",
+    "chapter": 1,
+    "title": "Eyepiece",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [
+      [
+        3,
+        2
+      ]
+    ],
+    "targets": [
+      [
+        2,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 1,
+        "c": 3,
+        "dir": "U",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 2,
+        "c": 2,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "C",
+        "r": 1,
+        "c": 2,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "P3",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "S2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "Introduce the P3 keyhole cutout before Ch. 3 Bilateral via a strictly load-bearing center window.",
+    "expectedTrap": "Treating P3 like a solid 3x3 slab fails (P3->S3 ablation = 0); covering arrows without aligning the lit keyhole misses the statue/target lock.",
+    "requiredEvents": [
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "WALL_BOUNCE"
+    ]
+  },
+  {
+    "id": "rep-ch1-ex-02-inkwell",
+    "chapter": 1,
+    "title": "Inkwell",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        4,
+        2
+      ],
+      [
+        1,
+        3
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 2,
+        "c": 1,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 2,
+        "c": 3,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "C",
+        "r": 3,
+        "c": 3,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "T4_L_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "L3_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "Chapter 1 monochrome finale combining direct clash and statue-bounce timing with full arrow coupling.",
+    "expectedTrap": "Naive non-overlapping cover placements miss the simultaneous clash-and-statue redirection.",
+    "requiredEvents": [
+      "CLASH_HEAD_ON",
+      "STATUE_BOUNCE",
+      "OVERLAP_REQUIRED"
+    ]
+  },
+  {
+    "id": "rep-ch1-key-02-borehole",
+    "chapter": 1,
+    "title": "Borehole",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        4,
+        0
+      ],
+      [
+        3,
+        4
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 2,
+        "c": 1,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 3,
+        "c": 0,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "C",
+        "r": 3,
+        "c": 1,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "P3",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "H2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "Introduce the P3 keyhole cutout before Ch. 3 Bilateral via a strictly load-bearing center window.",
+    "expectedTrap": "Treating P3 like a solid 3x3 slab fails (P3->S3 ablation = 0); covering arrows without aligning the lit keyhole misses the statue/target lock.",
+    "requiredEvents": [
+      "CLASH_HEAD_ON",
+      "STATUE_BOUNCE",
+      "OVERLAP_REQUIRED"
+    ]
+  },
+  {
+    "id": "rep-ch1-key-01-peephole",
+    "chapter": 1,
+    "title": "Peephole",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [
+      [
+        0,
+        3
+      ]
+    ],
+    "targets": [
+      [
+        4,
+        2
+      ],
+      [
+        1,
+        4
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 1,
+        "c": 2,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 2,
+        "c": 2,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "C",
+        "r": 1,
+        "c": 3,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "P3",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "V2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
+    ],
+    "intent": "Introduce the P3 keyhole cutout before Ch. 3 Bilateral via a strictly load-bearing center window.",
+    "expectedTrap": "Treating P3 like a solid 3x3 slab fails (P3->S3 ablation = 0); covering arrows without aligning the lit keyhole misses the statue/target lock.",
+    "requiredEvents": [
+      "CLASH_CONVERGE",
+      "STATUE_BOUNCE",
+      "WALL_BOUNCE"
+    ]
+  },
+  {
     "id": "ch1-07-vanguard",
     "chapter": 1,
     "title": "Vanguard",
@@ -320,6 +758,117 @@
       "STATUE_BOUNCE",
       "EARLY_FREEZE_STATUE",
       "OVERLAP_REQUIRED"
+    ]
+  },
+  {
+    "id": "ch1-04-canal",
+    "chapter": 1,
+    "title": "Canal",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 2,
+    "cols": 6,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [
+      [
+        1,
+        0,
+        "H"
+      ],
+      [
+        1,
+        3,
+        "H"
+      ]
+    ],
+    "targets": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        0,
+        4
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 1,
+        "c": 1,
+        "dir": "U",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 1,
+        "c": 0,
+        "dir": "U",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "C",
+        "r": 0,
+        "c": 3,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "D",
+        "r": 0,
+        "c": 4,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "H2_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "L3_BR_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "Twin horizontal spine dividers framing a central ribbon gate with synchronized bounce timing",
+    "expectedTrap": "Routing around the outer edges sends arrows off-board instead of threading the middle gate",
+    "requiredEvents": [
+      "EDGE_WALL_BOUNCE",
+      "STATUE_BOUNCE"
     ]
   },
   {
@@ -435,78 +984,62 @@
     ]
   },
   {
-    "id": "ch1-04-canal",
+    "id": "rep-ch1-ex-03-plumbline",
     "chapter": 1,
-    "title": "Canal",
-    "role": "exam",
+    "title": "Plumbline",
+    "role": "exercise",
     "mode": "standard",
-    "rows": 2,
-    "cols": 6,
+    "rows": 5,
+    "cols": 5,
     "blinks": 1,
     "walls": [],
-    "edgeWalls": [
-      [
-        1,
-        0,
-        "H"
-      ],
-      [
-        1,
-        3,
-        "H"
-      ]
-    ],
     "targets": [
       [
-        0,
-        1
+        3,
+        0
       ],
       [
         1,
-        4
-      ],
-      [
-        0,
-        4
+        1
       ]
     ],
     "arrows": [
       {
         "id": "A",
-        "r": 1,
-        "c": 1,
-        "dir": "U",
+        "r": 2,
+        "c": 2,
+        "dir": "L",
         "turn": "CW",
         "color": "black"
       },
       {
         "id": "B",
-        "r": 1,
-        "c": 0,
-        "dir": "U",
+        "r": 3,
+        "c": 2,
+        "dir": "L",
         "turn": "CW",
         "color": "black"
       },
       {
         "id": "C",
-        "r": 0,
-        "c": 3,
-        "dir": "R",
+        "r": 4,
+        "c": 2,
+        "dir": "L",
         "turn": "CW",
         "color": "black"
       },
       {
         "id": "D",
-        "r": 0,
-        "c": 4,
-        "dir": "D",
+        "r": 2,
+        "c": 1,
+        "dir": "R",
         "turn": "CW",
         "color": "black"
       }
     ],
     "scraps": [
       {
-        "id": "H2_1",
+        "id": "S2_1",
         "kind": "opaque",
         "shape": [
           [
@@ -516,6 +1049,122 @@
           [
             0,
             1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "Plus_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "Chapter 1 monochrome finale combining direct clash and statue-bounce timing with full arrow coupling.",
+    "expectedTrap": "Naive non-overlapping cover placements miss the simultaneous clash-and-statue redirection.",
+    "requiredEvents": [
+      "CLASH_HEAD_ON",
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE"
+    ]
+  },
+  {
+    "id": "rep-ch1-ex-01-drafting",
+    "chapter": 1,
+    "title": "Drafting",
+    "role": "exam",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        2,
+        1
+      ],
+      [
+        1,
+        3
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 3,
+        "c": 3,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 2,
+        "c": 3,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "C",
+        "r": 2,
+        "c": 2,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "D",
+        "r": 2,
+        "c": 4,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "L3_TL_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
           ]
         ]
       },
@@ -538,12 +1187,13 @@
         ]
       }
     ],
+    "intent": "Chapter 1 monochrome finale combining direct clash and statue-bounce timing with full arrow coupling.",
+    "expectedTrap": "Naive non-overlapping cover placements miss the simultaneous clash-and-statue redirection.",
     "requiredEvents": [
-      "EDGE_WALL_BOUNCE",
-      "STATUE_BOUNCE"
-    ],
-    "intent": "Twin horizontal spine dividers framing a central ribbon gate with synchronized bounce timing",
-    "expectedTrap": "Routing around the outer edges sends arrows off-board instead of threading the middle gate"
+      "CLASH_CONVERGE",
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE"
+    ]
   },
   {
     "id": "ch2-00-tacked",
@@ -565,6 +1215,14 @@
         2,
         0
       ]
+    ],
+    "trayArrows": [
+      {
+        "id": "A1",
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      }
     ],
     "scraps": [
       {
@@ -588,14 +1246,6 @@
           1,
           1
         ]
-      }
-    ],
-    "trayArrows": [
-      {
-        "id": "A1",
-        "dir": "D",
-        "turn": "CW",
-        "color": "black"
       }
     ],
     "intent": "First Switcheroo lesson (zero aha): pinned L3 stays fixed; place A1(D) under shadow at [2,2] so it bounces CW off wall [3,2] and brakes on lit target [2,0].",
@@ -623,6 +1273,20 @@
         0,
         3
       ]
+    ],
+    "trayArrows": [
+      {
+        "id": "A1",
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "A2",
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      }
     ],
     "scraps": [
       {
@@ -666,20 +1330,6 @@
         ]
       }
     ],
-    "trayArrows": [
-      {
-        "id": "A1",
-        "dir": "R",
-        "turn": "CW",
-        "color": "black"
-      },
-      {
-        "id": "A2",
-        "dir": "L",
-        "turn": "CW",
-        "color": "black"
-      }
-    ],
     "intent": "Teach Switcheroo + mid-dark head-on swap clash: neither arrow faces U/D and there are no walls, so players must stage a head-on swap at [2,2] and [2,3].",
     "expectedTrap": "Spacing A1 and A2 with a 1-cell gap causes a convergence clash on [2,2], sending A1 down column 1 instead of column 2.",
     "requiredEvents": [
@@ -706,6 +1356,20 @@
         2,
         0
       ]
+    ],
+    "trayArrows": [
+      {
+        "id": "A1",
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "A2",
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      }
     ],
     "scraps": [
       {
@@ -735,20 +1399,6 @@
         ]
       }
     ],
-    "trayArrows": [
-      {
-        "id": "A1",
-        "dir": "R",
-        "turn": "CW",
-        "color": "black"
-      },
-      {
-        "id": "A2",
-        "dir": "R",
-        "turn": "CW",
-        "color": "black"
-      }
-    ],
     "intent": "Teach Switcheroo role ambiguity: one arrow must be parked in open light at [1,3] as a motionless statue so the other bounces off it at [1,2], then bounces off wall [3,2] to reach [2,0].",
     "expectedTrap": "Dropping both arrows under the pinned shadow, or trying to park a statue at [2,3] (which is covered by T4).",
     "requiredEvents": [
@@ -775,6 +1425,20 @@
         4,
         1
       ]
+    ],
+    "trayArrows": [
+      {
+        "id": "A",
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      }
     ],
     "scraps": [
       {
@@ -832,20 +1496,6 @@
         ]
       }
     ],
-    "trayArrows": [
-      {
-        "id": "A",
-        "dir": "L",
-        "turn": "CW",
-        "color": "black"
-      },
-      {
-        "id": "B",
-        "dir": "R",
-        "turn": "CW",
-        "color": "black"
-      }
-    ],
     "intent": "Teach Switcheroo tick parity: A must start 1 step from [2,2] (at [2,3]) and B 2 steps away (at [2,0]) so A freezes on [2,2] on tick 1 right before B bounces off it on tick 2.",
     "expectedTrap": "Symmetric starts ([2,4]+[2,0] or [2,3]+[2,1]) cause a convergence clash on [2,2], sending A upward off-target.",
     "requiredEvents": [
@@ -877,6 +1527,20 @@
         4,
         5
       ]
+    ],
+    "trayArrows": [
+      {
+        "id": "A1",
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "A2",
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      }
     ],
     "scraps": [
       {
@@ -940,20 +1604,6 @@
         ]
       }
     ],
-    "trayArrows": [
-      {
-        "id": "A1",
-        "dir": "D",
-        "turn": "CW",
-        "color": "black"
-      },
-      {
-        "id": "A2",
-        "dir": "L",
-        "turn": "CW",
-        "color": "black"
-      }
-    ],
     "intent": "5x6 head-on swap decoy exercise (wall-turned offset head-on clash on tick 2): place A1@[2,4], A2@[4,4] to trigger WALL_BOUNCE + CLASH_HEAD_ON and claim both targets while resisting 141 1-of-2 decoy placements.",
     "expectedTrap": "Shifting either arrow by 1 cell turns the head-on swap into a convergence clash or strands one arrow off-target (141 1-of-2 near misses).",
     "requiredEvents": [
@@ -980,6 +1630,26 @@
         1,
         4
       ]
+    ],
+    "trayArrows": [
+      {
+        "id": "A1",
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "A2",
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "A3",
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      }
     ],
     "scraps": [
       {
@@ -1055,26 +1725,6 @@
         ]
       }
     ],
-    "trayArrows": [
-      {
-        "id": "A1",
-        "dir": "R",
-        "turn": "CW",
-        "color": "black"
-      },
-      {
-        "id": "A2",
-        "dir": "L",
-        "turn": "CW",
-        "color": "black"
-      },
-      {
-        "id": "A3",
-        "dir": "L",
-        "turn": "CW",
-        "color": "black"
-      }
-    ],
     "intent": "Switcheroo role-ambiguity exercise: combine head-on clash (A1@[2,1] vs A3@[2,2]) with a pure lit motionless statue (A2@[0,2]) to steer A3 right onto [1,4] while A1 descends to [4,1]. Identical L arrows force role deduction.",
     "expectedTrap": "Using A1 directly on [1,2]->[1,4] leaves the L arrows unable to turn downward to [4,1]; placing A3 inside shadow at [1,2] sends it left to [1,1] instead of [0,2].",
     "requiredEvents": [
@@ -1114,6 +1764,26 @@
         5,
         2
       ]
+    ],
+    "trayArrows": [
+      {
+        "id": "A1",
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "A2",
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "A3",
+        "dir": "U",
+        "turn": "CW",
+        "color": "black"
+      }
     ],
     "scraps": [
       {
@@ -1169,26 +1839,6 @@
         ]
       }
     ],
-    "trayArrows": [
-      {
-        "id": "A1",
-        "dir": "L",
-        "turn": "CW",
-        "color": "black"
-      },
-      {
-        "id": "A2",
-        "dir": "L",
-        "turn": "CW",
-        "color": "black"
-      },
-      {
-        "id": "A3",
-        "dir": "U",
-        "turn": "CW",
-        "color": "black"
-      }
-    ],
     "intent": "6x5 slipstream exercise (3 coupled arrows) featuring inline same-tick vacate/follow (A2 steps into [2,2] vacated by A1 on T1) + chain-block (A2's turn at [2,2] forces A3 to turn on T2), triggering STATUE_BOUNCE + EARLY_FREEZE_STATUE + WALL_BOUNCE (A1@[2,2], A2@[2,3], A3@[4,2]).",
     "expectedTrap": "Spacing the trailing arrow 1 cell back—or swapping arrow positions—breaks the simultaneous vacate/chain-block timing (239 near misses).",
     "requiredEvents": [
@@ -1220,6 +1870,32 @@
         1,
         1
       ]
+    ],
+    "trayArrows": [
+      {
+        "id": "A1",
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "A2",
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "A3",
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "A4",
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      }
     ],
     "scraps": [
       {
@@ -1265,32 +1941,6 @@
           1,
           0
         ]
-      }
-    ],
-    "trayArrows": [
-      {
-        "id": "A1",
-        "dir": "L",
-        "turn": "CW",
-        "color": "black"
-      },
-      {
-        "id": "A2",
-        "dir": "L",
-        "turn": "CW",
-        "color": "black"
-      },
-      {
-        "id": "A3",
-        "dir": "L",
-        "turn": "CW",
-        "color": "black"
-      },
-      {
-        "id": "A4",
-        "dir": "R",
-        "turn": "CW",
-        "color": "black"
       }
     ],
     "intent": "Chapter 2 Mastery Exam (0 walls, 2 pinned scraps, 3 identical L arrows + 1 R): combines all three Switcheroo pillars—A1@[1,2] freezes early on [1,1] on tick 1 while A2@[2,1] and A4@[2,0] clash head-on (sending A4 to [3,0]); A2 then bounces off early-frozen A1 and pure lit motionless statue A3@[2,3] to drop onto [4,2].",
@@ -1667,7 +2317,7 @@
     "id": "ch3-06-bilateral",
     "chapter": 3,
     "title": "Bilateral",
-    "role": "exam",
+    "role": "exercise",
     "mode": "standard",
     "rows": 5,
     "cols": 5,
@@ -1787,19 +2437,19 @@
         ]
       }
     ],
+    "intent": "Exact TB-symmetric 5x5 board broken by CCW chirality and an essential P3 Keyhole peephole",
+    "expectedTrap": "Using the Keyhole as a solid square freezes the center arrow instead of routing it through the lower vertical divider",
     "requiredEvents": [
       "EDGE_WALL_BOUNCE",
       "STATUE_BOUNCE",
       "OVERLAP_REQUIRED"
-    ],
-    "intent": "Exact TB-symmetric 5x5 board broken by CCW chirality and an essential P3 Keyhole peephole",
-    "expectedTrap": "Using the Keyhole as a solid square freezes the center arrow instead of routing it through the lower vertical divider"
+    ]
   },
   {
     "id": "ch3-04-chiral",
     "chapter": 3,
     "title": "Chiral",
-    "role": "exam",
+    "role": "surprise",
     "mode": "standard",
     "rows": 4,
     "cols": 4,
@@ -1903,13 +2553,13 @@
         ]
       }
     ],
+    "intent": "Exact LR-symmetric 4x4 board with twin vertical edge walls broken uniquely by a single CCW barb into a parallel clash",
+    "expectedTrap": "Placing the Plus symmetrically in the center loses the asymmetric statue bounce that triggers the parallel march",
     "requiredEvents": [
       "CLASH_PARALLEL",
       "CLASH_HEAD_ON",
       "EDGE_WALL_BOUNCE"
-    ],
-    "intent": "Exact LR-symmetric 4x4 board with twin vertical edge walls broken uniquely by a single CCW barb into a parallel clash",
-    "expectedTrap": "Placing the Plus symmetrically in the center loses the asymmetric statue bounce that triggers the parallel march"
+    ]
   },
   {
     "id": "ch3-03-hook-switch",
@@ -1939,6 +2589,20 @@
         0,
         3
       ]
+    ],
+    "trayArrows": [
+      {
+        "id": "A1",
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "A2",
+        "dir": "L",
+        "turn": "CCW",
+        "color": "black"
+      }
     ],
     "scraps": [
       {
@@ -1982,6 +2646,150 @@
         ]
       }
     ],
+    "intent": "Switcheroo + Half-Barb CCW exercise: stage a parallel head-on clash at [1,1]/[1,2] so CW A1 drops onto [2,1] while CCW A2 chains two counter-clockwise wall turns ([3,2] then [2,4]) up to [0,3].",
+    "expectedTrap": "Spacing A1@[1,1] and A2@[1,3] triggers a convergence clash sending A2 down col 3 off-target; clashing on [1,2]/[1,3] sends A2 down col 3 as well.",
+    "requiredEvents": [
+      "CLASH_HEAD_ON",
+      "CLASH_PARALLEL",
+      "WALL_BOUNCE"
+    ]
+  },
+  {
+    "id": "rep-rib-02-flume",
+    "chapter": 3,
+    "title": "Flume",
+    "role": "exercise",
+    "mode": "switcheroo",
+    "rows": 2,
+    "cols": 6,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [
+      [
+        1,
+        3,
+        "H"
+      ]
+    ],
+    "targets": [
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        5
+      ]
+    ],
+    "trayArrows": [
+      {
+        "id": "A1",
+        "dir": "R",
+        "turn": "CCW",
+        "color": "black"
+      },
+      {
+        "id": "A2",
+        "dir": "U",
+        "turn": "CCW",
+        "color": "black"
+      },
+      {
+        "id": "A3",
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "H3_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "pinnedAt": [
+          1,
+          2
+        ]
+      },
+      {
+        "id": "H3_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "pinnedAt": [
+          1,
+          0
+        ]
+      }
+    ],
+    "intent": "Gated 2x6 Switcheroo ribbon using load-bearing internal edge walls to defeat naive lane placement.",
+    "expectedTrap": "Naive lane alignment or dodging targets with scraps fails cleanly against the internal edge walls.",
+    "requiredEvents": [
+      "CLASH_CONVERGE",
+      "EDGE_WALL_BOUNCE",
+      "WALL_BOUNCE"
+    ]
+  },
+  {
+    "id": "rep-rib-01-culvert",
+    "chapter": 3,
+    "title": "Culvert",
+    "role": "exercise",
+    "mode": "switcheroo",
+    "rows": 2,
+    "cols": 6,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [
+      [
+        1,
+        2,
+        "H"
+      ]
+    ],
+    "targets": [
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        0
+      ]
+    ],
     "trayArrows": [
       {
         "id": "A1",
@@ -1991,17 +2799,65 @@
       },
       {
         "id": "A2",
-        "dir": "L",
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "A3",
+        "dir": "R",
         "turn": "CCW",
         "color": "black"
       }
     ],
-    "intent": "Switcheroo + Half-Barb CCW exercise: stage a parallel head-on clash at [1,1]/[1,2] so CW A1 drops onto [2,1] while CCW A2 chains two counter-clockwise wall turns ([3,2] then [2,4]) up to [0,3].",
-    "expectedTrap": "Spacing A1@[1,1] and A2@[1,3] triggers a convergence clash sending A2 down col 3 off-target; clashing on [1,2]/[1,3] sends A2 down col 3 as well.",
+    "scraps": [
+      {
+        "id": "L3_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          0,
+          1
+        ]
+      },
+      {
+        "id": "V2_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "pinnedAt": [
+          0,
+          4
+        ]
+      }
+    ],
+    "intent": "Gated 2x6 Switcheroo ribbon using load-bearing internal edge walls to defeat naive lane placement.",
+    "expectedTrap": "Naive lane alignment or dodging targets with scraps fails cleanly against the internal edge walls.",
     "requiredEvents": [
-      "CLASH_HEAD_ON",
-      "CLASH_PARALLEL",
-      "WALL_BOUNCE"
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "EDGE_WALL_BOUNCE"
     ]
   },
   {
@@ -2028,6 +2884,26 @@
         0,
         4
       ]
+    ],
+    "trayArrows": [
+      {
+        "id": "A1",
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "A2",
+        "dir": "R",
+        "turn": "CCW",
+        "color": "black"
+      },
+      {
+        "id": "A3",
+        "dir": "R",
+        "turn": "CCW",
+        "color": "black"
+      }
     ],
     "scraps": [
       {
@@ -2061,32 +2937,154 @@
         ]
       }
     ],
-    "trayArrows": [
-      {
-        "id": "A1",
-        "dir": "L",
-        "turn": "CW",
-        "color": "black"
-      },
-      {
-        "id": "A2",
-        "dir": "R",
-        "turn": "CCW",
-        "color": "black"
-      },
-      {
-        "id": "A3",
-        "dir": "R",
-        "turn": "CCW",
-        "color": "black"
-      }
-    ],
     "intent": "Switcheroo 3-arrow role ambiguity on a single Plus: park one identical CCW arrow A3@[1,5] in open light as a double-duty statue; CCW A2@[1,4] bounces UP off A3 onto [0,4], while CW A1@[3,4] bounces off wall [3,3] up to [1,4], rebounds off early-frozen A2@[0,4] and the same twin statue A3@[1,5] straight back down to [4,4].",
     "expectedTrap": "Dropping all three arrows inside Plus@[1,3] or using the mirrored CCW pair symmetrically leaves no statue to reverse A1 downward (414 near-misses).",
     "requiredEvents": [
       "WALL_BOUNCE",
       "STATUE_BOUNCE",
       "EARLY_FREEZE_STATUE"
+    ]
+  },
+  {
+    "id": "ch5-06-mainspring",
+    "chapter": 3,
+    "title": "Mainspring",
+    "role": "exercise",
+    "mode": "switcheroo",
+    "rows": 3,
+    "cols": 3,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [
+      [
+        0,
+        0,
+        "H"
+      ],
+      [
+        0,
+        1,
+        "H"
+      ],
+      [
+        0,
+        2,
+        "H"
+      ],
+      [
+        3,
+        0,
+        "H"
+      ],
+      [
+        3,
+        1,
+        "H"
+      ],
+      [
+        3,
+        2,
+        "H"
+      ],
+      [
+        0,
+        0,
+        "V"
+      ],
+      [
+        1,
+        0,
+        "V"
+      ],
+      [
+        2,
+        0,
+        "V"
+      ],
+      [
+        0,
+        3,
+        "V"
+      ],
+      [
+        1,
+        3,
+        "V"
+      ],
+      [
+        2,
+        3,
+        "V"
+      ]
+    ],
+    "targets": [
+      [
+        2,
+        2
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "trayArrows": [
+      {
+        "id": "A1",
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "A2",
+        "dir": "D",
+        "turn": "CCW",
+        "color": "black"
+      },
+      {
+        "id": "A3",
+        "dir": "U",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "T4_U_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "pinnedAt": [
+          0,
+          0
+        ]
+      }
+    ],
+    "intent": "Sealed 3x3 Switcheroo Clockwork Box combining a parallel clash, perimeter ricochet, and early-freeze statue",
+    "expectedTrap": "Seeding arrows along the perimeter loops them instead of triggering the T-scrap shadow clash",
+    "requiredEvents": [
+      "PERIMETER_WALL_BOUNCE",
+      "CLASH_PARALLEL",
+      "CLASH_HEAD_ON"
     ]
   },
   {
@@ -2200,6 +3198,26 @@
         3
       ]
     ],
+    "trayArrows": [
+      {
+        "id": "A1",
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "A2",
+        "dir": "R",
+        "turn": "CCW",
+        "color": "black"
+      },
+      {
+        "id": "A3",
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
     "scraps": [
       {
         "id": "H3_1",
@@ -2246,33 +3264,13 @@
         ]
       }
     ],
-    "trayArrows": [
-      {
-        "id": "A1",
-        "dir": "L",
-        "turn": "CW",
-        "color": "black"
-      },
-      {
-        "id": "A2",
-        "dir": "R",
-        "turn": "CCW",
-        "color": "black"
-      },
-      {
-        "id": "A3",
-        "dir": "D",
-        "turn": "CW",
-        "color": "black"
-      }
-    ],
+    "intent": "Sealed 4x4 Chambered Switcheroo box using back-to-back convergence clashes into an internal baffle and two perimeter rebounds",
+    "expectedTrap": "Avoiding the initial convergence clash misaligns the arrival into the bottom chamber.",
     "requiredEvents": [
       "PERIMETER_WALL_BOUNCE",
       "EDGE_WALL_BOUNCE",
       "CLASH_CONVERGE"
-    ],
-    "intent": "Sealed 4x4 Chambered Switcheroo box using back-to-back convergence clashes into an internal baffle and two perimeter rebounds",
-    "expectedTrap": "Avoiding the initial convergence clash misaligns the red/black arrival into the bottom chamber"
+    ]
   },
   {
     "id": "ch3-09-pivot",
@@ -2705,10 +3703,219 @@
     ]
   },
   {
+    "id": "rep-ch4-opt-03-tintype",
+    "chapter": 4,
+    "title": "Tintype",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "R1",
+        "r": 3,
+        "c": 1,
+        "dir": "U",
+        "turn": "CW",
+        "color": "red"
+      },
+      {
+        "id": "B2",
+        "r": 3,
+        "c": 2,
+        "dir": "L",
+        "turn": "CW",
+        "color": "blue"
+      },
+      {
+        "id": "R3",
+        "r": 3,
+        "c": 0,
+        "dir": "R",
+        "turn": "CCW",
+        "color": "red"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "Red_T4",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "Blue_H3",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      }
+    ],
+    "intent": "Pure 1-blink Optics puzzle where Red and Blue arrows directly couple while an opposing gel brakes a target.",
+    "expectedTrap": "Dodging all targets with gels breaks the single-gel braking stop required to settle the opposing color.",
+    "requiredEvents": [
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "SHARED_GEL_STATUE"
+    ]
+  },
+  {
+    "id": "rep-ch4-opt-01-redshift",
+    "chapter": 4,
+    "title": "Redshift",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [
+      [
+        1,
+        2
+      ]
+    ],
+    "targets": [
+      [
+        3,
+        1
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        4,
+        2
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "R1",
+        "r": 2,
+        "c": 2,
+        "dir": "U",
+        "turn": "CW",
+        "color": "red"
+      },
+      {
+        "id": "B2",
+        "r": 3,
+        "c": 3,
+        "dir": "U",
+        "turn": "CW",
+        "color": "blue"
+      },
+      {
+        "id": "R3",
+        "r": 3,
+        "c": 2,
+        "dir": "D",
+        "turn": "CW",
+        "color": "red"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "Red_S2",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "Blue_Plus",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "Pure 1-blink Optics puzzle where Red and Blue arrows directly couple while an opposing gel brakes a target.",
+    "expectedTrap": "Dodging all targets with gels breaks the single-gel braking stop required to settle the opposing color.",
+    "requiredEvents": [
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "SHARED_GEL_STATUE"
+    ]
+  },
+  {
     "id": "ch4-02-dichroic",
     "chapter": 4,
     "title": "Dichroic",
-    "role": "exam",
+    "role": "exercise",
     "mode": "standard",
     "rows": 4,
     "cols": 5,
@@ -2820,13 +4027,13 @@
         ]
       }
     ],
+    "intent": "Exact TB-symmetric 4x5 Optics board triggering all four optical mechanics in 5 ticks",
+    "expectedTrap": "Stacking both 2x3 gels flush kills the single-gel black brake on the final tick",
     "requiredEvents": [
       "OPAQUE_POCKET_WAKE",
       "SHARED_GEL_STATUE",
       "SINGLE_GEL_BRAKE_BLACK"
-    ],
-    "intent": "Exact TB-symmetric 4x5 Optics board triggering all four optical mechanics in 5 ticks",
-    "expectedTrap": "Stacking both 2x3 gels flush kills the single-gel black brake on the final tick"
+    ]
   },
   {
     "id": "ch4-09-lens",
@@ -2847,6 +4054,20 @@
         4,
         2
       ]
+    ],
+    "trayArrows": [
+      {
+        "id": "K1",
+        "dir": "U",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "R1",
+        "dir": "R",
+        "turn": "CW",
+        "color": "red"
+      }
     ],
     "scraps": [
       {
@@ -2930,20 +4151,6 @@
         ]
       }
     ],
-    "trayArrows": [
-      {
-        "id": "K1",
-        "dir": "U",
-        "turn": "CW",
-        "color": "black"
-      },
-      {
-        "id": "R1",
-        "dir": "R",
-        "turn": "CW",
-        "color": "red"
-      }
-    ],
     "intent": "Zero-wall Switcheroo + Optics warmup: place K1@[3,3] (ignoring decoy opaque [3,4]) and R1@[2,2] to converge-clash proposing [2,3]; K1 turns right across [3,4] to brake under Blue-only target [3,5], while R1 turns down through Red-only [3,2] to lit target [4,2].",
     "expectedTrap": "Placing K1 in decoy opaque [3,4] or starting R1 on column 3 misses the converge-clash that turns K1 toward [3,5] and R1 toward [4,2].",
     "requiredEvents": [
@@ -2971,6 +4178,20 @@
         2,
         3
       ]
+    ],
+    "trayArrows": [
+      {
+        "id": "K1",
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "R1",
+        "dir": "U",
+        "turn": "CW",
+        "color": "red"
+      }
     ],
     "scraps": [
       {
@@ -3044,20 +4265,6 @@
           1,
           2
         ]
-      }
-    ],
-    "trayArrows": [
-      {
-        "id": "K1",
-        "dir": "L",
-        "turn": "CW",
-        "color": "black"
-      },
-      {
-        "id": "R1",
-        "dir": "U",
-        "turn": "CW",
-        "color": "red"
       }
     ],
     "intent": "Switcheroo + Optics + Tick-Parity exercise: Charcoal K1 wakes in opaque [1,2] (ignoring decoy opaque [2,2]), brakes on Red-only target [1,1] on tick 1, becoming a shared-gel statue for R1@[3,1], which then brakes on Blue-only target [2,3].",
@@ -3171,6 +4378,26 @@
         3
       ]
     ],
+    "trayArrows": [
+      {
+        "id": "A1",
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "A2",
+        "dir": "U",
+        "turn": "CW",
+        "color": "red"
+      },
+      {
+        "id": "A3",
+        "dir": "D",
+        "turn": "CW",
+        "color": "blue"
+      }
+    ],
     "scraps": [
       {
         "id": "Red_T4_U",
@@ -3225,33 +4452,13 @@
         ]
       }
     ],
-    "trayArrows": [
-      {
-        "id": "A1",
-        "dir": "D",
-        "turn": "CW",
-        "color": "black"
-      },
-      {
-        "id": "A2",
-        "dir": "U",
-        "turn": "CW",
-        "color": "red"
-      },
-      {
-        "id": "A3",
-        "dir": "D",
-        "turn": "CW",
-        "color": "blue"
-      }
-    ],
+    "intent": "Sealed 4x4 Optics Switcheroo box hitting 3 optical mechanics and 2 perimeter bounces in 8 ticks",
+    "expectedTrap": "Putting the red arrow inside the blue gel freezes it before it can bounce off the bottom wall",
     "requiredEvents": [
       "PERIMETER_WALL_BOUNCE",
       "OPAQUE_POCKET_WAKE",
       "SINGLE_GEL_BRAKE_BLACK"
-    ],
-    "intent": "Sealed 4x4 Optics Switcheroo box hitting 3 optical mechanics and 2 perimeter bounces in 8 ticks",
-    "expectedTrap": "Putting the red arrow inside the blue gel freezes it before it can bounce off the bottom wall"
+    ]
   },
   {
     "id": "ch4-10-spectrum",
@@ -3439,148 +4646,6 @@
     ]
   },
   {
-    "id": "ch5-06-mainspring",
-    "chapter": 5,
-    "title": "Mainspring",
-    "role": "exam",
-    "mode": "switcheroo",
-    "rows": 3,
-    "cols": 3,
-    "blinks": 1,
-    "walls": [],
-    "edgeWalls": [
-      [
-        0,
-        0,
-        "H"
-      ],
-      [
-        0,
-        1,
-        "H"
-      ],
-      [
-        0,
-        2,
-        "H"
-      ],
-      [
-        3,
-        0,
-        "H"
-      ],
-      [
-        3,
-        1,
-        "H"
-      ],
-      [
-        3,
-        2,
-        "H"
-      ],
-      [
-        0,
-        0,
-        "V"
-      ],
-      [
-        1,
-        0,
-        "V"
-      ],
-      [
-        2,
-        0,
-        "V"
-      ],
-      [
-        0,
-        3,
-        "V"
-      ],
-      [
-        1,
-        3,
-        "V"
-      ],
-      [
-        2,
-        3,
-        "V"
-      ]
-    ],
-    "targets": [
-      [
-        2,
-        2
-      ],
-      [
-        0,
-        2
-      ],
-      [
-        0,
-        0
-      ]
-    ],
-    "scraps": [
-      {
-        "id": "T4_U_1",
-        "kind": "opaque",
-        "shape": [
-          [
-            0,
-            1
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            1,
-            1
-          ],
-          [
-            1,
-            2
-          ]
-        ],
-        "pinnedAt": [
-          0,
-          0
-        ]
-      }
-    ],
-    "trayArrows": [
-      {
-        "id": "A1",
-        "dir": "D",
-        "turn": "CW",
-        "color": "black"
-      },
-      {
-        "id": "A2",
-        "dir": "D",
-        "turn": "CCW",
-        "color": "black"
-      },
-      {
-        "id": "A3",
-        "dir": "U",
-        "turn": "CW",
-        "color": "black"
-      }
-    ],
-    "requiredEvents": [
-      "PERIMETER_WALL_BOUNCE",
-      "CLASH_PARALLEL",
-      "CLASH_HEAD_ON"
-    ],
-    "intent": "Sealed 3x3 Switcheroo Clockwork Box combining a parallel clash, perimeter ricochet, and early-freeze statue",
-    "expectedTrap": "Seeding arrows along the perimeter loops them instead of triggering the T-scrap shadow clash"
-  },
-  {
     "id": "ch5-02-leapfrog",
     "chapter": 5,
     "title": "Leapfrog",
@@ -3648,6 +4713,161 @@
     "requiredEvents": [
       "STATUE_BOUNCE",
       "WALL_BOUNCE",
+      "MULTI_BLINK_REQUIRED"
+    ]
+  },
+  {
+    "id": "rep-ch5-2b-02-detent",
+    "chapter": 5,
+    "title": "Detent",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 2,
+    "walls": [],
+    "targets": [
+      [
+        2,
+        2
+      ],
+      [
+        4,
+        1
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 0,
+        "c": 2,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 2,
+        "c": 0,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "C",
+        "r": 1,
+        "c": 3,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "L3_TR",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "Monochrome Double Blink where Blink 1 stages the board for a tighter Blink 2 clash/statue payoff.",
+    "expectedTrap": "Attempting to solve in a single blink fails (1B = 0); staging the wrong arrow in Blink 1 misses the Blink 2 climax.",
+    "requiredEvents": [
+      "STATUE_BOUNCE",
+      "MULTI_BLINK_REQUIRED"
+    ]
+  },
+  {
+    "id": "ch5-11-turnstile",
+    "chapter": 5,
+    "title": "Turnstile",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 6,
+    "blinks": 2,
+    "walls": [],
+    "targets": [
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 2,
+        "c": 2,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "B",
+        "r": 3,
+        "c": 1,
+        "dir": "U",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "C",
+        "r": 1,
+        "c": 3,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "S2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "3-arrow musical chairs with Blink 1 converge clash (0 walls, 1 square): on Blink 1, S2@[2,1] converge-clashes pre-solved A with B, sending A up to [1,2] and B right to [3,3]; on Blink 2, S2@[1,3] drops C to bounce off B@[3,3] into A's vacated [2,2].",
+    "expectedTrap": "Moving C first drops C straight past row 2 with no statue at [3,3]; leaving A on [2,2] leaves [1,2] unreachable.",
+    "requiredEvents": [
+      "CLASH_CONVERGE",
+      "STATUE_BOUNCE",
       "MULTI_BLINK_REQUIRED"
     ]
   },
@@ -3826,50 +5046,50 @@
     ]
   },
   {
-    "id": "ch5-11-turnstile",
+    "id": "rep-ch5-2b-03-flywheel",
     "chapter": 5,
-    "title": "Turnstile",
+    "title": "Flywheel",
     "role": "exercise",
     "mode": "standard",
-    "rows": 5,
-    "cols": 6,
+    "rows": 4,
+    "cols": 5,
     "blinks": 2,
     "walls": [],
     "targets": [
       [
         1,
-        2
+        0
+      ],
+      [
+        2,
+        3
       ],
       [
         2,
         2
-      ],
-      [
-        3,
-        3
       ]
     ],
     "arrows": [
       {
-        "id": "A",
-        "r": 2,
-        "c": 2,
-        "dir": "L",
-        "turn": "CW",
-        "color": "black"
-      },
-      {
-        "id": "B",
-        "r": 3,
-        "c": 1,
-        "dir": "U",
-        "turn": "CW",
-        "color": "black"
-      },
-      {
-        "id": "C",
-        "r": 1,
+        "id": "R1",
+        "r": 0,
         "c": 3,
+        "dir": "D",
+        "turn": "CW",
+        "color": "red"
+      },
+      {
+        "id": "B2",
+        "r": 2,
+        "c": 0,
+        "dir": "R",
+        "turn": "CW",
+        "color": "blue"
+      },
+      {
+        "id": "B3",
+        "r": 1,
+        "c": 2,
         "dir": "D",
         "turn": "CW",
         "color": "black"
@@ -3877,8 +5097,8 @@
     ],
     "scraps": [
       {
-        "id": "S2",
-        "kind": "opaque",
+        "id": "Red_T4_D",
+        "kind": "red",
         "shape": [
           [
             0,
@@ -3889,21 +5109,48 @@
             1
           ],
           [
-            1,
-            0
+            0,
+            2
           ],
           [
             1,
             1
           ]
         ]
+      },
+      {
+        "id": "Blue_Plus",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            1
+          ]
+        ]
       }
     ],
-    "intent": "3-arrow musical chairs with Blink 1 converge clash (0 walls, 1 square): on Blink 1, S2@[2,1] converge-clashes pre-solved A with B, sending A up to [1,2] and B right to [3,3]; on Blink 2, S2@[1,3] drops C to bounce off B@[3,3] into A's vacated [2,2].",
-    "expectedTrap": "Moving C first drops C straight past row 2 with no statue at [3,3]; leaving A on [2,2] leaves [1,2] unreachable.",
+    "intent": "Optical Double Blink where Blink 1 stages arrow positions for a Blink 2 causal climax.",
+    "expectedTrap": "Attempting to solve in a single blink fails (1B = 0); staging the wrong arrow in Blink 1 misses the Blink 2 climax.",
     "requiredEvents": [
-      "CLASH_CONVERGE",
       "STATUE_BOUNCE",
+      "OPAQUE_POCKET_WAKE",
+      "SINGLE_GEL_BRAKE_BLACK",
       "MULTI_BLINK_REQUIRED"
     ]
   },
@@ -3911,7 +5158,7 @@
     "id": "ch5-10-exposure",
     "chapter": 5,
     "title": "Exposure",
-    "role": "exercise",
+    "role": "exam",
     "mode": "standard",
     "rows": 5,
     "cols": 5,
@@ -4019,114 +5266,6 @@
     ]
   },
   {
-    "id": "ch5-03-color-shift",
-    "chapter": 5,
-    "title": "Crosshair",
-    "role": "exam",
-    "mode": "standard",
-    "rows": 5,
-    "cols": 5,
-    "blinks": 2,
-    "walls": [
-      [
-        3,
-        1
-      ],
-      [
-        3,
-        4
-      ]
-    ],
-    "targets": [
-      [
-        0,
-        2
-      ],
-      [
-        2,
-        0
-      ],
-      [
-        4,
-        3
-      ]
-    ],
-    "arrows": [
-      {
-        "id": "K1",
-        "r": 1,
-        "c": 2,
-        "dir": "D",
-        "turn": "CW",
-        "color": "black"
-      },
-      {
-        "id": "R1",
-        "r": 1,
-        "c": 0,
-        "dir": "R",
-        "turn": "CW",
-        "color": "red"
-      },
-      {
-        "id": "B1",
-        "r": 3,
-        "c": 2,
-        "dir": "U",
-        "turn": "CW",
-        "color": "blue"
-      }
-    ],
-    "scraps": [
-      {
-        "id": "Red1x3",
-        "kind": "red",
-        "shape": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            1
-          ],
-          [
-            0,
-            2
-          ]
-        ]
-      },
-      {
-        "id": "Blue3x1",
-        "kind": "blue",
-        "shape": [
-          [
-            0,
-            0
-          ],
-          [
-            1,
-            0
-          ],
-          [
-            2,
-            0
-          ]
-        ]
-      }
-    ],
-    "intent": "Double Blink + Optics Exam: on Blink 1, cross Red1x3@[1,0] and Blue3x1@[1,2] over K1@[1,2] to trigger a converge clash (K1+B1) followed by a head-on clash (R1+K1), landing K1 on [0,2]; on Blink 2, reposition to [2,1] and [1,3] to bounce R1 and B1 off walls onto [2,0] and [4,3].",
-    "expectedTrap": "Trying to send B1 straight up to [0,2] fails because K1 blocks column 2; overshooting [2,0] or [4,3] on Blink 2 walks off-board.",
-    "requiredEvents": [
-      "OPAQUE_POCKET_WAKE",
-      "CLASH_CONVERGE",
-      "CLASH_HEAD_ON",
-      "WALL_BOUNCE",
-      "OVERLAP_REQUIRED",
-      "MULTI_BLINK_REQUIRED"
-    ]
-  },
-  {
     "id": "ch6-01-refract",
     "chapter": 6,
     "title": "Refract",
@@ -4149,6 +5288,26 @@
         4,
         3
       ]
+    ],
+    "trayArrows": [
+      {
+        "id": "K1",
+        "dir": "R",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "K2",
+        "dir": "L",
+        "turn": "CCW",
+        "color": "black"
+      },
+      {
+        "id": "R1",
+        "dir": "U",
+        "turn": "CCW",
+        "color": "red"
+      }
     ],
     "scraps": [
       {
@@ -4216,26 +5375,6 @@
         ]
       }
     ],
-    "trayArrows": [
-      {
-        "id": "K1",
-        "dir": "R",
-        "turn": "CW",
-        "color": "black"
-      },
-      {
-        "id": "K2",
-        "dir": "L",
-        "turn": "CCW",
-        "color": "black"
-      },
-      {
-        "id": "R1",
-        "dir": "U",
-        "turn": "CCW",
-        "color": "red"
-      }
-    ],
     "intent": "0-wall 5x6 Switcheroo Optics x CCW (Red3x2 + BluePlus): K1@[1,2] and K2@[1,3] parallel-clash down in the opaque pocket while R1@[3,3] climbs into [2,3]; on T2 K1 brakes on Red-only [2,2] as K2 and R1 clash head-on again; on T3 K2 brakes on Blue-only [1,4] while R1 bounces CCW off early-frozen K1 (SHARED_GEL_STATUE) back down to [4,3].",
     "expectedTrap": "50 near-misses trap single-clash placements or miss the double SINGLE_GEL_BRAKE_BLACK.",
     "requiredEvents": [
@@ -4276,6 +5415,32 @@
         2,
         2
       ]
+    ],
+    "trayArrows": [
+      {
+        "id": "R1",
+        "dir": "L",
+        "turn": "CCW",
+        "color": "red"
+      },
+      {
+        "id": "R2",
+        "dir": "L",
+        "turn": "CCW",
+        "color": "red"
+      },
+      {
+        "id": "R3",
+        "dir": "L",
+        "turn": "CCW",
+        "color": "red"
+      },
+      {
+        "id": "B1",
+        "dir": "R",
+        "turn": "CW",
+        "color": "blue"
+      }
     ],
     "scraps": [
       {
@@ -4333,32 +5498,6 @@
           0,
           2
         ]
-      }
-    ],
-    "trayArrows": [
-      {
-        "id": "R1",
-        "dir": "L",
-        "turn": "CCW",
-        "color": "red"
-      },
-      {
-        "id": "R2",
-        "dir": "L",
-        "turn": "CCW",
-        "color": "red"
-      },
-      {
-        "id": "R3",
-        "dir": "L",
-        "turn": "CCW",
-        "color": "red"
-      },
-      {
-        "id": "B1",
-        "dir": "R",
-        "turn": "CW",
-        "color": "blue"
       }
     ],
     "intent": "Open 1-wall 5x5 Switcheroo Optics x CCW (3 identical Red CCW + 1 Blue CW): R1@[0,1] serves as a pure lit statue deflecting R2@[0,2] down while R3@[1,3] and B1@[1,2] parallel-clash in the opaque pocket onto opposite-gel targets [2,3] and [2,2]; R2 then weaves through [1,2]->[1,3] off early-frozen B1 (SHARED_GEL_STATUE) and wall [1,4] into Blue-only target [0,3].",
@@ -4616,7 +5755,7 @@
     "id": "ch6-05-escapement",
     "chapter": 6,
     "title": "Escapement",
-    "role": "exam",
+    "role": "exercise",
     "mode": "standard",
     "rows": 4,
     "cols": 4,
@@ -4779,13 +5918,13 @@
         ]
       }
     ],
+    "intent": "Sealed 4x4 Double-Blink Chambered Box with a load-bearing internal baffle, CW/CCW weave, and 135 loop states",
+    "expectedTrap": "Using Blink 1 to cross the baffle early strands the CCW arrow in a 4-wall loop",
     "requiredEvents": [
       "PERIMETER_WALL_BOUNCE",
       "EDGE_WALL_BOUNCE",
       "MULTI_BLINK_REQUIRED"
-    ],
-    "intent": "Sealed 4x4 Double-Blink Chambered Box with a load-bearing internal baffle, CW/CCW weave, and 135 loop states",
-    "expectedTrap": "Using Blink 1 to cross the baffle early strands the CCW arrow in a 4-wall loop"
+    ]
   },
   {
     "id": "ch6-06-ricochet",
@@ -5230,7 +6369,7 @@
     "id": "ch6-11-darkbox",
     "chapter": 6,
     "title": "Darkbox",
-    "role": "exam",
+    "role": "exercise",
     "mode": "switcheroo",
     "rows": 4,
     "cols": 4,
@@ -5332,6 +6471,26 @@
         2
       ]
     ],
+    "trayArrows": [
+      {
+        "id": "A1",
+        "dir": "L",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "A2",
+        "dir": "D",
+        "turn": "CW",
+        "color": "red"
+      },
+      {
+        "id": "A3",
+        "dir": "R",
+        "turn": "CW",
+        "color": "blue"
+      }
+    ],
     "scraps": [
       {
         "id": "Red_T4_U",
@@ -5386,33 +6545,13 @@
         ]
       }
     ],
-    "trayArrows": [
-      {
-        "id": "A1",
-        "dir": "L",
-        "turn": "CW",
-        "color": "black"
-      },
-      {
-        "id": "A2",
-        "dir": "D",
-        "turn": "CW",
-        "color": "red"
-      },
-      {
-        "id": "A3",
-        "dir": "R",
-        "turn": "CW",
-        "color": "blue"
-      }
-    ],
+    "intent": "Sealed 4x4 Optics Switcheroo box weaving an opaque-pocket wake, dual clashes, perimeter bounces, and a single-gel black brake",
+    "expectedTrap": "Placing the black arrow outside the plum pocket leaves it frozen while colored arrows loop the sealed frame",
     "requiredEvents": [
       "PERIMETER_WALL_BOUNCE",
       "OPAQUE_POCKET_WAKE",
       "SINGLE_GEL_BRAKE_BLACK"
-    ],
-    "intent": "Sealed 4x4 Optics Switcheroo box weaving an opaque-pocket wake, dual clashes, perimeter bounces, and a single-gel black brake",
-    "expectedTrap": "Placing the black arrow outside the plum pocket leaves it frozen while colored arrows loop the sealed frame"
+    ]
   },
   {
     "id": "ch6-10-totality",
@@ -5538,6 +6677,2024 @@
       "EARLY_FREEZE_STATUE",
       "WALL_BOUNCE",
       "OVERLAP_REQUIRED",
+      "MULTI_BLINK_REQUIRED"
+    ]
+  },
+  {
+    "id": "light-01-glare",
+    "chapter": 7,
+    "title": "Glare",
+    "role": "lesson",
+    "mode": "standard",
+    "rows": 3,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [
+      [
+        0,
+        3
+      ]
+    ],
+    "targets": [
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 0,
+        "c": 0,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "B",
+        "r": 2,
+        "c": 3,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "H3",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "L3_BR",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "Pure Light lesson: shadow catches light-movers, B freezes early as a statue for A, and H3 + L3_BR must overlap to keep A's bright lane open.",
+    "expectedTrap": "Avoiding overlap blocks A's row or covers B's start.",
+    "requiredEvents": [
+      "WALL_BOUNCE",
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "OVERLAP_REQUIRED",
+      "LIGHT_CATCH"
+    ]
+  },
+  {
+    "id": "light-top-ch7-03-helix",
+    "chapter": 7,
+    "title": "Helix",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [
+      [
+        3,
+        1,
+        "H"
+      ]
+    ],
+    "targets": [
+      [
+        2,
+        2
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 1,
+        "c": 3,
+        "dir": "L",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "B",
+        "r": 0,
+        "c": 0,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "V3_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      },
+      {
+        "id": "S2_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "Pure Light corridor with load-bearing internal edge walls redirecting light darts into shadow catch targets.",
+    "expectedTrap": "Launching light darts straight at covered targets misses the clash/bounce needed to settle every target cleanly.",
+    "requiredEvents": [
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "EDGE_WALL_BOUNCE",
+      "LIGHT_CATCH"
+    ]
+  },
+  {
+    "id": "light-l1-02-gnomon",
+    "chapter": 7,
+    "title": "Gnomon",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        1,
+        1
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 2,
+        "c": 2,
+        "dir": "R",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "B",
+        "r": 3,
+        "c": 3,
+        "dir": "U",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "C",
+        "r": 0,
+        "c": 1,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "L3_TL",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      {
+        "id": "L3_TR",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "L3_BL",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "L1 Pure Light Carve + Converge (Pure Light): early-freeze statue pivot, convergence clash, mandatory scrap overlap — unique solution L3_TL@[1,0], L3_TR@[0,2], L3_BL@[2,0].",
+    "expectedTrap": "Spreading scraps without overlapping blocks bright lanes or starves the seam/statue choreography, producing near-miss settles or off-board escapes.",
+    "requiredEvents": [
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "CLASH_CONVERGE",
+      "LIGHT_CATCH",
+      "OVERLAP_REQUIRED"
+    ]
+  },
+  {
+    "id": "light-07-aperture",
+    "chapter": 7,
+    "title": "Louver",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [
+      [
+        0,
+        0
+      ]
+    ],
+    "targets": [
+      [
+        2,
+        3
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        3,
+        1
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 1,
+        "c": 1,
+        "dir": "D",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "B",
+        "r": 0,
+        "c": 1,
+        "dir": "L",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "C",
+        "r": 3,
+        "c": 0,
+        "dir": "R",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "L3_TL",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      {
+        "id": "L3_BR",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "H2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "Pure Light 3-scrap carving compression: overlap L3_BR and H2 on [3,2] while keeping [2,1] and [2,2] bright so C catches early as a statue for both A and B, and A then catches on [2,3] as a second statue steering B onto [1,2].",
+    "expectedTrap": "Spreading the 3 scraps without overlap blocks [2,1] or [2,2], freezing A or B short of their sequential statue bounces.",
+    "requiredEvents": [
+      "WALL_BOUNCE",
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "OVERLAP_REQUIRED",
+      "LIGHT_CATCH"
+    ]
+  },
+  {
+    "id": "light-l1-01-umbra",
+    "chapter": 7,
+    "title": "Umbra",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        0,
+        3
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 3,
+        "c": 3,
+        "dir": "R",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "B",
+        "r": 3,
+        "c": 4,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "C",
+        "r": 0,
+        "c": 2,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "T4_U",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "H2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "V2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
+    ],
+    "intent": "L1 Pure Light Carve + Parallel Clash (Pure Light): early-freeze statue pivot, parallel clash, mandatory scrap overlap — unique solution T4_U@[0,0], H2@[0,3], V2@[0,4].",
+    "expectedTrap": "Spreading scraps without overlapping blocks bright lanes or starves the seam/statue choreography, producing near-miss settles or off-board escapes.",
+    "requiredEvents": [
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "CLASH_HEAD_ON",
+      "CLASH_PARALLEL",
+      "LIGHT_CATCH",
+      "OVERLAP_REQUIRED"
+    ]
+  },
+  {
+    "id": "light-top-ch7-01-sundrop",
+    "chapter": 7,
+    "title": "Sundrop",
+    "role": "exercise",
+    "mode": "switcheroo",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        2,
+        3
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "trayArrows": [
+      {
+        "id": "A1",
+        "dir": "D",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "A2",
+        "dir": "L",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "A3",
+        "dir": "L",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "R2x3_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "pinnedAt": [
+          2,
+          1
+        ]
+      },
+      {
+        "id": "R3x2_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          0,
+          0
+        ]
+      }
+    ],
+    "intent": "Pure Light Switcheroo where light darts launch from open light to clash and catch inside pinned shadow.",
+    "expectedTrap": "Launching light darts straight at covered targets misses the clash/bounce needed to settle every target cleanly.",
+    "requiredEvents": [
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "LIGHT_CATCH"
+    ]
+  },
+  {
+    "id": "light-top-ch7-05-luxbox",
+    "chapter": 7,
+    "title": "Luxbox",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [
+      [
+        0,
+        0,
+        "H"
+      ],
+      [
+        4,
+        0,
+        "H"
+      ],
+      [
+        0,
+        1,
+        "H"
+      ],
+      [
+        4,
+        1,
+        "H"
+      ],
+      [
+        0,
+        2,
+        "H"
+      ],
+      [
+        4,
+        2,
+        "H"
+      ],
+      [
+        0,
+        3,
+        "H"
+      ],
+      [
+        4,
+        3,
+        "H"
+      ],
+      [
+        0,
+        0,
+        "V"
+      ],
+      [
+        0,
+        4,
+        "V"
+      ],
+      [
+        1,
+        0,
+        "V"
+      ],
+      [
+        1,
+        4,
+        "V"
+      ],
+      [
+        2,
+        0,
+        "V"
+      ],
+      [
+        2,
+        4,
+        "V"
+      ],
+      [
+        3,
+        0,
+        "V"
+      ],
+      [
+        3,
+        4,
+        "V"
+      ]
+    ],
+    "targets": [
+      [
+        3,
+        2
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        3
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 3,
+        "c": 1,
+        "dir": "D",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "B",
+        "r": 0,
+        "c": 2,
+        "dir": "U",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "C",
+        "r": 0,
+        "c": 3,
+        "dir": "U",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "S1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      {
+        "id": "S2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "S3",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
+    ],
+    "intent": "Pure Light sealed 4x4 clockwork box combining perimeter ricochets with cramped overlap shadow carving.",
+    "expectedTrap": "Non-overlapping scrap covers block the perimeter orbit or catch light darts too early.",
+    "requiredEvents": [
+      "CLASH_HEAD_ON",
+      "CLASH_PARALLEL",
+      "STATUE_BOUNCE",
+      "PERIMETER_WALL_BOUNCE",
+      "LIGHT_CATCH",
+      "OVERLAP_REQUIRED"
+    ]
+  },
+  {
+    "id": "light-l2-04-orrery",
+    "chapter": 7,
+    "title": "Orrery",
+    "role": "exam",
+    "mode": "switcheroo",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [
+      [
+        0,
+        0,
+        "H"
+      ],
+      [
+        0,
+        1,
+        "H"
+      ],
+      [
+        0,
+        2,
+        "H"
+      ],
+      [
+        0,
+        3,
+        "H"
+      ],
+      [
+        4,
+        0,
+        "H"
+      ],
+      [
+        4,
+        1,
+        "H"
+      ],
+      [
+        4,
+        2,
+        "H"
+      ],
+      [
+        4,
+        3,
+        "H"
+      ],
+      [
+        0,
+        0,
+        "V"
+      ],
+      [
+        1,
+        0,
+        "V"
+      ],
+      [
+        2,
+        0,
+        "V"
+      ],
+      [
+        3,
+        0,
+        "V"
+      ],
+      [
+        0,
+        4,
+        "V"
+      ],
+      [
+        1,
+        4,
+        "V"
+      ],
+      [
+        2,
+        4,
+        "V"
+      ],
+      [
+        3,
+        4,
+        "V"
+      ]
+    ],
+    "targets": [
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        2,
+        3
+      ]
+    ],
+    "trayArrows": [
+      {
+        "id": "A1",
+        "dir": "D",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "A2",
+        "dir": "D",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "A3",
+        "dir": "D",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "L3_TR",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          2,
+          2
+        ]
+      },
+      {
+        "id": "L3_BL",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          0,
+          0
+        ]
+      }
+    ],
+    "intent": "L2 Pure Light Sealed Box (Sw) (Pure Light): perimeter ricochet (2 sides), early-freeze statue pivot — unique solution A1@[0,1], A2@[0,3], A3@[1,3].",
+    "expectedTrap": "Dropping light arrows inside shadow freezes them on T0; misaligned starts miss the required clash/statue timing and scatter into near-misses.",
+    "requiredEvents": [
+      "WALL_BOUNCE",
+      "EDGE_WALL_BOUNCE",
+      "PERIMETER_WALL_BOUNCE",
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "LIGHT_CATCH"
+    ]
+  },
+  {
+    "id": "light-04-penumbra",
+    "chapter": 8,
+    "title": "Penumbra",
+    "role": "lesson",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        2,
+        3
+      ],
+      [
+        4,
+        2
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "D1",
+        "r": 2,
+        "c": 0,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "L1",
+        "r": 0,
+        "c": 3,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "H4",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ]
+        ]
+      },
+      {
+        "id": "V2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
+    ],
+    "intent": "Mixed Polarity lesson: H4 simultaneously wakes Dark D1 and catches Light L1 early on covered target [2,3] as a statue inside shadow, steering D1 down onto lit target [4,2].",
+    "expectedTrap": "Avoiding covering target [2,3] sends L1 off-board; failing to overlap V2 onto H4 makes D1 overshoot [4,2].",
+    "requiredEvents": [
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "SHARED_SHADOW_STATUE",
+      "OVERLAP_REQUIRED",
+      "LIGHT_CATCH"
+    ]
+  },
+  {
+    "id": "light-l3-01-twilight",
+    "chapter": 8,
+    "title": "Twilight",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "D1",
+        "r": 1,
+        "c": 3,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "L1",
+        "r": 2,
+        "c": 3,
+        "dir": "U",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "L3_TR",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "L3_BL",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "L3 Mixed Seam Parallel (1D+1L) (Mixed Polarity): parallel seam clash across the light/dark boundary, mandatory scrap overlap — unique solution L3_TR@[1,1], L3_BL@[0,2].",
+    "expectedTrap": "Spreading scraps without overlapping blocks bright lanes or starves the seam/statue choreography, producing near-miss settles or off-board escapes.",
+    "requiredEvents": [
+      "CLASH_HEAD_ON",
+      "CLASH_PARALLEL",
+      "SEAM_CLASH",
+      "LIGHT_CATCH",
+      "OVERLAP_REQUIRED"
+    ]
+  },
+  {
+    "id": "light-l6-01-antumbra",
+    "chapter": 8,
+    "title": "Antumbra",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [
+      [
+        3,
+        0
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "targets": [
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "D1",
+        "r": 2,
+        "c": 0,
+        "dir": "D",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "L1",
+        "r": 2,
+        "c": 3,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "S2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "H2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "L6 Polarity Symmetry (LR) (Mixed Polarity): parallel seam clash across the light/dark boundary — unique solution S2@[1,0], H2@[0,2].",
+    "expectedTrap": "Naive target-covering placements break the seam clash alignment or catch light arrows one cell early.",
+    "requiredEvents": [
+      "WALL_BOUNCE",
+      "CLASH_HEAD_ON",
+      "CLASH_PARALLEL",
+      "SEAM_CLASH",
+      "LIGHT_CATCH"
+    ]
+  },
+  {
+    "id": "light-l3-05-equinox",
+    "chapter": 8,
+    "title": "Equinox",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        1,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        1,
+        3
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "D1",
+        "r": 1,
+        "c": 2,
+        "dir": "U",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "D2",
+        "r": 1,
+        "c": 4,
+        "dir": "L",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "L1",
+        "r": 0,
+        "c": 3,
+        "dir": "L",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "S2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "H3",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      }
+    ],
+    "intent": "L3 Mixed Seam Clash (2D+1L) (Mixed Polarity): seam clash across the light/dark boundary, early-freeze statue pivot, convergence clash, mandatory scrap overlap — unique solution S2@[1,2], H3@[1,2].",
+    "expectedTrap": "Spreading scraps without overlapping blocks bright lanes or starves the seam/statue choreography, producing near-miss settles or off-board escapes.",
+    "requiredEvents": [
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "CLASH_CONVERGE",
+      "SEAM_CLASH",
+      "LIGHT_CATCH",
+      "OVERLAP_REQUIRED"
+    ]
+  },
+  {
+    "id": "light-l4-04-rimlight",
+    "chapter": 8,
+    "title": "Rimlight",
+    "role": "exercise",
+    "mode": "switcheroo",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        2,
+        2
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "trayArrows": [
+      {
+        "id": "D1",
+        "dir": "L",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "L1",
+        "dir": "U",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "T4_D",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          0,
+          1
+        ]
+      }
+    ],
+    "intent": "L4 Mixed Switcheroo (1D+1L, Dual-Role) (Mixed Polarity): shared-shadow statue interaction, early-freeze statue pivot — unique solution D1@[0,3], L1@[1,1].",
+    "expectedTrap": "Dropping light arrows inside shadow freezes them on T0; misaligned starts miss the required clash/statue timing and scatter into near-misses.",
+    "requiredEvents": [
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "SHARED_SHADOW_STATUE",
+      "LIGHT_CATCH"
+    ]
+  },
+  {
+    "id": "light-l4-01-sunbeam",
+    "chapter": 8,
+    "title": "Sunbeam",
+    "role": "exercise",
+    "mode": "switcheroo",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [],
+    "targets": [
+      [
+        3,
+        0
+      ],
+      [
+        3,
+        3
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "trayArrows": [
+      {
+        "id": "D1",
+        "dir": "R",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "D2",
+        "dir": "R",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "L1",
+        "dir": "D",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "L4_BL",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          1,
+          1
+        ]
+      }
+    ],
+    "intent": "L4 Mixed Switcheroo (2D+1L, Dual-Role) (Mixed Polarity): parallel seam clash across the light/dark boundary, early-freeze statue pivot — unique solution D1@[3,1], D2@[3,2], L1@[0,2].",
+    "expectedTrap": "Dropping light arrows inside shadow freezes them on T0; misaligned starts miss the required clash/statue timing and scatter into near-misses.",
+    "requiredEvents": [
+      "STATUE_BOUNCE",
+      "EARLY_FREEZE_STATUE",
+      "CLASH_HEAD_ON",
+      "CLASH_PARALLEL",
+      "SEAM_CLASH",
+      "LIGHT_CATCH"
+    ]
+  },
+  {
+    "id": "light-top-ch8-01-duskfall",
+    "chapter": 8,
+    "title": "Duskfall",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 2,
+    "walls": [],
+    "targets": [
+      [
+        2,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "D1",
+        "r": 2,
+        "c": 2,
+        "dir": "L",
+        "turn": "CCW",
+        "color": "black"
+      },
+      {
+        "id": "L1",
+        "r": 2,
+        "c": 3,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "L3_TL",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
+    ],
+    "intent": "Mixed-polarity Double Blink where Blink 1 stages positions for a Blink 2 clash/statue climax.",
+    "expectedTrap": "Trying to settle in one blink fails (1B = 0); front-loading the catch misses the Blink 2 payoff.",
+    "requiredEvents": [
+      "SHARED_SHADOW_STATUE",
+      "STATUE_BOUNCE",
+      "LIGHT_CATCH",
+      "MULTI_BLINK_REQUIRED"
+    ]
+  },
+  {
+    "id": "light-top-ch8-02-sundown",
+    "chapter": 8,
+    "title": "Sundown",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 5,
+    "blinks": 2,
+    "walls": [],
+    "targets": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        3
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "D1",
+        "r": 3,
+        "c": 3,
+        "dir": "L",
+        "turn": "CCW",
+        "color": "black"
+      },
+      {
+        "id": "D2",
+        "r": 2,
+        "c": 1,
+        "dir": "U",
+        "turn": "CW",
+        "color": "black"
+      },
+      {
+        "id": "L1",
+        "r": 3,
+        "c": 1,
+        "dir": "U",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "T4",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      }
+    ],
+    "intent": "Mixed-polarity Double Blink where Blink 1 stages positions for a Blink 2 clash/statue climax.",
+    "expectedTrap": "Trying to settle in one blink fails (1B = 0); front-loading the catch misses the Blink 2 payoff.",
+    "requiredEvents": [
+      "SHARED_SHADOW_STATUE",
+      "STATUE_BOUNCE",
+      "LIGHT_CATCH",
+      "MULTI_BLINK_REQUIRED"
+    ]
+  },
+  {
+    "id": "light-top-ch8-05-corona",
+    "chapter": 8,
+    "title": "Corona",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [
+      [
+        0,
+        0,
+        "H"
+      ],
+      [
+        4,
+        0,
+        "H"
+      ],
+      [
+        0,
+        1,
+        "H"
+      ],
+      [
+        4,
+        1,
+        "H"
+      ],
+      [
+        0,
+        2,
+        "H"
+      ],
+      [
+        4,
+        2,
+        "H"
+      ],
+      [
+        0,
+        3,
+        "H"
+      ],
+      [
+        4,
+        3,
+        "H"
+      ],
+      [
+        0,
+        0,
+        "V"
+      ],
+      [
+        0,
+        4,
+        "V"
+      ],
+      [
+        1,
+        0,
+        "V"
+      ],
+      [
+        1,
+        4,
+        "V"
+      ],
+      [
+        2,
+        0,
+        "V"
+      ],
+      [
+        2,
+        4,
+        "V"
+      ],
+      [
+        3,
+        0,
+        "V"
+      ],
+      [
+        3,
+        4,
+        "V"
+      ]
+    ],
+    "targets": [
+      [
+        0,
+        0
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "D1",
+        "r": 2,
+        "c": 1,
+        "dir": "D",
+        "turn": "CCW",
+        "color": "black"
+      },
+      {
+        "id": "L1",
+        "r": 3,
+        "c": 1,
+        "dir": "U",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      },
+      {
+        "id": "L2",
+        "r": 2,
+        "c": 3,
+        "dir": "L",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "L3_TR_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "L3_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "Chapter 8 mixed-polarity sealed 4x4 clockwork capstone uniting dark/light coupling with perimeter rebounds.",
+    "expectedTrap": "Naive polarity covers break the cross-seam clash or statue rebound inside the sealed box.",
+    "requiredEvents": [
+      "SEAM_CLASH",
+      "SHARED_SHADOW_STATUE",
+      "CLASH_HEAD_ON",
+      "PERIMETER_WALL_BOUNCE",
+      "LIGHT_CATCH"
+    ]
+  },
+  {
+    "id": "light-top-ch8-03-moonrise",
+    "chapter": 8,
+    "title": "Moonrise",
+    "role": "exam",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 4,
+    "blinks": 2,
+    "walls": [],
+    "targets": [
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "D1",
+        "r": 0,
+        "c": 1,
+        "dir": "D",
+        "turn": "CCW",
+        "color": "black"
+      },
+      {
+        "id": "D2",
+        "r": 3,
+        "c": 1,
+        "dir": "R",
+        "turn": "CCW",
+        "color": "black"
+      },
+      {
+        "id": "L1",
+        "r": 3,
+        "c": 2,
+        "dir": "U",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "light"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "L3_TR_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "L3_TR_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "intent": "Mixed-polarity Double Blink where Blink 1 stages positions for a Blink 2 clash/statue climax.",
+    "expectedTrap": "Trying to settle in one blink fails (1B = 0); front-loading the catch misses the Blink 2 payoff.",
+    "requiredEvents": [
+      "SHARED_SHADOW_STATUE",
+      "CLASH_HEAD_ON",
+      "STATUE_BOUNCE",
+      "LIGHT_CATCH",
       "MULTI_BLINK_REQUIRED"
     ]
   }
