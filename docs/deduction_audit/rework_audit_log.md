@@ -226,3 +226,52 @@ Every shortlisted candidate from Waves 1–4 is audited under the **Human-Eye 4-
 - **`rework-ch6-darkbox-3` ("OptSw3") & `rework-ch6-darkbox-8` ("OptSw8"):** Rejected (`OptSw3` had a decoupled 1-step `B2` drop + simple head-on clash = `SHALLOW`; `OptSw8` required an 8-tick triple-bounce corner dance without a clean human entry point = `TRIAL_AND_ERROR`).
 
 ---
+
+## Wave 4A — Bottom-Third Elo Upgrades (9 `EARNED` Accepted · ALL `efs=false`, `locL=0.000`, 4–7 ticks)
+
+1. **`rw-ch1-04-splitpin` ("Splitpin", replaces `ch1-08-clash-relay`, Ch. 1 4×5 Std 1B):**
+   - **Pass 1:** First instinct covers all three arrows dodging targets (11 failing grids, 0 wins). Visibly breaks because `C@[1,3]` is directly right of `A@[1,2]` and directly below `B@[0,3]`—waking `C` empties `[1,3]` on Tick 1. Visible anchor: leave `C` frozen in light as a double-sided bumper turning `A` down to wall `#@[3,2]` (left to `[2,0]`) and `B` left to `[0,0]`—forcing `T4_D@[0,1]` and `L3_BR@[1,1]` to overlap at `[1,2]`.
+   - **Pass 2:** `raw=1, eff=1, |S|=108, t=5, naiveG=11 (0 wins!), OVERLAP_REQUIRED, efs=false, locL=0.000, sil=0, 0 WARN`.
+   - **Pass 3 Verdict:** **`EARNED`**.
+
+2. **`rw-ch1-05-crossbar` ("Crossbar", replaces `ch1-07-vanguard`, Ch. 1 4×5 Std 1B):**
+   - **Pass 1:** First instinct covers all three arrows dodging targets (4 failing grids, 0 wins). Visibly breaks because after `A` and `B` converge on `[2,1]` (`A→[3,0]`, `B→U`), waking `C@[0,2]` removes the only bumper on a wall-free board to turn `B` right onto row 1. Visible anchor: leave `C` frozen in light at `[0,2]` while overlapping `T4@[1,0]` and `T4_D@[1,1]` to carry `B` across `[1,2],[1,3]` into `[1,4]`.
+   - **Pass 2:** `raw=1, eff=1, |S|=81, t=5, naiveG=4 (0 wins!), OVERLAP_REQUIRED, efs=false, locL=0.000, sil=0, 0 WARN`.
+   - **Pass 3 Verdict:** **`EARNED`**.
+
+3. **`rw-ch2-01-switchpin` ("Switchpin", replaces `ch2-08-slipstream`, Ch. 2 5×5 Sw 1B):**
+   - **Pass 1:** First instinct drops `A2 (L CW)` straight right of `[0,1]` and `A1`/`A3` on row 2. Visibly breaks because no arrow starts facing downward for `[3,1]`. Visible anchor: `A3@[2,1]` and `A2@[2,2]` must clash head-on (`A3→D` into `[3,1]`, `A2→U`), then `A2` converges on `[1,2]` with wall-bounced `A1` (`@[0,2]` off `#@[0,3]`) sending `A1→[0,1]` and `A2→[2,4]`.
+   - **Pass 2:** `raw=1, eff=1, |S|=3990, allAw=210, t=4, efs=false, locL=0.000, sil=0, 0 WARN`.
+   - **Pass 3 Verdict:** **`EARNED`**.
+
+4. **`rw-ch2-02-crosslink` ("Crosslink", replaces `ch2-08-slipstream`, Ch. 2 4×5 Sw 1B):**
+   - **Pass 1:** First instinct drops `A3 (L CW)` straight right of `[1,1]`. Visibly breaks because zero walls exist to turn any arrow upward to `[0,4]` or downward to `[3,2]`. Visible anchor: Tick-1 head-on clash `A1@[1,3] + A3@[1,4]` sends `A3` up to `[0,4]` and turns `A1` downward into a Tick-2 convergence on `[2,3]` with `A2` (from `[2,1]`), sending `A2` down to `[3,2]` and `A1` left to `[1,1]`.
+   - **Pass 2:** `raw=1, eff=1, |S|=2040, allAw=210, t=4, efs=false, locL=0.000, sil=0, 0 WARN`.
+   - **Pass 3 Verdict:** **`EARNED`**.
+
+5. **`rw-ch3-01-twinspin` ("Twinspin", replaces `ch3-02-counterturn`, Ch. 3 5×5 Chiral Std 1B):**
+   - **Pass 1:** First instinct covers all three arrows dodging targets (6 failing grids, 0 wins). Visibly breaks because waking `C@[3,0]` removes the sole bumper left of `B@[3,1]` on a wall-free board. Visible anchor: leave `C@[3,0]` frozen in light so `B (L CW)` bounces upward on Tick 1 to meet descending `A (D CCW @[1,1])` in a Tick-2 chiral parallel clash—opposite handedness sends both right into `[2,2]` and `[3,3]`.
+   - **Pass 2:** `raw=1, eff=1, |S|=256, t=4, naiveG=6 (0 wins!), chiralVerified=true, efs=false, locL=0.000, sil=0, 0 WARN`.
+   - **Pass 3 Verdict:** **`EARNED`**.
+
+6. **`rw-ch3-02-counterarc` ("Counterarc", replaces `ch3-02-counterturn`, Ch. 3 4×5 Chiral Std 1B):**
+   - **Pass 1:** First instinct covers all three arrows dodging targets (4 failing grids, 0 wins). Visibly breaks because waking `C@[0,2]` drops the ceiling bumper needed to turn rising `B` right onto row 1. Visible anchor: leave `C@[0,2]` frozen in light while `A (R CCW @[3,1])` and `B (D CW @[2,2])` run a double chiral convergence (Ticks 1–2) sending `A→[3,0]` and `B` up to bounce off `C@[0,2]` across row 1 to `[1,4]`.
+   - **Pass 2:** `raw=1, eff=1, |S|=72, t=6, naiveG=4 (0 wins!), OVERLAP_REQUIRED, chiralVerified=true, efs=false, locL=0.000, sil=0, 0 WARN`.
+   - **Pass 3 Verdict:** **`EARNED`**.
+
+7. **`rw-ch6-04-bankspin` ("Bankspin", replaces `ch6-06-ricochet`, Ch. 6 4×5 CCW 2B):**
+   - **Pass 1:** First instinct wakes `B@[2,0]` in Blink 1. Visibly breaks because `B` leaves column 0 and can never turn upward along column 0 into `[0,0]`. Visible anchor: Blink 1 (`S2@[2,2]`) leaves `B` parked at `[2,0]` while `A@[3,3]` bounces off `#@[1,3]` and brakes at `[2,1]` nose-to-nose with `B`; Blink 2 (`S2@[1,0]`) clashes them head-on into `[3,1]` and `[0,0]`.
+   - **Pass 2:** `raw=1, eff=1, |S|=144, t=4+3=7, 1B:0, sB1=12, greedyB1W=0, efs=false, locL=0.000, sil=0, 0 WARN`.
+   - **Pass 3 Verdict:** **`EARNED`**.
+
+8. **`rw-ch6-05-trilens` ("Trilens", replaces `ch6-01-refract`, Ch. 6 4×5 Open Optics Sw 1B):**
+   - **Pass 1:** First instinct launches `B1 (R CW)` straight right across row 0. Visibly breaks because lit target `[0,1]` sits directly behind `B1` with no right-side wall. Visible anchor: `B1@[0,2]` and `R1@[1,3]` converge on `[0,3]` on Tick 1 as `R2@[2,2]` bounces upward off `#@[2,1]`, aligning all three for a Tick-2 triple convergence on `[1,2]` that sends `B1→[0,1]`, `R1→[1,4]`, and `R2→[3,2]`.
+   - **Pass 2:** `raw=1, eff=1, |S|=3360, allAw=52, t=4, efs=false, locL=0.000, sil=0, 0 WARN`.
+   - **Pass 3 Verdict:** **`EARNED`**.
+
+9. **`rw-ch6-06-gelrelay` ("Gelrelay", replaces `ch6-01-refract`, Ch. 6 4×5 Open Optics Sw 1B):**
+   - **Pass 1:** First instinct drops `R1 (R CW)` directly left of `[0,2]`. Visibly breaks because `[1,3]` sits right of Blue `[1,2]` with zero walls and no rightward Blue arrow—it can only be entered upward from `[2,3]`. Visible anchor: `B1@[2,3]` (`L CW`) and `B2@[1,2]` (`D CW`) converge on `[2,2]` (`B1→[1,3]`, `B2→L`), setting up a Tick-2 head-on clash at `[1,1]/[1,2]` with `R1` (from `[1,0]`) sending `R1→[3,1]` and `B2→[0,2]`.
+   - **Pass 2:** `raw=1, eff=1, |S|=4080, allAw=72, t=4, efs=false, locL=0.000, sil=0, 0 WARN`.
+   - **Pass 3 Verdict:** **`EARNED`**.
+
+---

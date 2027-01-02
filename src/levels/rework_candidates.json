@@ -4874,5 +4874,951 @@
     ],
     "intent": "Zero-internal-wall Sealed 4x4 Optics Switcheroo: Red-only [1,2] forces B1 to turn up via a Tick-2 convergence with R1 after R1/R2 converge on [1,2].",
     "expectedTrap": "Trying to brake a Red arrow on Red-only [1,2] fails; only B1 can freeze there."
+  },
+  {
+    "id": "rw-ch1-04-splitpin",
+    "chapter": 1,
+    "title": "Splitpin",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [
+      [
+        3,
+        2
+      ]
+    ],
+    "edgeWalls": [],
+    "targets": [
+      [
+        2,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 1,
+        "c": 2,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "B",
+        "r": 0,
+        "c": 3,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "C",
+        "r": 1,
+        "c": 3,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "dark"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "T4_D_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "L3_BR_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "WALL_BOUNCE",
+      "STATUE_BOUNCE",
+      "OVERLAP_REQUIRED"
+    ],
+    "replaces": "ch1-08-clash-relay",
+    "intent": "Sleek 3-arrow Ch. 1 upgrade for Crossfire: leave C frozen in light at [1,3] as a double-sided bumper turning A down to wall [3,2] and B left to [0,0].",
+    "expectedTrap": "Covering all three arrows empties [1,3] on Tick 1, leaving both A and B without a bumper."
+  },
+  {
+    "id": "rw-ch1-05-crossbar",
+    "chapter": 1,
+    "title": "Crossbar",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [],
+    "targets": [
+      [
+        3,
+        0
+      ],
+      [
+        1,
+        4
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 2,
+        "c": 0,
+        "dir": "R",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "B",
+        "r": 2,
+        "c": 2,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "C",
+        "r": 0,
+        "c": 2,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "dark"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "T4_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "T4_D_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "requiredEvents": [
+      "STATUE_BOUNCE",
+      "CLASH_CONVERGE",
+      "OVERLAP_REQUIRED"
+    ],
+    "replaces": "ch1-07-vanguard",
+    "intent": "Zero-wall 3-arrow Ch. 1 upgrade for Vanguard: overlap T4 and T4_D around lit statue C@[0,2] so converged B rises and bounces right into [1,4].",
+    "expectedTrap": "Covering all three arrows wakes C out of [0,2], leaving rising B with no ceiling bumper."
+  },
+  {
+    "id": "rw-ch2-01-switchpin",
+    "chapter": 2,
+    "title": "Switchpin",
+    "role": "exercise",
+    "mode": "switcheroo",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [
+      [
+        0,
+        3
+      ]
+    ],
+    "edgeWalls": [],
+    "targets": [
+      [
+        0,
+        1
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        3,
+        1
+      ]
+    ],
+    "trayArrows": [
+      {
+        "id": "A1",
+        "dir": "R",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "A2",
+        "dir": "L",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "A3",
+        "dir": "R",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "dark"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "T4_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "pinnedAt": [
+          1,
+          1
+        ]
+      },
+      {
+        "id": "T4_D_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          0,
+          2
+        ]
+      }
+    ],
+    "replaces": "ch2-08-slipstream",
+    "requiredEvents": [
+      "WALL_BOUNCE",
+      "CLASH_HEAD_ON",
+      "CLASH_CONVERGE"
+    ],
+    "intent": "Zero-EFS Ch. 2 Switcheroo upgrade for Slipstream: head-on clash A2/A3 sends A3 down to [3,1] while A2 rises to converge with wall-bounced A1.",
+    "expectedTrap": "Dropping A2 directly right of [0,1] leaves no downward mover able to enter [3,1]."
+  },
+  {
+    "id": "rw-ch2-02-crosslink",
+    "chapter": 2,
+    "title": "Crosslink",
+    "role": "exercise",
+    "mode": "switcheroo",
+    "rows": 4,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [],
+    "targets": [
+      [
+        3,
+        2
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        4
+      ]
+    ],
+    "trayArrows": [
+      {
+        "id": "A1",
+        "dir": "R",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "A2",
+        "dir": "R",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "A3",
+        "dir": "L",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "dark"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "T4_R_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            0
+          ]
+        ],
+        "pinnedAt": [
+          0,
+          3
+        ]
+      },
+      {
+        "id": "L3_BR_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          1,
+          1
+        ]
+      }
+    ],
+    "replaces": "ch2-08-slipstream",
+    "requiredEvents": [
+      "CLASH_HEAD_ON",
+      "CLASH_CONVERGE"
+    ],
+    "intent": "Zero-wall, zero-EFS Ch. 2 Switcheroo upgrade for Slipstream: Tick-1 head-on clash sends A3 up to [0,4] and links A1 into a Tick-2 convergence with A2.",
+    "expectedTrap": "Dropping A3 straight right of [1,1] leaves zero walls to turn any arrow upward to [0,4] or downward to [3,2]."
+  },
+  {
+    "id": "rw-ch3-01-twinspin",
+    "chapter": 3,
+    "title": "Twinspin",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 5,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [],
+    "targets": [
+      [
+        2,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 1,
+        "c": 1,
+        "dir": "D",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "B",
+        "r": 3,
+        "c": 1,
+        "dir": "L",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "C",
+        "r": 3,
+        "c": 0,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "dark"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "L3_TL_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      },
+      {
+        "id": "L3_BR_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "replaces": "ch3-02-counterturn",
+    "requiredEvents": [
+      "STATUE_BOUNCE",
+      "CLASH_HEAD_ON",
+      "CLASH_PARALLEL"
+    ],
+    "intent": "Zero-wall Ch. 3 chiral upgrade for Counterturn: leave C frozen in light at [3,0] so B bounces up into a chiral parallel clash sending both A and B right.",
+    "expectedTrap": "Covering all three arrows wakes C out of [3,0], leaving B with no bumper to turn upward."
+  },
+  {
+    "id": "rw-ch3-02-counterarc",
+    "chapter": 3,
+    "title": "Counterarc",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [],
+    "targets": [
+      [
+        3,
+        0
+      ],
+      [
+        1,
+        4
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 3,
+        "c": 1,
+        "dir": "R",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "B",
+        "r": 2,
+        "c": 2,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "C",
+        "r": 0,
+        "c": 2,
+        "dir": "D",
+        "turn": "CW",
+        "color": "black",
+        "polarity": "dark"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "H3_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "Plus_2",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      }
+    ],
+    "replaces": "ch3-02-counterturn",
+    "requiredEvents": [
+      "STATUE_BOUNCE",
+      "CLASH_CONVERGE",
+      "OVERLAP_REQUIRED"
+    ],
+    "intent": "Zero-wall Ch. 3 chiral upgrade for Counterturn: double chiral convergence sends A left to [3,0] and B upward to bounce right off lit statue C@[0,2].",
+    "expectedTrap": "Covering all three arrows wakes C out of [0,2], leaving rising B with no bumper to turn right."
+  },
+  {
+    "id": "rw-ch6-04-bankspin",
+    "chapter": 6,
+    "title": "Bankspin",
+    "role": "exercise",
+    "mode": "standard",
+    "rows": 4,
+    "cols": 5,
+    "blinks": 2,
+    "walls": [
+      [
+        1,
+        3
+      ]
+    ],
+    "edgeWalls": [],
+    "targets": [
+      [
+        3,
+        1
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "arrows": [
+      {
+        "id": "A",
+        "r": 3,
+        "c": 3,
+        "dir": "U",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "dark"
+      },
+      {
+        "id": "B",
+        "r": 2,
+        "c": 0,
+        "dir": "R",
+        "turn": "CCW",
+        "color": "black",
+        "polarity": "dark"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "S2_1",
+        "kind": "opaque",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "replaces": "ch6-06-ricochet",
+    "requiredEvents": [
+      "MULTI_BLINK_REQUIRED",
+      "CLASH_HEAD_ON"
+    ],
+    "intent": "Sleek 2-arrow CCW Double Blink upgrade for Ricochet: Blink 1 bounces A off [1,3] to brake nose-to-nose with B; Blink 2 clashes them into [3,1] and [0,0].",
+    "expectedTrap": "Moving B off column 0 in Blink 1 breaks its alignment with target [0,0]."
+  },
+  {
+    "id": "rw-ch6-05-trilens",
+    "chapter": 6,
+    "title": "Trilens",
+    "role": "exercise",
+    "mode": "switcheroo",
+    "rows": 4,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [
+      [
+        2,
+        1
+      ]
+    ],
+    "edgeWalls": [],
+    "targets": [
+      [
+        1,
+        4
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "trayArrows": [
+      {
+        "id": "R1",
+        "dir": "U",
+        "turn": "CCW",
+        "color": "red",
+        "polarity": "dark"
+      },
+      {
+        "id": "R2",
+        "dir": "L",
+        "turn": "CW",
+        "color": "red",
+        "polarity": "dark"
+      },
+      {
+        "id": "B1",
+        "dir": "R",
+        "turn": "CW",
+        "color": "blue",
+        "polarity": "dark"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "Red_R2x3",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "pinnedAt": [
+          1,
+          1
+        ]
+      },
+      {
+        "id": "Blue_L3_TR",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          0,
+          2
+        ]
+      }
+    ],
+    "replaces": "ch6-01-refract",
+    "requiredEvents": [
+      "WALL_BOUNCE",
+      "CLASH_CONVERGE"
+    ],
+    "intent": "Open Optics Switcheroo upgrade for Refract: wall-bounced R2 joins B1 and R1 in a Tick-2 triple convergence on [1,2] fanning all three onto their targets.",
+    "expectedTrap": "Launching B1 straight right along row 0 leaves [0,1] behind it unreachable."
+  },
+  {
+    "id": "rw-ch6-06-gelrelay",
+    "chapter": 6,
+    "title": "Gelrelay",
+    "role": "exercise",
+    "mode": "switcheroo",
+    "rows": 4,
+    "cols": 5,
+    "blinks": 1,
+    "walls": [],
+    "edgeWalls": [],
+    "targets": [
+      [
+        3,
+        1
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "trayArrows": [
+      {
+        "id": "R1",
+        "dir": "R",
+        "turn": "CW",
+        "color": "red",
+        "polarity": "dark"
+      },
+      {
+        "id": "B1",
+        "dir": "L",
+        "turn": "CW",
+        "color": "blue",
+        "polarity": "dark"
+      },
+      {
+        "id": "B2",
+        "dir": "D",
+        "turn": "CW",
+        "color": "blue",
+        "polarity": "dark"
+      }
+    ],
+    "scraps": [
+      {
+        "id": "Red_T4_L",
+        "kind": "red",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          0,
+          0
+        ]
+      },
+      {
+        "id": "Blue_Plus",
+        "kind": "blue",
+        "shape": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        "pinnedAt": [
+          1,
+          1
+        ]
+      }
+    ],
+    "replaces": "ch6-01-refract",
+    "requiredEvents": [
+      "CLASH_HEAD_ON",
+      "CLASH_CONVERGE"
+    ],
+    "intent": "Zero-wall Open Optics Switcheroo upgrade for Refract: Tick-1 Blue convergence shoots B1 up into [1,3] and turns B2 left into a Tick-2 head-on clash with R1.",
+    "expectedTrap": "Dropping R1 straight left of [0,2] leaves no upward mover able to reach [1,3]."
   }
 ]

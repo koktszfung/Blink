@@ -1,8 +1,8 @@
 # BLINK— Overnight Curated Rework Pool (`?pack=rework`)
 
 - **Live Preview URL:** https://blink-game.cloud.run/?pack=rework
-- **Total Audited `EARNED` Puzzles:** **38** *(Wave 1: 12 Ch. 7 + Wave 2: 14 Ch. 8 + Wave 3: 12 Surgical complete; Wave 4 in progress)*
-- **Latest Deployed Commit:** `44504bf` *(Wave 3 checkpoint deploying now)*
+- **Total Audited `EARNED` Puzzles:** **47** *(Wave 1: 12 Ch. 7 + Wave 2: 14 Ch. 8 + Wave 3: 12 Surgical + Wave 4A: 9 Bottom-Elo complete; Wave 4B in progress)*
+- **Latest Deployed Commit:** `860057d` *(Wave 4A checkpoint deploying now)*
 - **Locked Invariants Verified:** `git diff main -- src/levels/campaign.json src/engine.js` is empty; `0 WARN`; `1/1` raw/effective solutions; zero silent chain-blocks; all walls/edgeWalls load-bearing.
 
 ---
@@ -66,6 +66,22 @@
 
 ---
 
+## Wave 4A — Bottom-Third Elo Upgrades (9 `EARNED`, ALL `efs=false`)
+
+| Wave | Replaces | ID | Title | Ch | Mode/Blinks | Grid | Arrows | Ticks | \|S\| | Anti-Autopilot Check | Broken First Instinct | Visible Still-Board Anchor |
+|---|---|---|---|---:|---|---|---:|---:|---:|---|---|---|
+| W4A | `ch1-08-clash-relay` | `rw-ch1-04-splitpin` | Splitpin | 1 | Std / 1B | 4×5 | 3 | 5 | 108 | `naiveG=11 (0W), efs=0` | Covering all three arrows wakes `C@[1,3]`, removing the shared bumper for both `A` and `B`. | Leave `C` frozen in light at `[1,3]` so `A` bounces down to `#@[3,2]` and `B` bounces left to `[0,0]`—overlapping `T4_D` and `L3_BR`. |
+| W4A | `ch1-07-vanguard` | `rw-ch1-05-crossbar` | Crossbar | 1 | Std / 1B | 4×5 | 3 | 5 | 81 | `naiveG=4 (0W), efs=0` | Covering all three arrows wakes `C@[0,2]` on a wall-free board, removing rising `B`'s ceiling bumper. | Leave `C` frozen in light at `[0,2]` while overlapping `T4` and `T4_D` so converged `B` rises and bounces right into `[1,4]`. |
+| W4A | `ch2-08-slipstream` | `rw-ch2-01-switchpin` | Switchpin | 2 | Sw / 1B | 5×5 | 3 | 4 | 3990 | `allAw=210, efs=0, locL=0` | Dropping `A2` directly right of `[0,1]` leaves no downward arrow able to enter `[3,1]`. | `A3@[2,1]` and `A2@[2,2]` clash head-on (`A3→[3,1]`, `A2→U`) so `A2` converges on Tick 2 with wall-bounced `A1` toward `[0,1]` and `[2,4]`. |
+| W4A | `ch2-08-slipstream` | `rw-ch2-02-crosslink` | Crosslink | 2 | Sw / 1B | 4×5 | 3 | 4 | 2040 | `allAw=210, efs=0, locL=0` | Dropping `A3` right of `[1,1]` leaves zero walls to turn any arrow up to `[0,4]` or down to `[3,2]`. | Tick-1 head-on clash `A1@[1,3]+A3@[1,4]` shoots `A3→[0,4]` and turns `A1` down into a Tick-2 convergence with `A2` toward `[3,2]` and `[1,1]`. |
+| W4A | `ch3-02-counterturn` | `rw-ch3-01-twinspin` | Twinspin | 3 | Std / 1B | 5×5 | 3 | 4 | 256 | `naiveG=6 (0W), chiral, efs=0` | Covering all three arrows wakes `C@[3,0]`, removing the lone bumper left of `B` on a wall-free board. | Leave `C` frozen in light at `[3,0]` so `B` bounces up into a Tick-2 chiral parallel clash with `A`—opposite turns fire both right. |
+| W4A | `ch3-02-counterturn` | `rw-ch3-02-counterarc` | Counterarc | 3 | Std / 1B | 4×5 | 3 | 6 | 72 | `naiveG=4 (0W), chiral, efs=0` | Covering all three arrows wakes `C@[0,2]`, dropping the ceiling bumper needed to turn rising `B` right. | Leave `C` frozen in light at `[0,2]` while `A` and `B` run a double chiral convergence sending `A→[3,0]` and `B` up off `C` into `[1,4]`. |
+| W4A | `ch6-06-ricochet` | `rw-ch6-04-bankspin` | Bankspin | 6 | Std / 2B | 4×5 | 2 | 7 | 144 | `1B:0, sB1=12, gB1W=0, efs=0` | Waking `B@[2,0]` in Blink 1 pulls `B` off col 0 so it can never rise into `[0,0]`. | Blink 1 leaves `B` parked while bouncing `A` off `[1,3]` to brake nose-to-nose at `[2,1]`; Blink 2 clashes them head-on into `[3,1]` and `[0,0]`. |
+| W4A | `ch6-01-refract` | `rw-ch6-05-trilens` | Trilens | 6 | Sw / 1B | 4×5 | 3 | 4 | 3360 | `allAw=52, efs=0, locL=0` | Launching `B1` straight right along row 0 leaves `[0,1]` behind it unreachable with no right wall. | `B1@[0,2]` and `R1@[1,3]` converge on `[0,3]` while `R2` bounces off `#@[2,1]`, forming a Tick-2 triple convergence on `[1,2]`. |
+| W4A | `ch6-01-refract` | `rw-ch6-06-gelrelay` | Gelrelay | 6 | Sw / 1B | 4×5 | 3 | 4 | 4080 | `allAw=72, efs=0, locL=0` | Dropping `R1` left of `[0,2]` leaves `[1,3]` unreachable with zero walls and no rightward Blue arrow. | `B1@[2,3]` and `B2@[1,2]` converge on `[2,2]` (`B1→[1,3]`, `B2→L`), setting up a Tick-2 head-on clash with `R1` into `[3,1]` and `[0,2]`. |
+
+---
+
 ## Audit Rejection Stats
 
 | Wave | Shortlisted (Hard-Gate Pass) | Audited in Pass 1–3 | Accepted (`EARNED`) | Rejected (`ZERO_THOUGHT` / `SHALLOW` / `TRIAL_AND_ERROR`) | Main Rejection Reasons |
@@ -73,3 +89,4 @@
 | Wave 1 (Ch. 7) | 22 + 9 bench | 20 | **12** | **8** | Bench Pure Light Std had `midC=0` open-lane autopilot (4); `Carve1` & `BoxSC1` had `dStartF=0` visual-fit snap (2); `LightSw1` & `LightSw3` had decoupled 1-step drops (2). |
 | Wave 2 (Ch. 8) | 42 | 19 | **14** | **5** | `MixStd3`–`MixStd7` were straight-facing 2-arrow clashes or 2–3 strict polarity fits with no broken first instinct (`SHALLOW`). |
 | Wave 3 (Ch. 1/4/5/6) | 42 | 14 | **12** | **2** | `OptSw3` had a decoupled 1-step drop (`SHALLOW`); `OptSw8` required an opaque 8-tick corner dance (`TRIAL_AND_ERROR`). |
+| Wave 4A (Bottom-Elo) | 24 | 9 | **9** | **0** | Tight pre-gates (all-coupled Sw, chiral ablation, `efs=false`, `naiveW=0`) delivered 9/9 clean `EARNED` upgrades. |
